@@ -95,7 +95,7 @@ Advanced, implementation-level documentation for developers who need to **extend
 
 - **Paths** are relative to the repository root unless stated otherwise. Backend code lives in `backend/src`; frontend code lives in `frontend/src`.
 - **Environment variables** are written in `UPPER_SNAKE_CASE`; setting keys stored in MongoDB are written in `lower_snake_case`.
-- **Entity** means the lowercase URL token derived from a model filename (`Client.js` → `/client`). **Model** is the capitalized Mongoose model name (`Client`).
+- **Entity** means the lowercase URL token derived from a model filename (`Client.ts` → `/client`). **Model** is the capitalized Mongoose model name (`Client`).
 - **`owner`** means the single admin account created by `npm run setup`. The `Admin` schema's `role` enum contains only `owner`.
 - Code samples are trimmed to the relevant lines; read the linked file for full context.
 - Mermaid diagrams render in most Markdown viewers. If yours does not, the adjacent tables carry the same information.
@@ -112,17 +112,17 @@ flowchart LR
   api --> ai[OpenAI - optional]
 ```
 
-- Frontend: React 18, Vite 5, Ant Design 5, Redux Toolkit + `combineReducers`, React Router 6, `react-quill` for rich text.
-- Backend: Node 20, Express 4, Mongoose 8, Joi validation, JWT + bcryptjs, multer/express-fileupload, Pug + `html-pdf`.
+- Frontend: React 18, Vite 5, Ant Design 5, Redux Toolkit + `combineReducers`, React Router 6, `react-quill` for rich text, TypeScript 5 (strict typecheck via `npm run typecheck`, `npm test` for characterization tests).
+- Backend: TypeScript on Node 20 (strict typecheck, CommonJS build to `dist/`), Express 4, Mongoose 8, Joi validation, JWT + bcryptjs, multer/express-fileupload, Pug + `html-pdf`. Run `npm run dev` for `src/` via `tsx watch`, or `npm run build && npm start` for the compiled app.
 - Persistence: MongoDB is the source of truth for business documents and settings. The frontend mirrors settings and auth state in `localStorage`.
 
 ### Reading the code: the three "engines"
 
 Most customization work is a change to one of three convention-driven engines rather than to dozens of files:
 
-1. **Entity convention engine** — `backend/src/models/utils/index.js` scans `src/models/appModels/*.js` and derives entity names, model names, controller names, and the full REST route set. Adding a model file automatically creates CRUD routes unless a custom controller overrides them.
-2. **CRUD controller factory** — `backend/src/controllers/middlewaresControllers/createCRUDController/index.js` binds a Mongoose model to nine generic handlers (`create`, `read`, `update`, `delete`, `list`, `listAll`, `search`, `filter`, `summary`).
-3. **Frontend config-driven CRUD UI** — `frontend/src/modules/CrudModule/CrudModule.jsx` + `DynamicForm` render list/create/read/update/delete screens from a small `config` object and a `fields` map.
+1. **Entity convention engine** — `backend/src/models/utils/index.ts` scans `src/models/appModels/*.ts` and derives entity names, model names, controller names, and the full REST route set. Adding a model file automatically creates CRUD routes unless a custom controller overrides them.
+2. **CRUD controller factory** — `backend/src/controllers/middlewaresControllers/createCRUDController/index.ts` binds a Mongoose model to nine generic handlers (`create`, `read`, `update`, `delete`, `list`, `listAll`, `search`, `filter`, `summary`).
+3. **Frontend config-driven CRUD UI** — `frontend/src/modules/CrudModule/CrudModule.tsx` + `DynamicForm` render list/create/read/update/delete screens from a small `config` object and a `fields` map.
 
 Learn these three files first; they are the highest-leverage files in the repository.
 
@@ -130,7 +130,7 @@ Learn these three files first; they are the highest-leverage files in the reposi
 
 | Concern | Current behaviour | Consequence for customization |
 | --- | --- | --- |
-| Identity | `Admin` with `role: 'owner'` only (`backend/src/models/coreModels/Admin.js`) | No role checks to configure; if you need staff, add a role field and authorization middleware deliberately. |
+| Identity | `Admin` with `role: 'owner'` only (`backend/src/models/coreModels/Admin.ts`) | No role checks to configure; if you need staff, add a role field and authorization middleware deliberately. |
 | Tenancy | No `companyId`/`tenantId` on business documents | Do not advertise multi-tenancy; one database == one business. |
 | Ownership | `createdBy` on `Client`, `Invoice`, `Payment` points at the owner | Used for audit/attribution, not for row-level access control. |
 | Branches | `idurar_app_has_mutli_branch` setting exists in defaults | It is a setting only; navigation/ACL does not implement branch isolation. |
@@ -144,7 +144,7 @@ When you change a convention, update the matching doc in the same commit:
 
 | Code you change | Doc to update |
 | --- | --- |
-| `models/utils/index.js`, model filenames, route patterns | `01`, `02`, `03`, `08` |
+| `models/utils/index.ts`, model filenames, route patterns | `01`, `02`, `03`, `08` |
 | `createCRUDController/*`, response envelope, status codes | `02`, `03` |
 | `router/routes.jsx`, `CrudModule`, `DynamicForm`, Redux slices | `04`, `05`, `08` |
 | Mongoose schemas, default settings JSON | `06` |

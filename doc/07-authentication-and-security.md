@@ -39,7 +39,7 @@ The frontend stores this under `localStorage.auth` (`redux/auth/actions.js`) and
 
 ### 2.2 Request authorization (`isValidAuthToken`)
 
-Applied to `/api` core and ERP routers in `app.js`:
+Applied to `/api` core and ERP routers in `app.ts`:
 
 ```js
 const token = req.headers['authorization']?.split(' ')[1];
@@ -58,11 +58,11 @@ All 401 cases carry `jwtExpired:true`. **Invalid/expired JWTs are not returned a
 
 ### 2.3 Logout (`POST /api/logout`)
 
-Protected route. Pulls the exact token from `loggedSessions` using `req.admin._id`. A missing token header is rejected by `isValidAuthToken`, so the `loggedSessions: []` clear-all branch in `logout.js` is effectively unreachable through `/api/logout`. On success it returns `{success:true,result:{}}`. Changing a password does **not** clear other tokens; remove stale `loggedSessions` or rotate `JWT_SECRET` if needed.
+Protected route. Pulls the exact token from `loggedSessions` using `req.admin._id`. A missing token header is rejected by `isValidAuthToken`, so the `loggedSessions: []` clear-all branch in `logout.ts` is effectively unreachable through `/api/logout`. On success it returns `{success:true,result:{}}`. Changing a password does **not** clear other tokens; remove stale `loggedSessions` or rotate `JWT_SECRET` if needed.
 
 ### 2.4 Password reset
 
-- `POST /api/forgetpassword`: validates email, stores a `shortid` `resetToken`, sends a link built from **hard-coded** `https://cloud.idurarapp.com` (`settings/useAppSettings.js`) via Resend (`RESEND_API`). **Bug:** `user._id` is dereferenced before the `!user` check, so an unknown email yields 500 instead of 404.
+- `POST /api/forgetpassword`: validates email, stores a `shortid` `resetToken`, sends a link built from **hard-coded** `https://cloud.idurarapp.com` (`settings/useAppSettings.ts`) via Resend (`RESEND_API`). **Bug:** `user._id` is dereferenced before the `!user` check, so an unknown email yields 500 instead of 404.
 - `POST /api/resetpassword`: checks `resetToken`, rehashes with a new salt, rotates `resetToken`, pushes a new 24h JWT into `loggedSessions`, returns a login-style response. Its backend Joi schema only requires a nonempty password (no 8-character minimum; the UI enforces it), and an unknown `userId` currently reaches `!user.enabled` before the null check.
 - Profile password endpoints (`/api/admin/profile/password`, `/api/admin/password-update/:id`) enforce ≥8 chars. **Both reject password changes while `req.admin.email === 'admin@admin.com'`.** `updateProfilePassword` also requires `passwordCheck`. Separately, `updateProfile` blocks `admin@demo.com`, not `admin@admin.com`, when editing profile fields.
 
@@ -114,7 +114,7 @@ The public file route decodes each path segment separately before joining, which
 
 ### 5.3 Data access
 
-- [ ] Add `removed:false` to `downloadPdf.js` and consider signing PDF URLs or moving `/download` behind auth.
+- [ ] Add `removed:false` to `downloadPdf.ts` and consider signing PDF URLs or moving `/download` behind auth.
 - [ ] Sanitize `q`/`fields` regex input and allowlist `filter` field names in CRUD handlers.
 - [ ] Add a unique index on `Setting.settingKey`; guard setup against duplicates.
 - [ ] Add size limits and extension checks to `singleStorageUpload`; it currently trusts client-declared MIME types.
@@ -134,7 +134,7 @@ If the solo-owner model no longer fits, the minimum coherent change set is:
 
 1. Extend `Admin.role` enum and add a `Permission`/`Role` collection (or explicit allowlists).
 2. Add an authorization middleware after `isValidAuthToken` that checks `req.admin.role` against route metadata.
-3. Apply it to `coreApiRouter`, `erpApiRouter`, and each custom route in `appApi.js`.
+3. Apply it to `coreApiRouter`, `erpApiRouter`, and each custom route in `appApi.ts`.
 4. Add tenant/company keys to business schemas and scope every query (including downloads) if accounts must be isolated.
 5. Add UI: restore/expand `pages/Admin`, `AdminForm.jsx`, guard `NavigationContainer.jsx` menu items and `DataTable` action menus.
 6. Rework `AdminPassword.loggedSessions` semantics if sessions are per-user (it already is per-user; logout removes only the presented token for `req.admin`).

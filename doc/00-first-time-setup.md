@@ -104,7 +104,7 @@ For automated or CI environments, run setup from the command line:
 
 ```bash
 cd backend
-npm run setup      # node src/setup/setup.js
+npm run setup      # tsx src/setup/setup.ts
 ```
 
 Requirements:
@@ -121,7 +121,7 @@ To wipe the owner and all settings and start over:
 
 ```bash
 cd backend
-npm run reset      # node src/setup/reset.js
+npm run reset      # tsx src/setup/reset.ts
 ```
 
 > **Warning:** This deletes `Admin`, `AdminPassword`, and `Setting` collections, plus the setup lock. Never run against production data. After reset, run setup again to recreate the owner.
@@ -176,8 +176,8 @@ Example response when configured but MongoDB unreachable:
 | JWT secret | `backend/.env` or server env (`JWT_SECRET`) |
 | Owner account | MongoDB `Admin` collection (created by setup) |
 | Default settings | MongoDB `Setting` collection (seeded from `backend/src/setup/defaultSettings/*.json`) |
-| Setup code | `backend/src/setup/setup.js` (CLI), `backend/src/setup/installer.js` (shared logic), `backend/src/setup/reset.js` (CLI reset) |
-| Setup HTTP API | `backend/src/controllers/coreControllers/setup.js` (`GET /api/setup/status`, `POST /api/setup`) |
+| Setup code | `backend/src/setup/setup.ts` (CLI), `backend/src/setup/installer.ts` (shared logic), `backend/src/setup/reset.ts` (CLI reset) |
+| Setup HTTP API | `backend/src/controllers/coreControllers/setup.ts` (`GET /api/setup/status`, `POST /api/setup`) |
 | Frontend wizard | `frontend/src/pages/Setup.jsx` |
 | Frontend boot check | `frontend/src/apps/IdurarOs.jsx` |
 

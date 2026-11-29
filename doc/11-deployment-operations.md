@@ -58,7 +58,7 @@ Both packages have lockfiles (`backend/package-lock.json`, `frontend/package-loc
 
 ### 3.1 Backend — `backend/.env` and `backend/.env.local`
 
-`server.js`, `setup.js`, `reset.js`, and `pdfController` call:
+`server.ts`, `setup.ts`, `reset.ts`, and `pdfController` call:
 
 ```js
 require('dotenv').config({ path: '.env' });
@@ -75,7 +75,7 @@ require('dotenv').config({ path: '.env.local' });
 | `NODE_ENV` | No | `.env` currently sets `production`. `npm run production` only sets this variable and then exits; it does **not** start the server. |
 | `PUBLIC_SERVER_FILE` | Yes for PDFs | Public file origin used when rendering PDFs, e.g. `https://erp.example.com/`. Keep trailing slash. |
 | `RESEND_API` | For email | Resend API key used by password reset and the auth mail helper. Invoice/payment mail endpoints are still stubs. |
-| `OPENAI_API_KEY` | No | Read in `server.js`; no core route uses it in this snapshot. |
+| `OPENAI_API_KEY` | No | Read in `server.ts`; no core route uses it in this snapshot. |
 | `OPENSSL_CONF` | Workaround | `.env` sets `/dev/null` for `html-pdf`/PhantomJS compatibility. Keep it if PDF generation fails on modern OpenSSL. |
 
 Example backend `.env.local` (after removing duplicates from `.env`):
@@ -140,7 +140,7 @@ npm run dev       # http://localhost:3000
 # backend
 cd backend
 npm ci
-NODE_ENV=production npm start      # node src/server.js on PORT or 8888
+NODE_ENV=production npm start      # IDURAR_BUILD=dist node dist/server.js on PORT or 8888
 
 # frontend
 cd frontend
@@ -155,11 +155,11 @@ npm run preview                    # optional local smoke test of dist
 A PM2-style start, executed from `backend/`:
 
 ```bash
-pm2 start src/server.js --name idurar-api
+pm2 start dist/server.js --name idurar-api
 pm2 save
 ```
 
-With systemd, set `WorkingDirectory=/srv/idurar/backend`, `ExecStart=/usr/bin/node src/server.js`, and `Environment=NODE_ENV=production`. Running from the repository root will break model/settings/PDF discovery because the code uses relative globs such as `./src/models/**/*.js` and `src/pdf/<Model>.pug`.
+With systemd, set `WorkingDirectory=/srv/idurar/backend`, `ExecStart=/usr/bin/node dist/server.js`, and `Environment=NODE_ENV=production`. Run `npm run build` on deploy; the built server resolves model globs, Pug templates, and download/upload directories relative to `dist/`, so the shell CWD no longer affects discovery. `.env`/`.env.local` are still read from the `backend/` package root.
 
 ---
 

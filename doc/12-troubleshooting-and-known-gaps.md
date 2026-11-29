@@ -30,17 +30,17 @@ const Taxes = Quote;
 
 ### 1.2 `npm run setup` fails: missing `PaymentMode` / `Taxes`
 
-`backend/src/setup/setup.js` creates the owner and settings, then requires `../models/appModels/PaymentMode` and `Taxes`. Those files do not exist in `backend/src/models/appModels/` (only `Client`, `Invoice`, `Payment`). Setup may partially succeed before failing, leaving an owner and settings behind.
+`backend/src/setup/setup.ts` creates the owner and settings, then requires `../models/appModels/PaymentMode` and `Taxes`. Those files do not exist in `backend/src/models/appModels/` (only `Client`, `Invoice`, `Payment`). Setup may partially succeed before failing, leaving an owner and settings behind.
 
 **Fix options**
 
-- Remove the `PaymentMode`/`Taxes` requires and `insertMany` calls from `setup.js` if you do not need those entities.
+- Remove the `PaymentMode`/`Taxes` requires and `insertMany` calls from `setup.ts` if you do not need those entities.
 - Add real models with those exact filenames and fields if you want the seeds.
 - Run setup only on a scratch database; if it partially completed, drop/recreate the database or deduplicate settings before trying again.
 
 ### 1.3 `npm run reset` fails for the same reason
 
-`backend/src/setup/reset.js` requires and deletes `PaymentMode`/`Taxes`. Apply the same removal or model addition. This script is destructive: it deletes admins, passwords, and settings. Never run it against live data.
+`backend/src/setup/reset.ts` requires and deletes `PaymentMode`/`Taxes`. Apply the same removal or model addition. This script is destructive: it deletes admins, passwords, and settings. Never run it against live data.
 
 ### 1.4 `npm run upgrade` fails: missing script
 
@@ -61,9 +61,9 @@ const Taxes = Quote;
 | `401` with `jwtExpired:true` on every API call | Missing token, token not in `loggedSessions`, user removed, or `JWT_SECRET` rotated | Log in again; confirm `Authorization: Bearer <token>` in DevTools; ensure all instances use the same secret. |
 | `500` with `jwtExpired:true` | **Invalid/expired JWTs throw in `jwt.verify`; current catch returns 500, not 401.** Missing `AdminPassword` can also produce 500. | Frontend still logs out; check JWT expiry/signature and token shape; harden `isValidAuthToken` to return 401 and check `userPassword`. |
 | Login works once, then all tabs log out | Logout removes the current token from `loggedSessions`; another tab may still hold an old token | Log in again in that tab; consider pruning old sessions on login. |
-| Password reset for an unknown email returns `500` | `forgetPassword.js` reads `user._id` before checking `!user` | Reorder the null check before the `AdminPassword` lookup (§3.4). |
-| `POST /api/resetpassword` with unknown `userId` returns `500` | `resetPassword.js` reads `user.enabled` before checking `!user`; it also checks `!databasePassword || !user` too late | Check `user` and `databasePassword` before `user.enabled` or token comparison. |
-| Reset-email link points to `cloud.idurarapp.com` | `backend/src/settings/useAppSettings.js` hardcodes the base URL | Change it to your deployment origin; also set `RESEND_API`. |
+| Password reset for an unknown email returns `500` | `forgetPassword.ts` reads `user._id` before checking `!user` | Reorder the null check before the `AdminPassword` lookup (§3.4). |
+| `POST /api/resetpassword` with unknown `userId` returns `500` | `resetPassword.ts` reads `user.enabled` before checking `!user`; it also checks `!databasePassword || !user` too late | Check `user` and `databasePassword` before `user.enabled` or token comparison. |
+| Reset-email link points to `cloud.idurarapp.com` | `backend/src/settings/useAppSettings.ts` hardcodes the base URL | Change it to your deployment origin; also set `RESEND_API`. |
 | Settings value `false`, `0`, or `''` will not save | `updateBySettingKey` rejects falsy values with `if (!settingValue)` | Fix the guard (§3.3) or use `PATCH /api/setting/updateManySetting`. On `updateManySetting`, verify persisted value because `nMatched`/`matchedCount` handling can still produce 404 after a successful write. |
 | Labels appear as Title Case instead of dictionary text | `useLanguage.jsx` has the dictionary lookup commented out | Re-enable translation lookup (§3.2) or accept the fallback. Backend PDF language is also hardcoded to `en_us`. |
 | `/` shows the invoice list, not a dashboard | `DashboardModule` exists but `routes.jsx` maps `/` to `Invoice` | Route `/` to `DashboardModule/index.jsx` if desired. |
@@ -71,8 +71,8 @@ const Taxes = Quote;
 | PDF download returns `Model 'X' does not exist` | Model was not registered; backend started from wrong cwd; model truly absent | Start from `backend/`; confirm `mongoose.models`; add model + `src/pdf/<Model>.pug` + `pugFiles` entry. |
 | PDF generation fails with `ENOENT` writing output | `src/public/download/<entity>/` does not exist; no directory is created | `mkdir -p backend/src/public/download/invoice backend/src/public/download/payment` (and `offer`/`quote` for those types), or add `fs.mkdirSync(..., {recursive:true})`. |
 | PDF download fails with OpenSSL/PhantomJS errors | `html-pdf` compatibility issue | Keep `OPENSSL_CONF='/dev/null'` in backend `.env`; use supported Node 20; test from `backend/`. |
-| Deleted invoice PDF still downloads | `downloadPdf.js` queries only by `_id`, ignoring `removed` | Add `removed:false` to the query (§3.5). |
-| `summary` endpoint always returns `203 Collection is Empty` | Generic `summary.js` checks `.length` on a number from `countDocuments` | Override `summary` in the entity controller or fix the count check (§3.6). |
+| Deleted invoice PDF still downloads | `downloadPdf.ts` queries only by `_id`, ignoring `removed` | Add `removed:false` to the query (§3.5). |
+| `summary` endpoint always returns `203 Collection is Empty` | Generic `summary.ts` checks `.length` on a number from `countDocuments` | Override `summary` in the entity controller or fix the count check (§3.6). |
 | Uploaded image 404 under `/public/...` | Wrong `FILE_BASE_URL`, missing directory, or file saved elsewhere | Check `VITE_FILE_BASE_URL`, `backend/src/public/uploads/<entity>`, and the stored path; create the directory before upload. |
 | Uploaded file posted as JSON/base64 unexpectedly | Routes trust client-declared MIME and have weak validation | Add size/extension checks and proper multipart handling; see [07-authentication-and-security.md](./07-authentication-and-security.md). |
 | Production SPA calls `http://your_backend_url_server.com/api/` | Committed `frontend/.env` placeholder was baked into the build | Set `VITE_BACKEND_SERVER` (with trailing `/`) and rebuild. |
@@ -82,8 +82,8 @@ const Taxes = Quote;
 | `Payment.pdf` filename disappears after save | `Payment` schema has no `pdf` path, so strict Mongoose drops it | Add the field to the schema or stop writing it. PDF can still regenerate from the Payment row. |
 | Negative payment amounts are accepted | Custom payment handlers reject only `amount === 0`; `Payment.amount` has no `min:0` | Add schema and controller checks for finite nonnegative amounts. |
 | `npm run production` appears to do nothing | Script only sets `NODE_ENV=production` and exits | Start with `npm start` or your process manager. |
-| Password reset accepts a very short password via API | `resetPassword.js` only requires nonempty `password`; UI enforces min 8 | Add `Joi.string().min(8).required()`. |
-| `npm run setup` prints an error but CI continues | `setup.js` catches all errors, logs them, then calls `process.exit()` with status 0; it is not idempotent | Fail explicitly with `process.exitCode=1`, make setup transactional/idempotent, and never rely on partial setup. |
+| Password reset accepts a very short password via API | `resetPassword.ts` only requires nonempty `password`; UI enforces min 8 | Add `Joi.string().min(8).required()`. |
+| `npm run setup` prints an error but CI continues | `setup.ts` catches all errors, logs them, then calls `process.exit()` with status 0; it is not idempotent | Fail explicitly with `process.exitCode=1`, make setup transactional/idempotent, and never rely on partial setup. |
 | ESLint/build warnings about engines | Local Node/npm differ from `20.9.0` / `10.2.4` | Use the declared versions; `npm ci` from each package directory. |
 | Nothing happens when a new model is added | Backend not restarted or started from repo root | Restart from `backend/` so glob discovery runs. |
 
@@ -118,14 +118,14 @@ const getLabel = (key) => {
 };
 ```
 
-For PDF text, update `backend/src/locale/useLanguage.js`; it currently hardcodes `en_us` regardless of the `idurar_app_language` setting.
+For PDF text, update `backend/src/locale/useLanguage.ts`; it currently hardcodes `en_us` regardless of the `idurar_app_language` setting.
 
 ### 3.3 Allow falsy setting values
 
-The API route uses `backend/src/controllers/coreControllers/settingController/updateBySettingKey.js` (shown here); `backend/src/middlewares/settings/updateBySettingKey.js` has the same guard but is not called by `coreApi.js`:
+The API route uses `backend/src/controllers/coreControllers/settingController/updateBySettingKey.ts` (shown here); `backend/src/middlewares/settings/updateBySettingKey.ts` has the same guard but is not called by `coreApi.ts`:
 
 ```js
-// settingController/updateBySettingKey.js
+// settingController/updateBySettingKey.ts
 if (!settingKey) {
   return res.status(202).json({ success: false, result: null, message: 'No settingKey provided' });
 }
@@ -133,14 +133,14 @@ if (settingValue === undefined) { // do not use !settingValue
   return res.status(202).json({ success: false, result: null, message: 'No settingValue provided' });
 }
 
-// middlewares/settings/updateBySettingKey.js instead returns null on the same invalid input
+// middlewares/settings/updateBySettingKey.ts instead returns null on the same invalid input
 ```
 
 This keeps `false`, `0`, `''`, and `null` valid. Alternatively use `updateManySetting`, which accepts an array of `{settingKey, settingValue}` (but currently returns a misleading 404 after applying it).
 
 ### 3.4 Fix unknown-email password reset
 
-In `backend/src/controllers/middlewaresControllers/createAuthMiddleware/forgetPassword.js`, move the null check before the password lookup:
+In `backend/src/controllers/middlewaresControllers/createAuthMiddleware/forgetPassword.ts`, move the null check before the password lookup:
 
 ```js
 const user = await User.findOne({ email, removed: false });
@@ -154,7 +154,7 @@ Also replace `useAppSettings()`'s hard-coded email/base URL with deployment valu
 
 ### 3.5 Respect soft delete in PDF downloads
 
-In `backend/src/handlers/downloadHandler/downloadPdf.js`:
+In `backend/src/handlers/downloadHandler/downloadPdf.ts`:
 
 ```js
 const result = await Model.findOne({ _id: id, removed: false }).exec();
@@ -164,7 +164,7 @@ Consider requiring auth or signed URLs for `/download/*`; it is currently public
 
 ### 3.6 Fix generic summary
 
-In `backend/src/controllers/middlewaresControllers/createCRUDController/summary.js`:
+In `backend/src/controllers/middlewaresControllers/createCRUDController/summary.ts`:
 
 ```js
 if (countAllDocs > 0) { // not countAllDocs.length
@@ -176,7 +176,7 @@ All current app entities override `summary`; add an override for any new entity.
 
 ### 3.7 Harden CORS and add login throttling
 
-In `backend/src/app.js`:
+In `backend/src/app.ts`:
 
 ```js
 const cors = require('cors');

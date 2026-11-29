@@ -10,29 +10,34 @@ Implementation-level guide to `backend/`. Read [01-architecture.md](./01-archite
 
 | Command | What it runs | Notes |
 | --- | --- | --- |
-| `npm start` | `node src/server.js` | Production-style start; still reads `.env`. |
-| `npm run dev` | `nodemon src/server.js --ignore public/` | Use during development; ignores file drops in `src/public/`. |
-| `npm run setup` | `node src/setup/setup.js` | **Intended** to create the owner, default settings, taxes, payment mode; **run once per fresh DB.** In this snapshot it currently fails because `PaymentMode`/`Taxes` models are missing, after potentially inserting an owner/settings. |
-| `npm run reset` | `node src/setup/reset.js` | Deletes Admin/AdminPassword/Setting (and tries to delete PaymentMode/Taxes); currently fails on missing models. Destructive. |
+| `npm start` | `IDURAR_BUILD=dist node dist/server.js` | Production-style start; still reads `.env`. |
+| `npm run dev` | `tsx watch src/server.ts --ignore public/` | Use during development; ignores file drops in `src/public/`. |
+| `npm run setup` | `tsx src/setup/setup.ts` | **Intended** to create the owner, default settings, taxes, payment mode; **run once per fresh DB.** In this snapshot it currently fails because `PaymentMode`/`Taxes` models are missing, after potentially inserting an owner/settings. |
+| `npm run reset` | `tsx src/setup/reset.ts` | Deletes Admin/AdminPassword/Setting (and tries to delete PaymentMode/Taxes); currently fails on missing models. Destructive. |
+| `npm run build` | `tsc -p tsconfig.build.json && node scripts/copy-assets.mjs` | Emits CommonJS to `dist/` and copies Pug templates/public assets. |
+| `npm run typecheck` | `tsc --noEmit` | Strict type check of `src/` and `../shared/types/`. |
+| `npm test` | `node --test test/*.test.mjs` | DB-free characterization tests for routes, models, money math and formatters. |
 | `npm run upgrade` | `node src/setup/upgrade.js` | Script declared in `package.json`; the file is not present in this snapshot — see `12`. |
 
-**Always run these from `backend/`:** model/setting globs use relative paths such as `./src/models/**/*.js`.
+Run these from `backend/`. Discovery globs are resolved from `src/` (dev) or `dist/` (build), so scripts no longer depend on the shell CWD. The server, setup and reset scripts still read `.env`/`.env.local` from the `backend/` directory.
+
+All backend sources are TypeScript (`.ts`), emitted as CommonJS. Keep CommonJS `require`/`module.exports` at module boundaries: model discovery, alias resolution and the dynamic controller factory depend on the current runtime shape. Types at external boundaries (Express, Mongoose, Joi, AWS, `glob`) use explicit `any` where the library boundary is untyped; see `migration/any-register.md`. Do not add helper modules under `src/models/` — every file there is loaded at boot.
 
 ---
 
 ## 2. Environment configuration
 
-`server.js` loads `.env` first, then `.env.local`. Since dotenv does not overwrite variables that are already set, **`.env` takes precedence for duplicate keys**; `.env.local` fills in missing keys. `pdfController/index.js` and setup/reset scripts also load both files themselves.
+`server.ts` loads `<backend>/.env` first, then `<backend>/.env.local`. Since dotenv does not overwrite variables that are already set, **`.env` takes precedence for duplicate keys**; `.env.local` fills in missing keys. `pdfController/index.ts` and setup/reset scripts also load both files themselves.
 
 | Variable | Used by | Purpose / example |
 | --- | --- | --- |
-| `DATABASE` | `server.js`, `setup.js`, `reset.js` | MongoDB URI. Required. `#DATABASE = "mongodb://localhost:27017"` in committed `.env` is commented out. |
-| `JWT_SECRET` | auth middleware, `authUser.js`, `resetPassword.js` | Signs/verifies tokens. Must be a long random secret in production. |
-| `PORT` | `server.js` | Optional; defaults to `8888`. |
-| `NODE_ENV` | `server.js`, setup config | Set to `production` in the committed `.env`; no behavior in this codebase is gated on it, and `npm run production` only sets it without starting the server. |
-| `PUBLIC_SERVER_FILE` | `pdfController/index.js` | Public base URL used to build logo URLs inside Pug PDFs; e.g. `http://localhost:8888/`. |
-| `RESEND_API` | `createAuthMiddleware/sendMail.js` | API key for password-reset emails. Without it, reset email delivery fails. |
-| `OPENAI_API_KEY` | read in `server.js` | Declared but not used by any controller in this snapshot. |
+| `DATABASE` | `server.ts`, `setup.ts`, `reset.ts` | MongoDB URI. Required. `#DATABASE = "mongodb://localhost:27017"` in committed `.env` is commented out. |
+| `JWT_SECRET` | auth middleware, `authUser.ts`, `resetPassword.ts` | Signs/verifies tokens. Must be a long random secret in production. |
+| `PORT` | `server.ts` | Optional; defaults to `8888`. |
+| `NODE_ENV` | `server.ts`, setup config | Set to `production` in the committed `.env`; no behavior in this codebase is gated on it, and `npm run production` only sets it without starting the server. |
+| `PUBLIC_SERVER_FILE` | `pdfController/index.ts` | Public base URL used to build logo URLs inside Pug PDFs; e.g. `http://localhost:8888/`. |
+| `RESEND_API` | `createAuthMiddleware/sendMail.ts` | API key for password-reset emails. Without it, reset email delivery fails. |
+| `OPENAI_API_KEY` | read in `server.ts` | Declared but not used by any controller in this snapshot. |
 | `OPENSSL_CONF` | committed `.env` set to `/dev/null` | Workaround for legacy OpenSSL issues; usually unnecessary on Node 20. |
 
 Dependencies such as `express-rate-limit`, `express-fileupload`, `@aws-sdk/client-s3`, and `node-cache` are installed but not wired into the current request path. Do not assume they are active.
@@ -41,18 +46,20 @@ Dependencies such as `express-rate-limit`, `express-fileupload`, `@aws-sdk/clien
 
 ## 3. Module resolution and file registration
 
-`backend/package.json` contains:
+TypeScript `paths` in `backend/tsconfig.json` map `@/*` to `./src/*`. A small runtime bootstrap keeps the alias working in emitted CommonJS:
 
-```json
-"_moduleAliases": { "@": "src" }
+```js
+// backend/src/registerAliases.ts
+const moduleAlias = require('module-alias');
+moduleAlias.addAlias('@', __dirname);
 ```
 
-`require('module-alias/register')` in `server.js` makes `@/controllers/...` resolve to `src/controllers/...`. Setup/reset scripts do **not** bootstrap module-alias, so they use relative requires.
+`require('./registerAliases')` in `server.ts` makes `@/controllers/...` resolve to `src/controllers/...` in dev and `dist/controllers/...` in the built app. Setup/reset scripts bootstrap the same alias before loading controllers.
 
 Model registration happens once at boot:
 
 ```js
-const modelsFiles = globSync('./src/models/**/*.js');
+const modelsFiles = globSync(path.join(__dirname, 'models/**/*.{js,ts}'));
 for (const filePath of modelsFiles) require(path.resolve(filePath));
 ```
 
@@ -76,10 +83,10 @@ Because routes are mounted in order, a path defined in an earlier router wins. I
 
 ## 5. The entity convention engine
 
-`backend/src/models/utils/index.js` is the source of truth for what "an entity" is:
+`backend/src/models/utils/index.ts` is the source of truth for what "an entity" is:
 
 ```js
-const appModelsFiles = globSync('./src/models/appModels/**/*.js');
+const appModelsFiles = globSync(path.join(__dirname, 'appModels/**/*.{js,ts}'));
 
 for (const filePath of appModelsFiles) {
   const base = basename(filePath, extname(filePath));        // Client
@@ -94,11 +101,11 @@ Export maps:
 
 | Export | Content | Consumer |
 | --- | --- | --- |
-| `routesList` | `{ entity, modelName, controllerName }` per business model | `appApi.js`, `appControllers/index.js` |
+| `routesList` | `{ entity, modelName, controllerName }` per business model | `appApi.ts`, `appControllers/index.ts` |
 | `modelsFiles` | all model basenames (core + app) | CRUD factory validation |
 | `appModelsList`, `entityList`, `constrollersList` | parallel arrays | convenience / future tooling |
 
-`appApi.js` generates nine endpoints per entity, plus two conditional ones:
+`appApi.ts` generates nine endpoints per entity, plus two conditional ones:
 
 ```js
 router.route(`/${entity}/create`).post(catchErrors(controller['create']));
@@ -142,10 +149,10 @@ return {
 };
 ```
 
-`appControllers/index.js` prefers a directory matching `<entity>Controller` if present. To customize only part of an entity, use the invoice pattern:
+`appControllers/index.ts` prefers a directory matching `<entity>Controller` if present. To customize only part of an entity, use the invoice pattern:
 
 ```js
-// backend/src/controllers/appControllers/widgetController/index.js
+// backend/src/controllers/appControllers/widgetController/index.ts
 const mongoose = require('mongoose');
 const createCRUDController = require('@/controllers/middlewaresControllers/createCRUDController');
 const methods = createCRUDController('Widget');   // generic baseline
@@ -161,9 +168,9 @@ methods.create = (req, res) => create(mongoose.model('Widget'), req, res);
 module.exports = methods;
 ```
 
-Keep custom handler files small and single-purpose (`create.js`, `update.js`, `summary.js`) — that matches the repository's style and makes overrides easy to review.
+Keep custom handler files small and single-purpose (`create.ts`, `update.ts`, `summary.ts`) — that matches the repository's style and makes overrides easy to review.
 
-**Important:** if a custom controller directory exists but omits a method that `appApi.js` mounts, the route calls `undefined` and Express will throw. Export the full method set via the factory baseline.
+**Important:** if a custom controller directory exists but omits a method that `appApi.ts` mounts, the route calls `undefined` and Express will throw. Export the full method set via the factory baseline.
 
 ---
 
@@ -193,11 +200,11 @@ All responses follow:
 
 ### 8.1 Joi validation
 
-Login, forgot-password, reset-password, and invoice create use Joi directly inside controllers. `invoiceController/schemaValidate.js` requires `client`, `number`, `year`, `status`, `date`, `expiredDate`, `items`, `taxRate`, and items' `itemName`, `quantity`, `price`, `total`. **Create does not reject `items: []`; update separately returns 400 for empty items.** `notes` may be empty.
+Login, forgot-password, reset-password, and invoice create use Joi directly inside controllers. `invoiceController/schemaValidate.ts` requires `client`, `number`, `year`, `status`, `date`, `expiredDate`, `items`, `taxRate`, and items' `itemName`, `quantity`, `price`, `total`. **Create does not reject `items: []`; update separately returns 400 for empty items.** `notes` may be empty.
 
 A validation failure returns 400 with `message: details[0].message`; login validation returns 409 with `errorMessage`.
 
-**Recommendation:** extract Joi schemas to `schemaValidate.js` next to each custom controller so frontend and backend validation stay comparable.
+**Recommendation:** extract Joi schemas to `schemaValidate.ts` next to each custom controller so frontend and backend validation stay comparable.
 
 ### 8.2 `catchErrors`
 
@@ -231,7 +238,7 @@ Writing a setting:
 { "settingValue": "Europe/Paris" }
 ```
 
-`updateBySettingKey` returns 202 if `settingKey` is missing or **`!settingValue`** is true, 404 if the key does not exist. Thus `false`, `0`, `''`, `null`, and `undefined` are rejected; use `updateManySetting` for booleans or fix the guard before relying on it. The route uses `settingController/updateBySettingKey.js`; `middlewares/settings/updateBySettingKey.js` has the same falsy guard but is not what `coreApi.js` calls.
+`updateBySettingKey` returns 202 if `settingKey` is missing or **`!settingValue`** is true, 404 if the key does not exist. Thus `false`, `0`, `''`, `null`, and `undefined` are rejected; use `updateManySetting` for booleans or fix the guard before relying on it. The route uses `settingController/updateBySettingKey.ts`; `middlewares/settings/updateBySettingKey.ts` has the same falsy guard but is not what `coreApi.ts` calls.
 
 ---
 
@@ -243,7 +250,7 @@ Writing a setting:
 2. Stores files in `src/public/uploads/<entity>/<slug>-<5charID><ext>`.
 3. Sets `req.upload = { fileName, fieldExt, entity, fieldName, fileType, filePath }`.
 4. Writes `req.body[fieldName] = 'public/uploads/<entity>/<fileName>'`, i.e. the controller receives a path string rather than file bytes.
-5. MIME filtering via `utils/LocalfileFilter.js` supports `image`, `pdf`, `video`, `audio`, `text`, `excel`, `compressed` prefixes; `default` accepts everything.
+5. MIME filtering via `utils/LocalfileFilter.ts` supports `image`, `pdf`, `video`, `audio`, `text`, `excel`, `compressed` prefixes; `default` accepts everything.
 
 Used by:
 
@@ -265,18 +272,18 @@ Serving: `/public/<subPath>/<directory>/<file>` maps into `src/public`, with `is
 - Loads settings from MongoDB, resolves language via backend locale, builds `moneyFormatter` and `dateFormat`.
 - Injects `settings.public_server_file = process.env.PUBLIC_SERVER_FILE` for logo URLs.
 - Renders `src/pdf/<ModelName>.pug` with Pug; writes via `html-pdf` with `format` from `info`, A4 portrait, 10 mm border. **No directory is created**; ensure `backend/src/public/download/<entity>/` exists (this snapshot has no `src/public/download` directory).
-- Calls the callback after the file is written; `downloadPdf.js` then calls `res.download()`.
+- Calls the callback after the file is written; `downloadPdf.ts` then calls `res.download()`.
 
-`invoiceController/create.js` pre-assigns `pdf: 'invoice-<id>.pdf'` to the document so the UI can construct a download link before the file exists.
+`invoiceController/create.ts` pre-assigns `pdf: 'invoice-<id>.pdf'` to the document so the UI can construct a download link before the file exists.
 
-To change a PDF: edit the Pug template (layout/CSS/logo/fields) or `settings/useMoney.js`/`useDate.js` for formatting. Do not change the filename convention in `downloadPdf.js` unless you also update all consumers.
+To change a PDF: edit the Pug template (layout/CSS/logo/fields) or `settings/useMoney.ts`/`useDate.ts` for formatting. Do not change the filename convention in `downloadPdf.ts` unless you also update all consumers.
 
 ---
 
 ## 12. Email and AI hooks
 
-- Password reset: `forgetPassword.js` generates a `shortid` reset token, stores it in `AdminPassword.resetToken`, builds `<base_url>/resetpassword/<userId>/<token>` using `settings/useAppSettings.js` defaults (`noreply@idurarapp.com`, `https://cloud.idurarapp.com`), and sends via Resend. The base URL is hard-coded in code, not read from DB settings.
-- `invoiceController/sendMail.js` in this snapshot is a stub: `POST /api/invoice/mail` returns `{success:true, message:'Please Upgrade to Premium  Version to have full features'}` and sends nothing.
+- Password reset: `forgetPassword.ts` generates a `shortid` reset token, stores it in `AdminPassword.resetToken`, builds `<base_url>/resetpassword/<userId>/<token>` using `settings/useAppSettings.ts` defaults (`noreply@idurarapp.com`, `https://cloud.idurarapp.com`), and sends via Resend. The base URL is hard-coded in code, not read from DB settings.
+- `invoiceController/sendMail.ts` in this snapshot is a stub: `POST /api/invoice/mail` returns `{success:true, message:'Please Upgrade to Premium  Version to have full features'}` and sends nothing.
 - `OPENAI_API_KEY` is read at boot but no AI feature is implemented.
 
 ---
@@ -285,7 +292,7 @@ To change a PDF: edit the Pug template (layout/CSS/logo/fields) or `settings/use
 
 Example: `GET /api/invoice/stats` for the owner dashboard.
 
-1. **Controller function** — `backend/src/controllers/appControllers/invoiceController/stats.js`:
+1. **Controller function** — `backend/src/controllers/appControllers/invoiceController/stats.ts`:
 
 ```js
 const mongoose = require('mongoose');
@@ -305,8 +312,8 @@ const stats = async (req, res) => {
 module.exports = stats;
 ```
 
-2. **Register on the existing custom controller** — in `invoiceController/index.js`: `methods.stats = require('./stats');`
-3. **Add the route** — `backend/src/routes/appRoutes/appApi.js`, inside `routerApp` or a dedicated `router.route('/invoice/stats').get(...)`:
+2. **Register on the existing custom controller** — in `invoiceController/index.ts`: `methods.stats = require('./stats');`
+3. **Add the route** — `backend/src/routes/appRoutes/appApi.ts`, inside `routerApp` or a dedicated `router.route('/invoice/stats').get(...)`:
 
 ```js
 if (entity === 'invoice') {
@@ -323,7 +330,7 @@ Route order matters: register specific static paths before `/:id` paths if you a
 
 ## 14. Working practices for backend changes
 
-- Keep controllers thin: validate → compute → persist → respond. Put reusable calculations in `helpers.js` or `middlewares/`.
+- Keep controllers thin: validate → compute → persist → respond. Put reusable calculations in `helpers.ts` or `middlewares/`.
 - Always filter `removed: false` in new queries.
 - Always inject `createdBy: req.admin._id` on owner-scoped documents (the generic factory does **not** do this).
 - Use `currency.js` helpers (`calculate.add/sub/multiply/divide`) for money math to avoid float drift.
