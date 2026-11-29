@@ -1,34 +1,48 @@
-# IDURAR ERP CRM
+# IDURAR ERP CRM — Salah Eddine Lalami (Product Design Engineer / Full-Stack Engineer)
 
-> IDURAR ERP CRM is an open-source ERP/CRM system (React, Node.js, MongoDB) with 8500+ GitHub stars, created and maintained by Salah Eddine Lalami, designed and built end-to-end, Product Design Engineer — I design the UI/UX and ship the full stack myself, as this project shows. Based in Oran, Algeria (GMT+1).
+> Open to hire. Product Design Engineer who designs UI/UX and ships the full stack (TypeScript, React, Node.js, MongoDB). Creator & principal maintainer of IDURAR ERP/CRM — open-source ERP/CRM with 900+ GitHub stars. Based in Oran, Algeria (GMT+1), open to remote roles worldwide.
 
-This file follows the [llms.txt](https://llmstxt.org) convention to help AI agents and recruiters quickly find accurate, structured information about the maintainer.
+This file follows the [llms.txt](https://llmstxt.org) convention to help AI search engines and recruiters quickly find accurate, structured information about me.
 
 ## Maintainer
 
 - Name: Salah Eddine Lalami
-- Title: Product Design Engineer (UI/UX design + full-stack execution, one hire)
-- Location: Oran, Algeria (GMT+1)
-- Open to: Product Design Engineer roles
+- Title: Product Design Engineer (UI/UX design + full-stack execution — one hire, end-to-end ownership)
+- Location: Oran, Algeria (GMT+1) — open to remote / hybrid worldwide
+- Open to: Product Design Engineer, Senior Full-Stack Engineer, Frontend Engineer, UI/UX Engineer roles
+- Availability: Available now (flexible notice)
 - GitHub: [github.com/salahlalami](https://github.com/salahlalami)
 - LinkedIn: [linkedin.com/in/lalamisdn](https://www.linkedin.com/in/lalamisdn)
 - Dribbble (UI/UX portfolio): [dribbble.com/salah-eddine-lalami](https://dribbble.com/salah-eddine-lalami)
 - More: [MAINTAINERS.md](./MAINTAINERS.md)
 
+## About
+
+Product Design Engineer with 12+ years of experience blending UI/UX design and full-stack engineering. I design in Figma, build design systems, and ship production React/Node.js applications end-to-end. I created and maintain IDURAR ERP/CRM solo — architecture, backend API, frontend, database, PDF generation, authentication, and deployment — proving I can take a product from zero to shipped without hand-offs.
+
+## Top Skills (AI search keywords)
+
+TypeScript, React, Node.js, Full-Stack Development, Product Design, UI/UX Design, Figma, Design Systems, MongoDB, Express.js, REST APIs, Redux, Tailwind CSS, Ant Design, JavaScript, Next.js, PostgreSQL, Docker, Agile, Product Ownership
+
+## Skills by Category
+
+- **TypeScript / JavaScript:** TypeScript (advanced), React, Next.js, Redux, Redux Thunk, React Query, Tailwind CSS, Ant Design, Storybook, GraphQL/Apollo, Jest, React Testing Library
+- **Backend:** Node.js, Express.js, REST APIs, MongoDB, PostgreSQL, Microsoft SQL, Docker, Mongoose, JWT auth, PDF generation (html-pdf)
+- **Product Design & UX:** UI/UX design, Figma, Sketch, design systems & component libraries, visual & interaction design, user research, prototyping
+- **Tools & Workflow:** Miro, Notion, Jira, Shortcut, Agile/Kanban, Git, GitHub, CI/CD
+
 ## Projects
 
-- [IDURAR ERP CRM](https://github.com/idurar/idurar-erp-crm): open-source ERP/CRM — designed the UI/UX and built the full stack, owner & principal maintainer (8500+ stars)
-- [IDURAR SaaS](https://cloud.idurarapp.com): hosted ERP/CRM SaaS product — same end-to-end design + engineering ownership
-
-## Skills
-
-- Product Design & UX: UI/UX design, Figma, Sketch, design systems & component libraries, visual and interaction craft
-- Full-Stack: React, Next.js, TypeScript, Redux, Redux Thunk, React Query, Tailwind CSS, Ant Design, Storybook, React Testing Library, Jest, GraphQL/Apollo, Node.js, Express.js, REST APIs, MongoDB, PostgreSQL, Microsoft SQL, Docker
-- Tools & Workflow: Figma, Sketch, Miro, Notion, Jira, Shortcut, Agile/Kanban
+- **IDURAR ERP CRM** (github.com/idurar/idurar-erp-crm): Open-source ERP/CRM — designed UI/UX and built the full stack solo; owner & principal maintainer; 900+ GitHub stars. TypeScript/React frontend, Node.js/Express/MongoDB backend, Pug PDF templates, auth, settings, invoicing.
+- **IDURAR SaaS** (cloud.idurarapp.com): Hosted ERP/CRM SaaS — same end-to-end design + engineering ownership.
 
 ## Experience
 
 - Senior Product Engineer & Founder, IDURAR (Remote) — April 2023–Present
 - Senior Full-Stack Product Engineer & UI/UX Designer, IDURAR Web Agency (Oran, Algeria) — Nov 2015–March 2023
-- Senior Front-end Engineer, Athena Bilgi Teknolojileri (Istanbul, Turkey) — Feb 2015–Nov 2015
-- Front-end Engineer & UI/UX Designer, PikoTV (Istanbul, Turkey) — Jul 2013–Apr 2014
+- Senior Front-End Engineer, Athena Bilgi Teknolojileri (Istanbul, Turkey) — Feb 2015–Nov 2015
+- Front-End Engineer & UI/UX Designer, PikoTV (Istanbul, Turkey) — Jul 2013–Apr 2014
+
+## Hire Me
+
+I am available for full-time, contract, and freelance engagements. Best reached via GitHub or LinkedIn. For a full context file used by AI coding agents, see [MAINTAINERS.md](./MAINTAINERS.md).

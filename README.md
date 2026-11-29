@@ -4,9 +4,9 @@
     </a>
     <h1>Open Source ERP / CRM Accounting Invoice Quote</h1>
     <p align="center">
-        <p>IDURAR ERP CRM | Simple To Use</p>
+        <p>IDURAR ERP CRM V.5</p>
     </p>
-    
+
 
 ```
  Give a Star ⭐️ & Fork to this project ... Happy coding! 🤩`
@@ -17,8 +17,6 @@ IDURAR is Open Source ERP / CRM (Invoice / Quote / Accounting ) Based on Advance
 </div>
 
 **🚀 Self-hosted Entreprise Version** : [https://cloud.idurarapp.com](https://cloud.idurarapp.com)
-
-
 
 ## Features :
 
@@ -38,14 +36,11 @@ Based on Mern Stack (Node.js / Express.js / MongoDb / React.js ) 👨‍💻
 
 - Yes You can use IDURAR for free for personal or Commercial use.
 
-
-
 <img width="1403" alt="Open Source ERP CRM" src="https://github.com/idurar/idurar-erp-crm/assets/136928179/a6712286-7ca6-4822-8902-fb7523533ee8">
 
 ## Free Open Source ERP / CRM App
 
 IDURAR is Open "Fair-Code" Source ERP / CRM (Invoice / Inventory / Accounting / HR) Based on Mern Stack (Node.js / Express.js / MongoDb / React.js ) with Ant Design (AntD) and Redux
-
 
 ## Getting started
 
@@ -75,21 +70,21 @@ Advanced, implementation-level documentation for developers who need to **extend
 
 ### Start here
 
-| If you want to… | Read |
-| --- | --- |
-| **First-time setup (DATABASE env, wizard, CLI, reset)** | [00-first-time-setup.md](./doc/00-first-time-setup.md) |
-| Understand the whole system in 20 minutes | [01-architecture.md](./doc/01-architecture.md) |
-| Change or add backend behaviour | [02-backend-development.md](./doc/02-backend-development.md) |
-| Know the exact HTTP API | [03-backend-api-reference.md](./doc/03-backend-api-reference.md) |
-| Change or add frontend behaviour | [04-frontend-development.md](./doc/04-frontend-development.md) |
-| Build a CRUD screen or form quickly | [05-frontend-component-playbook.md](./doc/05-frontend-component-playbook.md) |
-| Understand schemas, settings, numbering, money/date | [06-data-model-and-settings.md](./doc/06-data-model-and-settings.md) |
-| Reason about login, tokens, and hardening | [07-authentication-and-security.md](./doc/07-authentication-and-security.md) |
-| **Add a new entity end-to-end** | [08-extend-entity-playbook.md](./doc/08-extend-entity-playbook.md) |
-| Rebrand / change PDF / change language / change workflow | [09-customization-playbook.md](./doc/09-customization-playbook.md) |
-| Run the business as the solo owner | [10-solo-owner-operations.md](./doc/10-solo-owner-operations.md) |
-| Deploy, configure environments, back up, upgrade | [11-deployment-operations.md](./doc/11-deployment-operations.md) |
-| Debug a broken build or suspicious behaviour | [12-troubleshooting-and-known-gaps.md](./doc/12-troubleshooting-and-known-gaps.md) |
+| If you want to…                                          | Read                                                                               |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **First-time setup (DATABASE env, wizard, CLI, reset)**  | [00-first-time-setup.md](./doc/00-first-time-setup.md)                             |
+| Understand the whole system in 20 minutes                | [01-architecture.md](./doc/01-architecture.md)                                     |
+| Change or add backend behaviour                          | [02-backend-development.md](./doc/02-backend-development.md)                       |
+| Know the exact HTTP API                                  | [03-backend-api-reference.md](./doc/03-backend-api-reference.md)                   |
+| Change or add frontend behaviour                         | [04-frontend-development.md](./doc/04-frontend-development.md)                     |
+| Build a CRUD screen or form quickly                      | [05-frontend-component-playbook.md](./doc/05-frontend-component-playbook.md)       |
+| Understand schemas, settings, numbering, money/date      | [06-data-model-and-settings.md](./doc/06-data-model-and-settings.md)               |
+| Reason about login, tokens, and hardening                | [07-authentication-and-security.md](./doc/07-authentication-and-security.md)       |
+| **Add a new entity end-to-end**                          | [08-extend-entity-playbook.md](./doc/08-extend-entity-playbook.md)                 |
+| Rebrand / change PDF / change language / change workflow | [09-customization-playbook.md](./doc/09-customization-playbook.md)                 |
+| Run the business as the solo owner                       | [10-solo-owner-operations.md](./doc/10-solo-owner-operations.md)                   |
+| Deploy, configure environments, back up, upgrade         | [11-deployment-operations.md](./doc/11-deployment-operations.md)                   |
+| Debug a broken build or suspicious behaviour             | [12-troubleshooting-and-known-gaps.md](./doc/12-troubleshooting-and-known-gaps.md) |
 
 ### Documentation conventions
 
@@ -128,13 +123,13 @@ Learn these three files first; they are the highest-leverage files in the reposi
 
 ### Single-admin design: what it means in practice
 
-| Concern | Current behaviour | Consequence for customization |
-| --- | --- | --- |
-| Identity | `Admin` with `role: 'owner'` only (`backend/src/models/coreModels/Admin.ts`) | No role checks to configure; if you need staff, add a role field and authorization middleware deliberately. |
-| Tenancy | No `companyId`/`tenantId` on business documents | Do not advertise multi-tenancy; one database == one business. |
-| Ownership | `createdBy` on `Client`, `Invoice`, `Payment` points at the owner | Used for audit/attribution, not for row-level access control. |
-| Branches | `idurar_app_has_mutli_branch` setting exists in defaults | It is a setting only; navigation/ACL does not implement branch isolation. |
-| Sharing | Bearer token per login, tracked in `AdminPassword.loggedSessions` | Logout invalidates the token; sharing the account means sharing full access. |
+| Concern   | Current behaviour                                                            | Consequence for customization                                                                               |
+| --------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Identity  | `Admin` with `role: 'owner'` only (`backend/src/models/coreModels/Admin.ts`) | No role checks to configure; if you need staff, add a role field and authorization middleware deliberately. |
+| Tenancy   | No `companyId`/`tenantId` on business documents                              | Do not advertise multi-tenancy; one database == one business.                                               |
+| Ownership | `createdBy` on `Client`, `Invoice`, `Payment` points at the owner            | Used for audit/attribution, not for row-level access control.                                               |
+| Branches  | `idurar_app_has_mutli_branch` setting exists in defaults                     | It is a setting only; navigation/ACL does not implement branch isolation.                                   |
+| Sharing   | Bearer token per login, tracked in `AdminPassword.loggedSessions`            | Logout invalidates the token; sharing the account means sharing full access.                                |
 
 See [07-authentication-and-security.md](./doc/07-authentication-and-security.md) and [10-solo-owner-operations.md](./doc/10-solo-owner-operations.md).
 
@@ -142,14 +137,14 @@ See [07-authentication-and-security.md](./doc/07-authentication-and-security.md)
 
 When you change a convention, update the matching doc in the same commit:
 
-| Code you change | Doc to update |
-| --- | --- |
-| `models/utils/index.ts`, model filenames, route patterns | `01`, `02`, `03`, `08` |
-| `createCRUDController/*`, response envelope, status codes | `02`, `03` |
-| `router/routes.tsx`, `CrudModule`, `DynamicForm`, Redux slices | `04`, `05`, `08` |
-| Mongoose schemas, default settings JSON | `06` |
-| Auth/session/token handling | `07` |
-| Setup/reset/env/deploy scripts | `10`, `11`, `12` |
+| Code you change                                                | Doc to update          |
+| -------------------------------------------------------------- | ---------------------- |
+| `models/utils/index.ts`, model filenames, route patterns       | `01`, `02`, `03`, `08` |
+| `createCRUDController/*`, response envelope, status codes      | `02`, `03`             |
+| `router/routes.tsx`, `CrudModule`, `DynamicForm`, Redux slices | `04`, `05`, `08`       |
+| Mongoose schemas, default settings JSON                        | `06`                   |
+| Auth/session/token handling                                    | `07`                   |
+| Setup/reset/env/deploy scripts                                 | `10`, `11`, `12`       |
 
 ### Quick verification checklist after any change
 
@@ -177,7 +172,6 @@ Then confirm: login works, list pages load, create/edit/delete works, PDF downlo
 6.[Coding Guidelines](https://github.com/idurar/idurar-erp-crm/blob/master/CONTRIBUTING.md#coding-guidelines)
 
 7.[Questions](https://github.com/idurar/idurar-erp-crm/blob/master/CONTRIBUTING.md#questions)
-
 
 ## Show your support
 
