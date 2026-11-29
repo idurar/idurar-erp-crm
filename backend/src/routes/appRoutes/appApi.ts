@@ -1,11 +1,17 @@
 const express = require('express');
 const { catchErrors } = require('@/handlers/errorHandlers');
+
+import type { Request, Response } from 'express';
+
 const router = express.Router();
 
 const appControllers = require('@/controllers/appControllers');
 const { routesList } = require('@/models/utils');
 
-const routerApp = (entity: any, controller: any) => {
+const routerApp = (
+  entity: string,
+  controller: Record<string, (req: Request, res: Response) => any>
+) => {
   router.route(`/${entity}/create`).post(catchErrors(controller['create']));
   router.route(`/${entity}/read/:id`).get(catchErrors(controller['read']));
   router.route(`/${entity}/update/:id`).patch(catchErrors(controller['update']));
@@ -25,7 +31,7 @@ const routerApp = (entity: any, controller: any) => {
   }
 };
 
-routesList.forEach(({ entity, controllerName }: any) => {
+routesList.forEach(({ entity, controllerName }: { entity: string; controllerName: string }) => {
   const controller = appControllers[controllerName];
   routerApp(entity, controller);
 });

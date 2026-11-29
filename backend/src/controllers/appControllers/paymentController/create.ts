@@ -6,7 +6,10 @@ const custom = require('@/controllers/pdfController');
 
 const { calculate } = require('@/helpers');
 
-const create = async (req: any, res: any) => {
+import type { Request, Response } from 'express';
+import type { AuthenticatedRequest } from '@/types/common';
+
+const create = async (req: Request, res: Response) => {
   // Creating a new document in the collection
   if (req.body.amount === 0) {
     return res.status(202).json({
@@ -36,7 +39,7 @@ const create = async (req: any, res: any) => {
       message: `The Max Amount you can add is ${maxAmount}`,
     });
   }
-  req.body['createdBy'] = req.admin._id;
+  req.body['createdBy'] = (req as AuthenticatedRequest).admin?._id;
 
   const result = await Model.create(req.body);
 

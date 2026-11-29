@@ -3,11 +3,14 @@ const createCRUDController = require('@/controllers/middlewaresControllers/creat
 
 const summary = require('./summary');
 
+import type { Request, Response } from 'express';
+import type { AuthenticatedRequest } from '@/types/common';
+
 function modelController() {
   const Model = mongoose.model('Product');
   const methods = createCRUDController('Product');
 
-  methods.create = async (req: any, res: any) => {
+  methods.create = async (req: Request, res: Response) => {
     const { name, sku, description, category, price, costPrice, stockQuantity, minStock, unit, taxRate, enabled } = req.body;
 
     const result = await new Model({
@@ -22,7 +25,7 @@ function modelController() {
       unit,
       taxRate,
       enabled: enabled !== undefined ? enabled : true,
-      createdBy: req.admin._id,
+      createdBy: (req as AuthenticatedRequest).admin?._id,
       created: new Date(),
       updated: new Date(),
     }).save();
@@ -34,7 +37,7 @@ function modelController() {
     });
   };
 
-  methods.summary = (req: any, res: any) => summary(Model, req, res);
+  methods.summary = (req: Request, res: Response) => summary(Model, req, res);
   return methods;
 }
 

@@ -40,7 +40,7 @@ export default function Setup() {
     try {
       const res = await request.setupStatus();
       if (res?.result) {
-        const { installed, configured, connected, connectionError } = res.result;
+        const { installed, configured, connected, connectionError } = (res.result as { installed?: boolean; configured?: boolean; connected?: boolean; connectionError?: string }) || {};
         setConnectionError(connectionError || null);
 
         if (installed) {
@@ -108,7 +108,7 @@ export default function Setup() {
       }
     } catch (err) {
       setLoading(false);
-      setError(err && err.message ? err.message : 'Setup failed.');
+      setError(err && (err as { message?: string }).message ? (err as { message?: string }).message : 'Setup failed.');
     }
   };
 

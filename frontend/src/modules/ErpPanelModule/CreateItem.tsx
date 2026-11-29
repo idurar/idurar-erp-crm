@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
 import { Button, Tag, Form, Divider } from 'antd';
-import { PageHeader } from '@ant-design/pro-layout';
+import PageHeader from '@/components/PageHeader';
 
 import { useSelector, useDispatch } from 'react-redux';
 

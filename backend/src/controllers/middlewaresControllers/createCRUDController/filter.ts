@@ -1,4 +1,6 @@
-const filter = async (Model: any, req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const filter = async (Model: any, req: Request, res: Response) => {
   if (req.query.filter === undefined || req.query.equal === undefined) {
     return res.status(403).json({
       success: false,

@@ -2,7 +2,15 @@ const jwt = require('jsonwebtoken');
 
 const mongoose = require('mongoose');
 
-const isValidAuthToken = async (req: any, res: any, next: any, { userModel, jwtSecret = 'JWT_SECRET' }: any) => {
+import type { Request, Response, NextFunction } from 'express';
+import type { AuthenticatedRequest } from '@/types/common';
+
+const isValidAuthToken = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+  { userModel, jwtSecret = 'JWT_SECRET' }: { userModel: string; jwtSecret?: string }
+) => {
   try {
     const UserPassword = mongoose.model(userModel + 'Password');
     const User = mongoose.model(userModel);
@@ -53,15 +61,16 @@ const isValidAuthToken = async (req: any, res: any, next: any, { userModel, jwtS
       });
     else {
       const reqUserName = userModel.toLowerCase();
-      req[reqUserName] = user;
+      (req as unknown as Record<string, unknown>)[reqUserName] = user;
       next();
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const err = error as { message?: string };
     return res.status(500).json({
       success: false,
       result: null,
-      message: error.message,
-      error: error,
+      message: err?.message,
+      error: err,
       controller: 'isValidAuthToken',
       jwtExpired: true,
     });

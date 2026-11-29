@@ -3,12 +3,22 @@ const bcrypt = require('bcryptjs');
 
 const { generate: uniqueId } = require('shortid');
 
-const updateProfilePassword = async (userModel: any, req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const updateProfilePassword = async (userModel: string, req: Request, res: Response) => {
   const UserPassword = mongoose.model(userModel + 'Password');
 
   const reqUserName = userModel.toLowerCase();
-  const userProfile = req[reqUserName];
-  let { password, passwordCheck } = req.body;
+  const userProfile = (req as unknown as Record<string, unknown>)[reqUserName] as {
+    _id: string;
+    email: string;
+    name: string;
+    surname: string;
+    photo?: string;
+    role?: string;
+    enabled?: boolean;
+  };
+  let { password, passwordCheck } = req.body as { password?: string; passwordCheck?: string };
 
   if (!password || !passwordCheck)
     return res.status(400).json({ msg: 'Not all fields have been entered.' });

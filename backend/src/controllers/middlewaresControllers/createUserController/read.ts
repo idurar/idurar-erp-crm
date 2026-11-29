@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 
-const read = async (userModel: any, req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const read = async (userModel: string, req: Request, res: Response) => {
   const User = mongoose.model(userModel);
 
   // Find document by id

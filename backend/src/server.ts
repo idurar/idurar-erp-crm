@@ -20,16 +20,18 @@ if (!process.env.JWT_SECRET) {
   console.error('🚫 JWT_SECRET is not set. Logins will fail until it is configured.');
 }
 
-mongoose.connection.on('error', (error: any) => {
+mongoose.connection.on('error', (error: unknown) => {
+  const err = error as { message?: string };
   console.log(
     `1. 🔥 Common Error caused issue → : check your .env file first and add your mongodb url`
   );
-  console.error(`2. 🚫 Error → : ${error.message}`);
+  console.error(`2. 🚫 Error → : ${err?.message}`);
 });
 
 if (isConfigured()) {
-  connectDatabase().catch((error: any) => {
-    console.error(`2. 🚫 Database connection failed → : ${error.message}`);
+  connectDatabase().catch((error: unknown) => {
+    const err = error as { message?: string };
+    console.error(`2. 🚫 Database connection failed → : ${err?.message}`);
   });
 }
 
@@ -60,7 +62,9 @@ for (const filePath of modelFilesByBasename.values()) {
 const app = require('./app');
 app.set('port', process.env.PORT || 8888);
 const server = app.listen(app.get('port'), () => {
-  console.log(`Express running → On PORT : ${server.address().port}`);
+  const addr = server.address();
+  const port = typeof addr === 'object' && addr ? addr.port : app.get('port');
+  console.log(`Express running → On PORT : ${port}`);
 });
 
 export {};

@@ -12,7 +12,7 @@ const useMoney = ({ settings }: { settings: MoneyFormatSettings }) => {
     zero_format,
   } = settings;
 
-  function currencyFormat(amount: any) {
+  function currencyFormat(amount: number | string) {
     return currency(amount).dollars() > 0 || !zero_format
       ? currency(amount, {
           separator: thousand_sep,

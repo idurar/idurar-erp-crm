@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const schema = new mongoose.Schema({
   removed: {
@@ -44,7 +44,27 @@ const schema = new mongoose.Schema({
 
 schema.plugin(require('mongoose-autopopulate'));
 
-const Lead: any = mongoose.model('Lead', schema);
+export interface ILead {
+  _id?: string;
+  removed?: boolean;
+  enabled?: boolean;
+  firstName: string;
+  lastName: string;
+  email?: string;
+  phone?: string;
+  company?: string;
+  jobTitle?: string;
+  address?: string;
+  country?: string;
+  status?: 'new' | 'reached' | 'interested' | 'not interested';
+  notes?: string;
+  source?: string;
+  createdBy?: string | { _id: string };
+  created?: Date;
+  updated?: Date;
+}
+
+const Lead = mongoose.model<ILead>('Lead', schema);
 module.exports = Lead;
 
 export {};

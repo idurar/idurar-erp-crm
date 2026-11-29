@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const schema = new mongoose.Schema({
   removed: {
@@ -28,7 +28,17 @@ const schema = new mongoose.Schema({
   },
 });
 
-const Taxes: any = mongoose.model('Taxes', schema);
+export interface ITaxes {
+  _id?: string;
+  removed?: boolean;
+  enabled?: boolean;
+  taxName: string;
+  taxValue: number;
+  isDefault?: boolean;
+  created?: Date;
+}
+
+const Taxes = mongoose.model<ITaxes>('Taxes', schema);
 module.exports = Taxes;
 
 export {};

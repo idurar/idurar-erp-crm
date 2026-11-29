@@ -2,7 +2,9 @@ const mongoose = require('mongoose');
 
 const Model = mongoose.model('Setting');
 
-const updateManySetting = async (req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const updateManySetting = async (req: Request, res: Response) => {
   // req/body = [{settingKey:"",settingValue}]
   let settingsHasError = false;
   const updateDataArray = [];

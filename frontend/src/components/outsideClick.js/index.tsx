@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef } from 'react';
 
 const Dropdown = ({ value, options, placeholder = 'Select', onChange }: any) => {
-  const node: any = useRef();
+  const node: any = useRef<any>(null);
 
   const [open, setOpen]: any = useState(false);
 

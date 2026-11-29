@@ -1,6 +1,16 @@
+import type { Request, Response } from 'express';
 import type { PaginationMeta } from '@shared/api';
 
-export type Handler = (req: any, res: any) => any;
+export type Handler = (req: Request, res: Response) => void | Promise<void>;
+
+export interface AuthenticatedRequest extends Request {
+  admin?: {
+    _id: string;
+    email?: string;
+    name?: string;
+    [key: string]: unknown;
+  };
+}
 
 export interface ControllerMethods {
   create: Handler;
@@ -30,4 +40,4 @@ export interface EntityDescriptor {
   controllerName: string;
 }
 
-export type SettingValue = any;
+export type SettingValue = string | number | boolean | null | undefined | Record<string, unknown> | unknown[];

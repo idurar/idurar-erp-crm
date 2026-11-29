@@ -2,7 +2,9 @@ const mongoose = require('mongoose');
 
 const Model = mongoose.model('Setting');
 
-const readBySettingKey = async (req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const readBySettingKey = async (req: Request, res: Response) => {
   // Find document by id
   const settingKey = req.params.settingKey || undefined;
 

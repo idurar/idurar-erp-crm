@@ -1,4 +1,4 @@
-const fileFilterMiddleware = ({ type = 'default', mimetype }: any) => {
+const fileFilterMiddleware = ({ type = 'default', mimetype }: { type?: string; mimetype: string }) => {
   // array containing all the possible file types
   const _fileType = [
     'image/jpeg',

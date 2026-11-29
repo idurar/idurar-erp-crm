@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 const Schema = mongoose.Schema;
 
 const adminSchema = new Schema({
@@ -34,7 +34,19 @@ const adminSchema = new Schema({
   },
 });
 
-const Admin: any = mongoose.model('Admin', adminSchema);
+export interface IAdmin {
+  _id?: string;
+  removed?: boolean;
+  enabled?: boolean;
+  email: string;
+  name: string;
+  surname?: string;
+  photo?: string;
+  created?: Date;
+  role?: 'owner';
+}
+
+const Admin = mongoose.model<IAdmin>('Admin', adminSchema);
 module.exports = Admin;
 
 export {};

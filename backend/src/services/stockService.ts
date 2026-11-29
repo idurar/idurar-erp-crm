@@ -3,6 +3,18 @@ interface StockError extends Error {
   available?: number;
 }
 
+interface StockOptions {
+  productId: string;
+  quantity: number;
+  type?: 'in' | 'out' | 'adjustment';
+  reference?: string;
+  referenceModel?: string;
+  notes?: string;
+  createdBy?: string;
+  session: any;
+  unitCost?: number;
+}
+
 const mongoose = require('mongoose');
 
 const ProductModel = mongoose.model('Product');
@@ -37,7 +49,7 @@ const stockService = {
     notes,
     createdBy,
     session = null,
-  }: any) {
+  }: StockOptions) {
     if (!quantity || quantity <= 0) {
       const err: StockError = new Error('Quantity must be greater than zero');
       err.code = 'INVALID_QUANTITY';
@@ -133,7 +145,7 @@ const stockService = {
     notes,
     createdBy,
     session = null,
-  }: any) {
+  }: StockOptions) {
     if (!quantity || quantity <= 0) {
       const err: StockError = new Error('Quantity must be greater than zero');
       err.code = 'INVALID_QUANTITY';
@@ -185,7 +197,7 @@ const stockService = {
     notes,
     createdBy,
     session = null,
-  }: any) {
+  }: StockOptions) {
     if (!quantity || quantity <= 0) {
       const err: StockError = new Error('Quantity must be greater than zero');
       err.code = 'INVALID_QUANTITY';
@@ -235,7 +247,7 @@ const stockService = {
     notes,
     createdBy,
     session = null,
-  }: any) {
+  }: StockOptions) {
     if (!quantity || quantity <= 0) {
       const err: StockError = new Error('Quantity must be greater than zero');
       err.code = 'INVALID_QUANTITY';
@@ -285,13 +297,13 @@ const stockService = {
     createdBy,
     session = null,
     unitCost,
-  }: any) {
+  }: StockOptions) {
     if (!quantity || quantity <= 0) {
       const err: StockError = new Error('Quantity must be greater than zero');
       err.code = 'INVALID_QUANTITY';
       throw err;
     }
-    if (!['in', 'out', 'adjustment'].includes(type)) {
+    if (!type || !['in', 'out', 'adjustment'].includes(type)) {
       const err: StockError = new Error("Invalid stock movement type");
       err.code = 'INVALID_TYPE';
       throw err;
@@ -363,7 +375,7 @@ const stockService = {
     notes,
     createdBy,
     session = null,
-  }: any) {
+  }: StockOptions) {
     if (!quantity || quantity <= 0) {
       const err: StockError = new Error('Quantity must be greater than zero');
       err.code = 'INVALID_QUANTITY';
@@ -417,7 +429,7 @@ const stockService = {
   // ------------------------------------------------------------------
   // availableQuantity = stockQuantity - reservedQuantity
   // ------------------------------------------------------------------
-  async getAvailableStock(productId: any, session: any = null) {
+  async getAvailableStock(productId: string, session: any = null) {
     const product = await ProductModel.findOne({ _id: productId, removed: false })
       .session(session)
     .lean()
@@ -427,7 +439,7 @@ const stockService = {
   },
 };
 
-function calculateRound(value: any) {
+function calculateRound(value: number) {
   const factor = 100;
   return Math.round((value + Number.EPSILON) * factor) / factor;
 }

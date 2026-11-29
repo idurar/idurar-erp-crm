@@ -1,6 +1,8 @@
 const multer = require('multer');
 const fileFilter = require('./utils/LocalfileFilter');
 
+import type { Request, Response, NextFunction } from 'express';
+
 const IMG402_ENDPOINT = 'https://img402.dev/api/free';
 const MAX_SIZE_BYTES = 1 * 1024 * 1024; // 1MB
 
@@ -11,12 +13,13 @@ const img402Upload = ({ fileType = 'image', fieldName = 'settingValue' } = {}) =
     limits: { fileSize: MAX_SIZE_BYTES },
   }).single('file');
 
-  return (req: any, res: any, next: any) => {
-    upload(req, res, async (err: any) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    upload(req, res, async (err: unknown) => {
       if (err) {
-        return next(err);
+        return next(err as unknown as Error);
       }
-      if (!req.file) {
+      const file = (req as { file?: { buffer: Buffer; mimetype: string; originalname: string } }).file;
+      if (!file) {
         return res.status(400).json({
           success: false,
           result: null,
@@ -25,28 +28,29 @@ const img402Upload = ({ fileType = 'image', fieldName = 'settingValue' } = {}) =
       }
       try {
         const formData = new FormData();
-        const blob = new Blob([req.file.buffer], { type: req.file.mimetype });
-        formData.append('file', blob, req.file.originalname);
+        const blob = new Blob([file.buffer as any], { type: file.mimetype });
+        formData.append('file', blob, file.originalname);
 
         const response = await fetch(IMG402_ENDPOINT, {
           method: 'POST',
           body: formData,
         });
 
-        const data: any = await response.json();
-        if (!response.ok || !data || !data.url) {
+        const data: unknown = await response.json();
+        const dataMsg = data as { message?: string; error?: string; url?: string };
+        if (!response.ok || !dataMsg || !dataMsg.url) {
           return res.status(response.status || 500).json({
             success: false,
             result: null,
-            message: (data && (data.message || data.error)) || 'img402 upload failed',
+            message: (dataMsg && (dataMsg.message || dataMsg.error)) || 'img402 upload failed',
           });
         }
 
         req.body = req.body || {};
-        req.body[fieldName] = data.url;
+        req.body[fieldName] = dataMsg.url;
         return next();
-      } catch (error: any) {
-        return next(error);
+      } catch (error: unknown) {
+        return next(error as unknown as Error);
       }
     });
   };

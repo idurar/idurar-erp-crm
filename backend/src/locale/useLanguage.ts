@@ -19,7 +19,7 @@ const getLabel = (lang: Record<string, string>, key: string): string => {
 
       return label;
     }
-  } catch (error: any) {
+  } catch {
     return 'No translate Found';
   }
 };

@@ -1,9 +1,9 @@
 const listAllSettings = require('./listAllSettings');
 
 const loadSettings = async () => {
-  const allSettings: Record<string, any> = {};
-  const datas = await listAllSettings();
-  datas.forEach(({ settingKey, settingValue }: any) => {
+  const allSettings: Record<string, unknown> = {};
+  const datas = (await listAllSettings()) as Array<{ settingKey: string; settingValue: unknown }>;
+  datas.forEach(({ settingKey, settingValue }) => {
     allSettings[settingKey] = settingValue;
   });
   return allSettings;

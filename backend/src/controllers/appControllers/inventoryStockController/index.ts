@@ -1,6 +1,9 @@
 const mongoose = require('mongoose');
 const createCRUDController = require('@/controllers/middlewaresControllers/createCRUDController');
 
+import type { Request, Response } from 'express';
+import type { AuthenticatedRequest } from '@/types/common';
+
 const ProductModel = mongoose.model('Product');
 const stockService = require('@/services/stockService');
 
@@ -8,7 +11,7 @@ function modelController() {
   const Model = mongoose.model('InventoryStock');
   const methods = createCRUDController('InventoryStock');
 
-  methods.create = async (req: any, res: any) => {
+  methods.create = async (req: Request, res: Response) => {
     const { product, type, quantity, reference, referenceModel, notes, unitCost } = req.body;
 
     if (!product) {
@@ -27,7 +30,7 @@ function modelController() {
         reference,
         referenceModel,
         notes,
-        createdBy: req.admin._id,
+        createdBy: (req as AuthenticatedRequest).admin?._id,
         unitCost,
       });
 
@@ -36,37 +39,39 @@ function modelController() {
         result,
         message: 'Inventory stock adjusted successfully',
       });
-    } catch (error: any) {
-      if (error.code === 'INSUFFICIENT_STOCK') {
+    } catch (error: unknown) {
+      const err = error as { code?: string; message?: string };
+      if (err?.code === 'INSUFFICIENT_STOCK') {
         return res.status(400).json({
           success: false,
           result: null,
-          message: error.message,
+          message: err?.message,
         });
       }
-      if (error.code === 'PRODUCT_NOT_FOUND' || error.code === 'INVALID_TYPE' || error.code === 'INVALID_QUANTITY') {
+      if (err?.code === 'PRODUCT_NOT_FOUND' || err?.code === 'INVALID_TYPE' || err?.code === 'INVALID_QUANTITY') {
         return res.status(400).json({
           success: false,
           result: null,
-          message: error.message,
+          message: err?.message,
         });
       }
       return res.status(500).json({
         success: false,
         result: null,
-        message: error.message || 'Failed to adjust inventory stock',
+        message: err?.message || 'Failed to adjust inventory stock',
       });
     }
   };
 
   // Build match conditions for search/list: supports direct fields and product name/SKU via lookup
-  const buildMatch = (req: any, filterCondition = {}) => {
-    const { q, fields } = req.query;
+  const buildMatch = (req: Request, filterCondition: Record<string, unknown> = {}) => {
+    const query = req.query as unknown as Record<string, string | undefined>;
+    const { q, fields } = query;
     const match: Record<string, any> = { removed: false, ...filterCondition };
 
     if (q) {
       const fieldsArray = fields ? fields.split(',') : [];
-      const orConditions = [];
+      const orConditions: Array<Record<string, { $regex: RegExp }>> = [];
 
       // Direct field regex matches
       for (const field of fieldsArray) {
@@ -75,7 +80,8 @@ function modelController() {
       }
 
       // If searching by product name/sku, we need lookup (handled at query level)
-      const searchByProduct = fieldsArray.includes('product.name') || fieldsArray.includes('product.sku') || fieldsArray.length === 0;
+      const searchByProduct =
+        fieldsArray.includes('product.name') || fieldsArray.includes('product.sku') || fieldsArray.length === 0;
 
       if (orConditions.length > 0) {
         match.$or = orConditions;
@@ -89,22 +95,19 @@ function modelController() {
 
   // Custom list: default sort by created desc (not 'enabled' which doesn't exist)
   // Supports searching by product name/SKU via $lookup aggregation
-  methods.list = async (req: any, res: any) => {
-    const page = req.query.page || 1;
-    const limit = parseInt(req.query.items) || 10;
+  methods.list = async (req: Request, res: Response) => {
+    const query = req.query as unknown as Record<string, string>;
+    const page = Number(query.page) || 1;
+    const limit = parseInt(query.items ?? '10', 10) || 10;
     const skip = (page - 1) * limit;
 
-    const { sortBy = 'created', sortValue = -1, filter, equal } = req.query;
+    const sortBy = query.sortBy || 'created';
+    const sortValue = Number(query.sortValue) || -1;
+    const filter = query.filter;
+    const equal = query.equal;
 
-    let filterCondition = {};
+    let filterCondition: Record<string, unknown> = {};
     if (filter && equal !== undefined) {
-      if (typeof equal === 'object') {
-        return res.status(400).json({
-          success: false,
-          result: [],
-          message: 'Invalid filter value',
-        });
-      }
       filterCondition = { [filter]: equal };
     }
 
@@ -187,12 +190,12 @@ function modelController() {
     }
 
     // Regular find (no product name search needed)
-    const fieldsArray = req.query.fields ? req.query.fields.split(',') : [];
+    const fieldsArray = query.fields ? query.fields.split(',') : [];
     let fields: any;
     fields = fieldsArray.length === 0 ? {} : { $or: [] };
 
     for (const field of fieldsArray) {
-      fields.$or.push({ [field]: { $regex: new RegExp(req.query.q, 'i') } });
+      fields.$or.push({ [field]: { $regex: new RegExp(String(query.q ?? ''), 'i') } });
     }
 
     const resultsPromise = Model.find({
@@ -234,9 +237,10 @@ function modelController() {
   };
 
   // Custom search: supports searching by product name/SKU via $lookup
-  methods.search = async (req: any, res: any) => {
-    const fieldsArray = req.query.fields ? req.query.fields.split(',') : ['name'];
-    const q = req.query.q;
+  methods.search = async (req: Request, res: Response) => {
+    const query = req.query as unknown as Record<string, string>;
+    const fieldsArray = query.fields ? query.fields.split(',') : ['name'];
+    const q = query.q;
 
     if (!q || q.trim() === '') {
       return res.status(202).json({
@@ -289,7 +293,7 @@ function modelController() {
     }
 
     // Direct field search
-    const fields: { $or: any[] } = { $or: [] };
+    const fields: { $or: Array<Record<string, unknown>> } = { $or: [] };
     for (const field of fieldsArray) {
       fields.$or.push({ [field]: { $regex: new RegExp(q, 'i') } });
     }
@@ -312,7 +316,7 @@ function modelController() {
   };
 
   // Custom summary: total movements, stock in, stock out, adjustments
-  methods.summary = async (req: any, res: any) => {
+  methods.summary = async (req: Request, res: Response) => {
     const [total, stockIn, stockOut, adjustments] = await Promise.all([
       Model.countDocuments({ removed: false }),
       Model.countDocuments({ removed: false, type: 'in' }),

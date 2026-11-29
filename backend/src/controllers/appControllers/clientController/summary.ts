@@ -3,9 +3,11 @@ const moment = require('moment');
 
 const InvoiceModel = mongoose.model('Invoice');
 
-const summary = async (Model: any, req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const summary = async (Model: any, req: Request, res: Response) => {
   let defaultType = 'month';
-  const { type } = req.query;
+  const type = req.query.type as string | undefined;
 
   if (type && ['week', 'month', 'year'].includes(type)) {
     defaultType = type;

@@ -113,7 +113,7 @@ export default function ItemRow({ field, remove, current = null, form }: any) {
     try {
       const response = await request.read({ entity: 'product', id: productId });
       if (response && response.result) {
-        const product = response.result;
+        const product = (response.result as { _id?: string; name?: string; description?: string; price?: number }) ?? {};
         setAutoFill({
           itemName: product.name || '',
           description: product.description || '',

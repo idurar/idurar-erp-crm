@@ -9,13 +9,13 @@ const currency = require('currency.js');
 
 // moment.js is a handy library for displaying dates. We need this in our templates to display things like "Posted 5 minutes ago"
 // Ambient declaration only: preserves the original bare `moment(...)` references.
-declare const moment: any;
+declare const moment: (input: string | Date) => any;
 
 // inserting an SVG
 const icon = (name: string) => {
   try {
     return fs.readFileSync(`./public/images/icons/${name}.svg`);
-  } catch (error: any) {
+  } catch {
     return null;
   }
 };
@@ -25,7 +25,7 @@ const image = (name: string) => fs.readFileSync(`./public/images/photos/${name}.
 // Some details about the site
 const siteName = `Express.js / MongoBD / Rest Api`;
 
-const timeRange = (start: any, end: any, format?: string, interval?: number): string[] => {
+const timeRange = (start: string | Date, end: string | Date, format?: string, interval?: number): string[] => {
   if (format == undefined) {
     format = 'HH:mm';
   }

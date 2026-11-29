@@ -13,8 +13,8 @@ const LOCK_COLLECTION = 'setup_lock';
 const LOCK_TTL_MS = 5 * 60 * 1000;
 
 class SetupError extends Error {
-  code: any;
-  constructor(code: any, message: any) {
+  code: string;
+  constructor(code: string, message: string) {
     super(message);
     this.name = 'SetupError';
     this.code = code;
@@ -23,7 +23,7 @@ class SetupError extends Error {
 
 const isInstalled = async () => (await Admin.countDocuments({})) > 0;
 
-function loadDefaultSettings(overrides: Record<string, any> = {}) {
+function loadDefaultSettings(overrides: Record<string, unknown> = {}) {
   const files = globSync('**/*.json', { cwd: SETTINGS_DIR, absolute: true });
   if (files.length === 0) {
     throw new SetupError('SETTINGS_DIR_MISSING', `No default settings files found in ${SETTINGS_DIR}.`);
@@ -35,8 +35,9 @@ function loadDefaultSettings(overrides: Record<string, any> = {}) {
     let content;
     try {
       content = JSON.parse(fs.readFileSync(file, 'utf-8'));
-    } catch (error: any) {
-      throw new SetupError('SETTINGS_UNREADABLE', `Cannot read ${path.basename(file)}: ${error.message}`);
+    } catch (error: unknown) {
+      const err = error as { message?: string };
+      throw new SetupError('SETTINGS_UNREADABLE', `Cannot read ${path.basename(file)}: ${err?.message}`);
     }
     const items = Array.isArray(content) ? content : [];
     if (items.length === 0) {
@@ -64,8 +65,9 @@ async function acquireLock() {
 
   try {
     await attempt();
-  } catch (error: any) {
-    if (error.code !== 11000) throw error;
+  } catch (error: unknown) {
+    const err = error as { code?: number };
+    if (err?.code !== 11000) throw error;
     const stale = await locks.deleteOne({
       _id: 'install',
       createdAt: { $lt: new Date(Date.now() - LOCK_TTL_MS) },
@@ -73,8 +75,9 @@ async function acquireLock() {
     if (!stale.deletedCount) {
       throw new SetupError('IN_PROGRESS', 'Setup is already running.');
     }
-    await attempt().catch((retryError: any) => {
-      if (retryError.code === 11000) throw new SetupError('IN_PROGRESS', 'Setup is already running.');
+    await attempt().catch((retryError: unknown) => {
+      const retryErr = retryError as { code?: number };
+      if (retryErr?.code === 11000) throw new SetupError('IN_PROGRESS', 'Setup is already running.');
       throw retryError;
     });
   }
@@ -85,6 +88,18 @@ async function acquireLock() {
  * Creates the owner account and default settings. Everything is stored in MongoDB only,
  * so it survives redeploys on platforms with an ephemeral filesystem.
  */
+interface InstallInput {
+  name: string;
+  email: string;
+  password: string;
+  language?: string;
+  timezone?: string;
+  country?: string;
+  companyName?: string;
+  currency?: string;
+  surname?: string;
+}
+
 async function install({
   name,
   email,
@@ -95,7 +110,7 @@ async function install({
   companyName,
   currency,
   surname,
-}: any) {
+}: InstallInput) {
   const settingData = loadDefaultSettings({
     idurar_app_email: email,
     idurar_app_company_email: email,
@@ -107,7 +122,11 @@ async function install({
   });
 
   const release = await acquireLock();
-  const created: any = { admin: null, password: null, settings: [] };
+  const created: {
+    admin: { _id: string } | null;
+    password: { _id: string } | null;
+    settings: Array<{ _id: string }>;
+  } = { admin: null, password: null, settings: [] };
 
   try {
     if (await isInstalled()) {
@@ -122,18 +141,20 @@ async function install({
       password: hash,
       emailVerified: true,
       salt,
-      user: created.admin._id,
+      user: created.admin!._id,
     }).save();
     created.settings = await Setting.insertMany(settingData);
 
-    return { adminId: created.admin._id, settingsCount: created.settings.length };
-  } catch (error: any) {
+    return { adminId: created.admin!._id, settingsCount: created.settings.length };
+  } catch (error: unknown) {
     // Undo partial writes so a retry starts from a clean database.
     await Promise.allSettled([
       created.settings.length &&
-        Setting.deleteMany({ _id: { $in: created.settings.map((s: any) => s._id) } }),
+        Setting.deleteMany({
+          _id: { $in: created.settings.map((s: { _id: string }) => s._id) },
+        }),
       created.password && AdminPassword.deleteOne({ _id: created.password._id }),
-      created.admin && Admin.deleteOne({ _id: created.admin._id }),
+      created.admin && Admin.deleteOne({ _id: created.admin!._id }),
     ]);
     throw error;
   } finally {

@@ -8,7 +8,10 @@ const { increaseBySettingKey } = require('@/middlewares/settings');
 const stockService = require('@/services/stockService');
 const schema = require('./schemaValidate');
 
-const create = async (req: any, res: any) => {
+import type { Request, Response } from 'express';
+import type { AuthenticatedRequest } from '@/types/common';
+
+const create = async (req: Request, res: Response) => {
   let body = req.body;
 
   const { error, value } = schema.validate(body);
@@ -101,7 +104,7 @@ const create = async (req: any, res: any) => {
   let paymentStatus = calculate.sub(total, discount) === 0 ? 'paid' : 'unpaid';
 
   body['paymentStatus'] = paymentStatus;
-  body['createdBy'] = req.admin._id;
+  body['createdBy'] = (req as AuthenticatedRequest).admin?._id;
 
   // Creating a new document in the collection
   const result = await new Model(body).save();
@@ -127,7 +130,7 @@ const create = async (req: any, res: any) => {
           reference: result._id.toString(),
           referenceModel: 'Invoice',
           notes: `${movementNotes} (reserved)`,
-          createdBy: req.admin._id,
+          createdBy: (req as AuthenticatedRequest).admin?._id,
         });
       } else {
         await stockService.deductStock({
@@ -136,7 +139,7 @@ const create = async (req: any, res: any) => {
           reference: result._id.toString(),
           referenceModel: 'Invoice',
           notes: movementNotes,
-          createdBy: req.admin._id,
+          createdBy: (req as AuthenticatedRequest).admin?._id,
         });
       }
     }

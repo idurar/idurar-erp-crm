@@ -1,4 +1,6 @@
-const search = async (Model: any, req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const search = async (Model: any, req: Request, res: Response) => {
   // console.log(req.query.fields)
   // if (req.query.q === undefined || req.query.q.trim() === '') {
   //   return res
@@ -10,12 +12,12 @@ const search = async (Model: any, req: any, res: any) => {
   //     })
   //     .end();
   // }
-  const fieldsArray = req.query.fields ? req.query.fields.split(',') : ['name'];
+  const fieldsArray = req.query.fields ? String(req.query.fields).split(',') : ['name'];
 
-  const fields: { $or: any[] } = { $or: [] };
+  const fields: { $or: Array<Record<string, unknown>> } = { $or: [] };
 
   for (const field of fieldsArray) {
-    fields.$or.push({ [field]: { $regex: new RegExp(req.query.q, 'i') } });
+    fields.$or.push({ [field]: { $regex: new RegExp(String(req.query.q ?? ''), 'i') } });
   }
   // console.log(fields)
 

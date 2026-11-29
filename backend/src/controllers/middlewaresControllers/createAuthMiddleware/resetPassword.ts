@@ -5,7 +5,9 @@ const mongoose = require('mongoose');
 
 const shortid = require('shortid');
 
-const resetPassword = async (req: any, res: any, { userModel }: any) => {
+import type { Request, Response } from 'express';
+
+const resetPassword = async (req: Request, res: Response, { userModel }: { userModel: string }) => {
   const UserPassword = mongoose.model(userModel + 'Password');
   const User = mongoose.model(userModel);
   const { password, userId, resetToken } = req.body;

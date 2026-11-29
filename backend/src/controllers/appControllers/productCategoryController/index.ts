@@ -1,18 +1,21 @@
 const mongoose = require('mongoose');
 const createCRUDController = require('@/controllers/middlewaresControllers/createCRUDController');
 
+import type { Request, Response } from 'express';
+import type { AuthenticatedRequest } from '@/types/common';
+
 function modelController() {
   const Model = mongoose.model('ProductCategory');
   const methods = createCRUDController('ProductCategory');
 
-  methods.create = async (req: any, res: any) => {
+  methods.create = async (req: Request, res: Response) => {
     const { name, description, enabled } = req.body;
 
     const result = await new Model({
       name,
       description,
       enabled: enabled !== undefined ? enabled : true,
-      createdBy: req.admin._id,
+      createdBy: (req as AuthenticatedRequest).admin?._id,
       created: new Date(),
       updated: new Date(),
     }).save();

@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const schema = new mongoose.Schema({
   removed: {
@@ -32,7 +32,22 @@ const schema = new mongoose.Schema({
 
 schema.plugin(require('mongoose-autopopulate'));
 
-const Client: any = mongoose.model('Client', schema);
+export interface IClient {
+  _id?: string;
+  removed?: boolean;
+  enabled?: boolean;
+  name: string;
+  phone?: string;
+  country?: string;
+  address?: string;
+  email?: string;
+  createdBy?: string | { _id: string; name?: string; email?: string };
+  assigned?: string | { _id: string; name?: string; email?: string };
+  created?: Date;
+  updated?: Date;
+}
+
+const Client = mongoose.model<IClient>('Client', schema);
 module.exports = Client;
 
 export {};

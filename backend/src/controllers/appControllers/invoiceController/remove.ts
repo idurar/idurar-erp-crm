@@ -4,9 +4,15 @@ const Model = mongoose.model('Invoice');
 const ModelPayment = mongoose.model('Payment');
 const stockService = require('@/services/stockService');
 
-const resolveProductRef = (item: any) => item.product?._id || item.product;
+const resolveProductRef = (item: { product?: { _id: string } | string }) => {
+  const ref = item.product;
+  return typeof ref === 'object' && ref ? ref._id : ref;
+};
 
-const remove = async (req: any, res: any) => {
+import type { Request, Response } from 'express';
+import type { AuthenticatedRequest } from '@/types/common';
+
+const remove = async (req: Request, res: Response) => {
   const deletedInvoice = await Model.findOneAndUpdate(
     {
       _id: req.params.id,
@@ -41,7 +47,7 @@ const remove = async (req: any, res: any) => {
             reference: deletedInvoice._id.toString(),
             referenceModel: 'Invoice',
             notes: `Stock reservation released (invoice deleted) ${deletedInvoice.number || deletedInvoice._id}`,
-            createdBy: req.admin._id,
+            createdBy: (req as AuthenticatedRequest).admin?._id,
           });
         } else {
           await stockService.restoreStock({
@@ -50,12 +56,13 @@ const remove = async (req: any, res: any) => {
             reference: deletedInvoice._id.toString(),
             referenceModel: 'Invoice',
             notes: `Stock restored (invoice deleted) ${deletedInvoice.number || deletedInvoice._id}`,
-            createdBy: req.admin._id,
+            createdBy: (req as AuthenticatedRequest).admin?._id,
           });
         }
-      } catch (error: any) {
+      } catch (error: unknown) {
+        const err = error as { message?: string };
         // Stock reversal failures should not block invoice deletion; record and continue.
-        console.error('Stock reversal failed on invoice delete:', error.message);
+        console.error('Stock reversal failed on invoice delete:', err?.message);
       }
     }
   }

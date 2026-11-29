@@ -9,26 +9,29 @@ const {
   connectDatabase,
 } = require('@/config/database');
 
+import type { Request, Response } from 'express';
+
 const appInfo = { name: 'IDURAR', version: '4.1.0' };
 
-const errorFor = (error: any) => {
+const errorFor = (error: unknown) => {
+  const err = error as { name?: string; message?: string };
   if (!error) return 'Unknown error.';
-  if (error.name === 'MongoServerSelectionError') {
+  if (err.name === 'MongoServerSelectionError') {
     return 'Cannot connect to MongoDB. Make sure MongoDB is running and your DATABASE url in backend/.env is correct.';
   }
-  if (error.message && error.message.includes('ECONNREFUSED')) {
+  if (err.message && err.message.includes('ECONNREFUSED')) {
     return 'Connection refused. Make sure MongoDB is running and reachable at the configured DATABASE url.';
   }
-  if (error.message && error.message.includes('failed to connect')) {
+  if (err.message && err.message.includes('failed to connect')) {
     return 'Failed to connect to MongoDB. Check your DATABASE url and network.';
   }
-  if (error.message && error.message.includes('Invalid DATABASE')) {
+  if (err.message && err.message.includes('Invalid DATABASE')) {
     return 'Invalid DATABASE url. Use mongodb:// or mongodb+srv://.';
   }
-  return error.message || 'Unexpected error.';
+  return err.message || 'Unexpected error.';
 };
 
-const setupStatus = async (req: any, res: any) => {
+const setupStatus = async (req: Request, res: Response) => {
   const configured = isConfigured();
 
   if (!configured) {
@@ -52,7 +55,7 @@ const setupStatus = async (req: any, res: any) => {
     // Try to connect once so status reflects reality.
     try {
       await connectDatabase();
-    } catch (error: any) {
+    } catch (error: unknown) {
       return res.status(503).json({
         success: false,
         result: {
@@ -124,14 +127,14 @@ const schema = Joi.object({
 
 const statusByCode: Record<string, number> = { ALREADY_INSTALLED: 409, IN_PROGRESS: 409 };
 
-const runSetup = async (req: any, res: any) => {
+const runSetup = async (req: Request, res: Response) => {
   const { error, value } = schema.validate(req.body, { abortEarly: false, stripUnknown: true });
   if (error) {
     return res.status(400).json({
       success: false,
       result: null,
       message: 'Invalid setup data.',
-      errorMessage: error.details.map((d: any) => d.message).join('; '),
+      errorMessage: error.details.map((d: { message: string }) => d.message).join('; '),
     });
   }
 
@@ -161,7 +164,7 @@ const runSetup = async (req: any, res: any) => {
   if (!isConnected()) {
     try {
       await connectDatabase();
-    } catch (dbError: any) {
+    } catch (dbError: unknown) {
       return res.status(503).json({
         success: false,
         result: null,
@@ -185,18 +188,19 @@ const runSetup = async (req: any, res: any) => {
       },
       message: 'Successfully IDURAR App Setup',
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const setupErr = err as { code?: string; message?: string };
     if (err instanceof SetupError) {
-      return res.status(statusByCode[err.code] || 500).json({
+      return res.status(statusByCode[setupErr.code ?? ''] || 500).json({
         success: false,
         result: null,
-        message: err.message,
+        message: setupErr.message,
       });
     }
     return res.status(500).json({
       success: false,
       result: null,
-      message: err.message || 'Unexpected setup error.',
+      message: setupErr.message || 'Unexpected setup error.',
       controller: 'runSetup',
     });
   }

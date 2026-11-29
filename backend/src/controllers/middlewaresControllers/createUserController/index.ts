@@ -4,14 +4,17 @@ const updateProfile = require('./updateProfile');
 const updatePassword = require('./updatePassword');
 const updateProfilePassword = require('./updateProfilePassword');
 
-const createUserController = (userModel: any) => {
-  let userController: Record<string, (...args: any[]) => any> = {};
+import type { Request, Response } from 'express';
 
-  userController.updateProfile = (req, res) => updateProfile(userModel, req, res);
-  userController.updatePassword = (req, res) => updatePassword(userModel, req, res);
-  userController.updateProfilePassword = (req, res) => updateProfilePassword(userModel, req, res);
+const createUserController = (userModel: string) => {
+  let userController: Record<string, (req: Request, res: Response) => unknown> = {};
 
-  userController.read = (req, res) => read(userModel, req, res);
+  userController.updateProfile = (req: Request, res: Response) => updateProfile(userModel, req, res);
+  userController.updatePassword = (req: Request, res: Response) => updatePassword(userModel, req, res);
+  userController.updateProfilePassword = (req: Request, res: Response) =>
+    updateProfilePassword(userModel, req, res);
+
+  userController.read = (req: Request, res: Response) => read(userModel, req, res);
 
   return userController;
 };

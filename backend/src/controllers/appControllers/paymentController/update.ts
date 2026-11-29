@@ -6,7 +6,9 @@ const custom = require('@/controllers/pdfController');
 
 const { calculate } = require('@/helpers');
 
-const update = async (req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const update = async (req: Request, res: Response) => {
   if (req.body.amount === 0) {
     return res.status(202).json({
       success: false,

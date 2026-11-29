@@ -1,4 +1,6 @@
-const create = async (Model: any, req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const create = async (Model: any, req: Request, res: Response) => {
   // Creating a new document in the collection
   req.body.removed = false;
   const result = await new Model({

@@ -2,11 +2,14 @@ import { notification } from 'antd';
 
 import codeMessage from './codeMessage';
 
-const successHandler = (response: any, options: any = { notifyOnSuccess: false, notifyOnFailed: true }) => {
-  const { data } = response;
+import { AxiosResponse } from 'axios';
+
+const successHandler = (response: AxiosResponse | unknown, options: Record<string, unknown> = { notifyOnSuccess: false, notifyOnFailed: true }) => {
+  const data = (response as { data?: any })?.data;
+  const status = (response as { status?: number })?.status;
   if (data && data.success === true) {
-    const message = response.data && data.message;
-    const successText = message || codeMessage[response.status];
+    const message = data && data.message;
+    const successText = message || codeMessage[status as number];
 
     if (options.notifyOnSuccess) {
       notification.config({
@@ -19,9 +22,9 @@ const successHandler = (response: any, options: any = { notifyOnSuccess: false, 
       });
     }
   } else {
-    const message = response.data && data.message;
-    const errorText = message || codeMessage[response.status];
-    const { status } = response;
+    const message = data && data.message;
+    const errorText = message || codeMessage[status as number];
+
     if (options.notifyOnFailed) {
       notification.config({
         duration: 4,

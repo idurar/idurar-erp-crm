@@ -30,7 +30,7 @@ const appModelFiles = globSync('*.{js,ts}', {
 });
 
 const appModelNames = new Set<string>(
-  appModelFiles.map((filePath: any) => String(basename(filePath, extname(filePath))))
+  appModelFiles.map((filePath: string) => String(basename(filePath, extname(filePath))))
 );
 // Preserve the previous glob order (reverse alphabetical) in the route table.
 const appModelNamesSorted = [...appModelNames].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));

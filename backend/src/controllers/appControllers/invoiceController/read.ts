@@ -2,7 +2,9 @@ const mongoose = require('mongoose');
 
 const Model = mongoose.model('Invoice');
 
-const read = async (req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const read = async (req: Request, res: Response) => {
   // Find document by id
   const result = await Model.findOne({
     _id: req.params.id,

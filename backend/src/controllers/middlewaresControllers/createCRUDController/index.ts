@@ -1,6 +1,7 @@
 const { modelsFiles } = require('@/models/utils');
 
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
+import type { Request, Response } from 'express';
 
 const create = require('./create');
 const read = require('./read');
@@ -12,22 +13,22 @@ const summary = require('./summary');
 const listAll = require('./listAll');
 const paginatedList = require('./paginatedList');
 
-const createCRUDController = (modelName: any) => {
+const createCRUDController = (modelName: string) => {
   if (!modelsFiles.includes(modelName)) {
     throw new Error(`Model ${modelName} does not exist`);
   }
 
   const Model = mongoose.model(modelName);
   let crudMethods = {
-    create: (req: any, res: any) => create(Model, req, res),
-    read: (req: any, res: any) => read(Model, req, res),
-    update: (req: any, res: any) => update(Model, req, res),
-    delete: (req: any, res: any) => remove(Model, req, res),
-    list: (req: any, res: any) => paginatedList(Model, req, res),
-    listAll: (req: any, res: any) => listAll(Model, req, res),
-    search: (req: any, res: any) => search(Model, req, res),
-    filter: (req: any, res: any) => filter(Model, req, res),
-    summary: (req: any, res: any) => summary(Model, req, res),
+    create: (req: Request, res: Response) => create(Model, req, res),
+    read: (req: Request, res: Response) => read(Model, req, res),
+    update: (req: Request, res: Response) => update(Model, req, res),
+    delete: (req: Request, res: Response) => remove(Model, req, res),
+    list: (req: Request, res: Response) => paginatedList(Model, req, res),
+    listAll: (req: Request, res: Response) => listAll(Model, req, res),
+    search: (req: Request, res: Response) => search(Model, req, res),
+    filter: (req: Request, res: Response) => filter(Model, req, res),
+    summary: (req: Request, res: Response) => summary(Model, req, res),
   };
   return crudMethods;
 };

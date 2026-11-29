@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const invoiceSchema = new mongoose.Schema({
   removed: {
@@ -180,7 +180,54 @@ const invoiceSchema = new mongoose.Schema({
 });
 
 invoiceSchema.plugin(require('mongoose-autopopulate'));
-const Invoice: any = mongoose.model('Invoice', invoiceSchema);
+
+export interface IInvoiceItem {
+  product?: string | { _id: string; name?: string };
+  productSnapshot?: { name?: string; price?: number };
+  itemName: string;
+  description?: string;
+  quantity: number;
+  price: number;
+  total: number;
+}
+
+export interface IInvoice {
+  _id?: string;
+  removed?: boolean;
+  createdBy: string | { _id: string };
+  number: number;
+  year: number;
+  content?: string;
+  recurring?: 'daily' | 'weekly' | 'monthly' | 'annually' | 'quarter';
+  date: Date;
+  expiredDate: Date;
+  client: string | { _id: string; name?: string };
+  converted?: {
+    from?: 'quote' | 'offer';
+    offer?: string;
+    quote?: string;
+  };
+  items?: IInvoiceItem[];
+  taxRate?: number;
+  subTotal?: number;
+  taxTotal?: number;
+  total?: number;
+  currency?: string;
+  credit?: number;
+  discount?: number;
+  payment?: string[];
+  paymentStatus?: 'unpaid' | 'paid' | 'partially';
+  isOverdue?: boolean;
+  approved?: boolean;
+  notes?: string;
+  status?: 'draft' | 'pending' | 'sent' | 'refunded' | 'cancelled' | 'on hold';
+  pdf?: string;
+  files?: Array<{ id?: string; name?: string; path?: string; description?: string; isPublic?: boolean }>;
+  created?: Date;
+  updated?: Date;
+}
+
+const Invoice = mongoose.model<IInvoice>('Invoice', invoiceSchema);
 module.exports = Invoice;
 
 export {};

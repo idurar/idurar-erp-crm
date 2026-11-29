@@ -2,28 +2,38 @@ const mongoose = require('mongoose');
 
 const Model = mongoose.model('Invoice');
 
-const paginatedList = async (req: any, res: any) => {
-  const page = req.query.page || 1;
-  const limit = parseInt(req.query.items) || 10;
+import type { Request, Response } from 'express';
+
+const paginatedList = async (req: Request, res: Response) => {
+  const query = req.query as unknown as Record<string, string>;
+  const page = Number(query.page) || 1;
+  const limit = parseInt(query.items ?? '10', 10) || 10;
   const skip = page * limit - limit;
 
-  const { sortBy = 'enabled', sortValue = -1, filter, equal } = req.query;
+  const sortBy = query.sortBy || 'enabled';
+  const sortValue = Number(query.sortValue) || -1;
+  const filter = query.filter;
+  const equal = query.equal;
 
-  const fieldsArray = req.query.fields ? req.query.fields.split(',') : [];
+  const fieldsArray = query.fields ? query.fields.split(',') : [];
 
   let fields: any;
 
   fields = fieldsArray.length === 0 ? {} : { $or: [] };
 
   for (const field of fieldsArray) {
-    fields.$or.push({ [field]: { $regex: new RegExp(req.query.q, 'i') } });
+    fields.$or.push({ [field]: { $regex: new RegExp(String(query.q ?? ''), 'i') } });
+  }
+
+  let filterCondition: Record<string, unknown> = {};
+  if (filter && equal !== undefined) {
+    filterCondition = { [filter]: equal };
   }
 
   //  Query the database for a list of all results
   const resultsPromise = Model.find({
     removed: false,
-
-    [filter]: equal,
+    ...filterCondition,
     ...fields,
   })
     .skip(skip)
@@ -35,8 +45,7 @@ const paginatedList = async (req: any, res: any) => {
   // Counting the total documents
   const countPromise = Model.countDocuments({
     removed: false,
-
-    [filter]: equal,
+    ...filterCondition,
     ...fields,
   });
 

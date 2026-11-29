@@ -2,12 +2,14 @@ const mongoose = require('mongoose');
 
 const Model = mongoose.model('Setting');
 
-const listBySettingKey = async (req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const listBySettingKey = async (req: Request, res: Response) => {
   // Find document by id
 
-  const settingKeyArray = req.query.settingKeyArray ? req.query.settingKeyArray.split(',') : [];
+  const settingKeyArray = req.query.settingKeyArray ? String(req.query.settingKeyArray).split(',') : [];
 
-  const settingsToShow: { $or: any[] } = { $or: [] };
+  const settingsToShow: { $or: Array<Record<string, unknown>> } = { $or: [] };
 
   if (settingKeyArray.length === 0) {
     return res

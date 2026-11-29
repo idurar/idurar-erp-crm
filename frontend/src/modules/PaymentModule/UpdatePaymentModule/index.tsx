@@ -11,7 +11,7 @@ import { selectReadItem } from '@/redux/erp/selectors';
 
 export default function UpdatePaymentModule({ config }: any) {
   const dispatch: any = useDispatch();
-  const { id } = useParams();
+  const { id = '' } = useParams();
 
   useLayoutEffect(() => {
     dispatch(erp.read({ entity: config.entity, id }));

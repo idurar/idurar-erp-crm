@@ -1,4 +1,6 @@
-const summary = async (Model: any, req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const summary = async (Model: any, req: Request, res: Response) => {
   //  Query the database for a list of all results
   const countPromise = Model.countDocuments({
     removed: false,

@@ -1,4 +1,6 @@
-module.exports = async (Model: any, req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+module.exports = async (Model: any, req: Request, res: Response) => {
   const [total, newLeads, active, reached, interested, notInterested] = await Promise.all([
     Model.countDocuments({ removed: false }),
     Model.countDocuments({ removed: false, status: 'new' }),

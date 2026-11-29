@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const settingSchema = new mongoose.Schema({
   removed: {
@@ -37,7 +37,19 @@ const settingSchema = new mongoose.Schema({
   },
 });
 
-const Setting: any = mongoose.model('Setting', settingSchema);
+export interface ISetting {
+  _id?: string;
+  removed?: boolean;
+  enabled?: boolean;
+  settingCategory: string;
+  settingKey: string;
+  settingValue?: unknown;
+  valueType?: string;
+  isPrivate?: boolean;
+  isCoreSetting?: boolean;
+}
+
+const Setting = mongoose.model<ISetting>('Setting', settingSchema);
 module.exports = Setting;
 
 export {};

@@ -45,7 +45,7 @@ export default function IdurarOs() {
           return;
         }
 
-        const result = res.result || {};
+        const result = (res.result as { installed?: boolean; configured?: boolean; connected?: boolean; connectionError?: string } | undefined) ?? {};
         const installed = !!result.installed;
         const configured = result.configured;
         const connected = result.connected;

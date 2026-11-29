@@ -1,4 +1,6 @@
-const read = async (Model: any, req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const read = async (Model: any, req: Request, res: Response) => {
   // Find document by id
   const result = await Model.findOne({
     _id: req.params.id,

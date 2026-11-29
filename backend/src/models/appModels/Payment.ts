@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const paymentSchema = new mongoose.Schema({
   removed: {
@@ -54,7 +54,24 @@ const paymentSchema = new mongoose.Schema({
   },
 });
 paymentSchema.plugin(require('mongoose-autopopulate'));
-const Payment: any = mongoose.model('Payment', paymentSchema);
+
+export interface IPayment {
+  _id?: string;
+  removed?: boolean;
+  createdBy: string | { _id: string };
+  number: number;
+  client: string | { _id: string; name?: string };
+  invoice: string | { _id: string; number?: number };
+  date: Date;
+  amount: number;
+  currency?: string;
+  ref?: string;
+  description?: string;
+  created?: Date;
+  updated?: Date;
+}
+
+const Payment = mongoose.model<IPayment>('Payment', paymentSchema);
 module.exports = Payment;
 
 export {};

@@ -4,12 +4,14 @@ const createCRUDController = require('@/controllers/middlewaresControllers/creat
 const create = require('./create');
 const summary = require('./summary');
 
+import type { Request, Response } from 'express';
+
 function modelController() {
   const Model = mongoose.model('Lead');
   const methods = createCRUDController('Lead');
 
-  methods.create = (req: any, res: any) => create(Model, req, res);
-  methods.summary = (req: any, res: any) => summary(Model, req, res);
+  methods.create = (req: Request, res: Response) => create(Model, req, res);
+  methods.summary = (req: Request, res: Response) => summary(Model, req, res);
   return methods;
 }
 

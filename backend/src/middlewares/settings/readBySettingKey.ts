@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const Model = mongoose.model('Setting');
 
-const readBySettingKey = async ({ settingKey }: any) => {
+const readBySettingKey = async ({ settingKey }: { settingKey: string }) => {
   try {
     // Find document by id
 

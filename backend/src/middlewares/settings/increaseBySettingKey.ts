@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const Model = mongoose.model('Setting');
 
-const increaseBySettingKey = async ({ settingKey }: any) => {
+const increaseBySettingKey = async ({ settingKey }: { settingKey: string }) => {
   try {
     if (!settingKey) {
       return null;

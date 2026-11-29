@@ -10,7 +10,15 @@ const sendMail = async ({
   subject = 'Verify your email | idurar',
   type = 'emailVerfication',
   emailToken,
-}: any) => {
+}: {
+  email: string;
+  name: string;
+  link: string;
+  idurar_app_email: string;
+  subject?: string;
+  type?: string;
+  emailToken?: string;
+}) => {
   const resend = new Resend(process.env.RESEND_API);
 
   const { data } = await resend.emails.send({

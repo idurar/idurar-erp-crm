@@ -1,8 +1,13 @@
 import { notification } from 'antd';
+import type { ApiResponse } from './request';
 import codeMessage from './codeMessage';
 
-const errorHandler = (error: any, options: any = {}) => {
+import { AxiosError } from 'axios';
+
+const errorHandler = (error: AxiosError | unknown, options: Record<string, unknown> = {}): ApiResponse => {
   const { notifyOnFailed = true } = options;
+
+  const response = (error as { response?: any })?.response;
 
   if (!navigator.onLine) {
     if (notifyOnFailed) {
@@ -21,8 +26,6 @@ const errorHandler = (error: any, options: any = {}) => {
       message: 'Cannot connect to the server, Check your internet network',
     };
   }
-
-  const { response } = error;
 
   if (!response) {
     if (notifyOnFailed) {
@@ -52,8 +55,8 @@ const errorHandler = (error: any, options: any = {}) => {
   if (response && response.status) {
     const message = response.data && response.data.message;
 
-    const errorText = message || codeMessage[response.status];
-    const { status, error } = response;
+    const errorText = message || codeMessage[response.status as number];
+    const { status } = response;
 
     if (notifyOnFailed) {
       notification.config({
@@ -70,34 +73,40 @@ const errorHandler = (error: any, options: any = {}) => {
       window.localStorage.removeItem('auth');
       window.localStorage.removeItem('isLogout');
       window.location.href = '/logout';
-    } else return response.data;
-  } else {
-    if (notifyOnFailed) {
-      notification.config({
-        duration: 15,
-        maxCount: 1,
-      });
-
-      if (navigator.onLine) {
-        notification.error({
-          message: 'Problem connecting to server',
-          description: 'Cannot connect to the server, Try again later',
-        });
-      } else {
-        notification.error({
-          message: 'No internet connection',
-          description: 'Cannot connect to the Internet, Check your internet network',
-        });
-      }
+      return {
+        success: false,
+        result: null,
+        message: 'Session expired',
+      };
     }
-    return {
-      success: false,
-      result: null,
-      message: navigator.onLine
-        ? 'Cannot connect to the server, Contact your Account administrator'
-        : 'Cannot connect to the server, Check your internet network',
-    };
+    return response.data;
   }
+
+  if (notifyOnFailed) {
+    notification.config({
+      duration: 15,
+      maxCount: 1,
+    });
+
+    if (navigator.onLine) {
+      notification.error({
+        message: 'Problem connecting to server',
+        description: 'Cannot connect to the server, Try again later',
+      });
+    } else {
+      notification.error({
+        message: 'No internet connection',
+        description: 'Cannot connect to the Internet, Check your internet network',
+      });
+    }
+  }
+  return {
+    success: false,
+    result: null,
+    message: navigator.onLine
+      ? 'Cannot connect to the server, Contact your Account administrator'
+      : 'Cannot connect to the server, Check your internet network',
+  };
 };
 
 export default errorHandler;

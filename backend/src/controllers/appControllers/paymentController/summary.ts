@@ -4,10 +4,12 @@ const moment = require('moment');
 const Model = mongoose.model('Payment');
 const { loadSettings } = require('@/middlewares/settings');
 
-const summary = async (req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const summary = async (req: Request, res: Response) => {
   let defaultType = 'month';
 
-  const { type } = req.query;
+  const type = req.query.type as string | undefined;
 
   const settings = await loadSettings();
 

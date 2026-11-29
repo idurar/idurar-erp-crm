@@ -1,4 +1,4 @@
-function checkAndCorrectURL(url: any) {
+function checkAndCorrectURL(url: string) {
   // detect if it has http or https:
   const hasHttps = url.startsWith('https://');
 

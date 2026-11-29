@@ -1,6 +1,11 @@
+import type { Request } from 'express';
+
+type MulterFile = { originalname: string; mimetype: string };
+type MulterFileFilterCb = (error: unknown, accept?: boolean) => void;
+
 const fileFilter =
-  (type = 'default') =>
-  (req: any, file: any, cb: any) => {
+  (type: string = 'default') =>
+  (req: Request, file: MulterFile, cb: MulterFileFilterCb) => {
     // array containing all the possible file types
     const _fileType = [
       'image/jpeg',

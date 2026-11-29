@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const uploadSchema = new mongoose.Schema({
   removed: {
@@ -70,7 +70,22 @@ const uploadSchema = new mongoose.Schema({
   },
 });
 
-const Upload: any = mongoose.model('Upload ', uploadSchema);
+export interface IUpload {
+  _id?: string;
+  removed?: boolean;
+  enabled?: boolean;
+  modelName?: string;
+  fieldId: string;
+  fileName: string;
+  fileType: 'jpeg' | 'jpg' | 'png' | 'gif' | 'webp' | 'doc' | 'txt' | 'csv' | 'docx' | 'xls' | 'xlsx' | 'pdf' | 'zip' | 'rar' | 'mp4' | 'mov' | 'avi' | 'mp3' | 'm4a' | 'webm';
+  isPublic: boolean;
+  userID: string;
+  isSecure: boolean;
+  path: string;
+  created?: Date;
+}
+
+const Upload = mongoose.model<IUpload>('Upload ', uploadSchema);
 module.exports = Upload;
 
 export {};

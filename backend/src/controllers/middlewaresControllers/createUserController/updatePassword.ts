@@ -2,15 +2,25 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const { generate: uniqueId } = require('shortid');
 
-const updatePassword = async (userModel: any, req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const updatePassword = async (userModel: string, req: Request, res: Response) => {
   const UserPassword = mongoose.model(userModel + 'Password');
 
   const reqUserName = userModel.toLowerCase();
-  const userProfile = req[reqUserName];
+  const userProfile = (req as unknown as Record<string, unknown>)[reqUserName] as {
+    _id: string;
+    email: string;
+    name: string;
+    surname: string;
+    photo?: string;
+    role?: string;
+    enabled?: boolean;
+  };
 
-  let { password } = req.body;
+  let { password } = req.body as { password?: string };
 
-  if (password.length < 8)
+  if (!password || password.length < 8)
     return res.status(400).json({
       msg: 'The password needs to be at least 8 characters long.',
     });

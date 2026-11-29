@@ -14,7 +14,7 @@ Implementation-level guide to `frontend/`. Pair with [05-frontend-component-play
 | State | Redux Toolkit `configureStore` + classic `combineReducers` slices, `reselect` selectors | `frontend/src/redux/` |
 | Routing | React Router 6 (`BrowserRouter`, `useRoutes`, `Routes`) | `RootApp.tsx`, `AppRouter.tsx`, `AuthRouter.tsx` |
 | HTTP | axios with a hand-written wrapper | `frontend/src/request/request.ts` |
-| Forms | Ant Design `Form`, `DynamicForm`, `react-quill` available | `frontend/src/forms/` |
+| Forms | Ant Design `Form`, `DynamicForm` available | `frontend/src/forms/` |
 | Date/money | `dayjs`, `currency.js` | `frontend/src/settings/`, `utils/` |
 | Alias | `@` → `frontend/src`, `@shared/*` → `shared/types` (type-only) | `vite.config.ts`, `frontend/tsconfig.json` |
 | Language | TypeScript 5.x, `strict: true`, `noEmit: true` typecheck | `frontend/tsconfig.json` |

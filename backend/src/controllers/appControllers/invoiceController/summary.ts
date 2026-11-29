@@ -5,10 +5,12 @@ const Model = mongoose.model('Invoice');
 
 const { loadSettings } = require('@/middlewares/settings');
 
-const summary = async (req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const summary = async (req: Request, res: Response) => {
   let defaultType = 'month';
 
-  const { type } = req.query;
+  const type = req.query.type as string | undefined;
 
   const settings = await loadSettings();
 
@@ -124,32 +126,33 @@ const summary = async (req: any, res: any) => {
     },
   ]);
 
-  let result: any[] = [];
+  let result: Array<Record<string, unknown>> = [];
 
   const totalInvoices = response[0].totalInvoice ? response[0].totalInvoice[0] : 0;
+  const totalCount = totalInvoices && typeof totalInvoices === 'object' ? (totalInvoices as { count: number }).count : 0;
   const statusResult = response[0].statusCounts || [];
   const paymentStatusResult = response[0].paymentStatusCounts || [];
   const overdueResult = response[0].overdueCounts || [];
 
-  const statusResultMap = statusResult.map((item: any) => {
+  const statusResultMap = statusResult.map((item: Record<string, unknown>) => {
     return {
       ...item,
-      percentage: Math.round((item.count / totalInvoices.count) * 100),
+      percentage: Math.round(((item.count as number) / totalCount) * 100),
     };
   });
 
-  const paymentStatusResultMap = paymentStatusResult.map((item: any) => {
+  const paymentStatusResultMap = paymentStatusResult.map((item: Record<string, unknown>) => {
     return {
       ...item,
-      percentage: Math.round((item.count / totalInvoices.count) * 100),
+      percentage: Math.round(((item.count as number) / totalCount) * 100),
     };
   });
 
-  const overdueResultMap = overdueResult.map((item: any) => {
+  const overdueResultMap = overdueResult.map((item: Record<string, unknown>) => {
     return {
       ...item,
       status: 'overdue',
-      percentage: Math.round((item.count / totalInvoices.count) * 100),
+      percentage: Math.round(((item.count as number) / totalCount) * 100),
     };
   });
 

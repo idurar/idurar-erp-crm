@@ -1,6 +1,6 @@
 # Frontend `any` register
 
-Per `typescript_migration/README.md`, explicit `any` at external boundaries (React hooks and
+Per the completed TypeScript migration, explicit `any` at external boundaries (React hooks and
 events, DOM, AntD, Redux `dispatch`, axios, untyped third-party modules) is intentional and is
 **not** recorded here. Only deliberate `any` inside developer-owned frontend logic is listed.
 

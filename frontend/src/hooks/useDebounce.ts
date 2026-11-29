@@ -1,10 +1,14 @@
-import { useEffect } from 'react';
+import React from 'react';
 import useTimeoutFn from './useTimeoutFn';
 
-export default function useDebounce(fn: any, ms: any = 0, deps: any = []) {
-  const [isReady, cancel, reset]: any = useTimeoutFn(fn, ms);
+export default function useDebounce<T extends (...args: any[]) => any>(
+  fn: T,
+  ms = 300,
+  deps: React.DependencyList = [],
+) {
+  const [isReady, cancel, reset] = useTimeoutFn(fn, ms);
 
-  useEffect(reset, deps);
-
-  return [isReady, cancel];
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // keep simple: return tuple
+  return [isReady, cancel, reset] as const;
 }

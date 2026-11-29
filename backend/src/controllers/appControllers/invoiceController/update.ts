@@ -9,9 +9,15 @@ const { calculate } = require('@/helpers');
 const stockService = require('@/services/stockService');
 const schema = require('./schemaValidate');
 
-const resolveProductRef = (item: any) => item.product?._id || item.product;
+const resolveProductRef = (item: { product?: { _id: string } | string }) => {
+  const ref = item.product;
+  return typeof ref === 'object' && ref ? ref._id : ref;
+};
 
-const update = async (req: any, res: any) => {
+import type { Request, Response } from 'express';
+import type { AuthenticatedRequest } from '@/types/common';
+
+const update = async (req: Request, res: Response) => {
   let body = req.body;
 
   const { error, value } = schema.validate(body);
@@ -126,7 +132,7 @@ const update = async (req: any, res: any) => {
           reference: previousInvoice._id.toString(),
           referenceModel: 'Invoice',
           notes: `Stock reservation released (invoice update) ${previousInvoice.number || previousInvoice._id}`,
-          createdBy: req.admin._id,
+          createdBy: (req as AuthenticatedRequest).admin?._id,
         });
       } else {
         await stockService.restoreStock({
@@ -135,7 +141,7 @@ const update = async (req: any, res: any) => {
           reference: previousInvoice._id.toString(),
           referenceModel: 'Invoice',
           notes: `Stock in (reversal) for invoice ${previousInvoice.number || previousInvoice._id} on update`,
-          createdBy: req.admin._id,
+          createdBy: (req as AuthenticatedRequest).admin?._id,
         });
       }
     }
@@ -152,7 +158,7 @@ const update = async (req: any, res: any) => {
           reference: result._id.toString(),
           referenceModel: 'Invoice',
           notes: `${movementNotes} (reserved)`,
-          createdBy: req.admin._id,
+          createdBy: (req as AuthenticatedRequest).admin?._id,
         });
       } else {
         await stockService.deductStock({
@@ -161,7 +167,7 @@ const update = async (req: any, res: any) => {
           reference: result._id.toString(),
           referenceModel: 'Invoice',
           notes: movementNotes,
-          createdBy: req.admin._id,
+          createdBy: (req as AuthenticatedRequest).admin?._id,
         });
       }
     }

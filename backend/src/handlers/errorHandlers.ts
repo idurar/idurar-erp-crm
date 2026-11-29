@@ -6,25 +6,28 @@
   catchErrors(), catch any errors they throw, and pass it along to our express middleware with next()
 */
 
-module.exports.catchErrors = (fn: any) => {
-  return function (req: any, res: any, next: any) {
-    return fn(req, res, next).catch((error: any) => {
-      if (error.name == 'ValidationError') {
+import type { Request, Response, NextFunction } from 'express';
+
+module.exports.catchErrors = (fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown> | unknown) => {
+  return function (req: Request, res: Response, next: NextFunction) {
+    return Promise.resolve(fn(req, res, next)).catch((error: unknown) => {
+      const err = error as { name?: string; message?: string };
+      if (err?.name === 'ValidationError') {
         return res.status(400).json({
           success: false,
           result: null,
           message: 'Required fields are not supplied',
           controller: fn.name,
-          error: error,
+          error: err,
         });
       } else {
         // Server Error
         return res.status(500).json({
           success: false,
           result: null,
-          message: error.message,
+          message: err?.message ?? 'Internal server error',
           controller: fn.name,
-          error: error,
+          error: err,
         });
       }
     });
@@ -36,7 +39,7 @@ module.exports.catchErrors = (fn: any) => {
 
   If we hit a route that is not found, we mark it as 404 and pass it along to the next error handler to display
 */
-module.exports.notFound = (req: any, res: any, next: any) => {
+module.exports.notFound = (req: Request, res: Response, _next: NextFunction) => {
   return res.status(404).json({
     success: false,
     message: "Api url doesn't exist ",
@@ -48,18 +51,20 @@ module.exports.notFound = (req: any, res: any, next: any) => {
 
   In development we show good error messages so if we hit a syntax error or any other previously un-handled error, we can show good info on what happened
 */
-module.exports.developmentErrors = (error: any, req: any, res: any, next: any) => {
-  error.stack = error.stack || '';
+module.exports.developmentErrors = (error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  const err = error as { message?: string; status?: number; stack?: string };
+  const stack = err?.stack || '';
   const errorDetails = {
-    message: error.message,
-    status: error.status,
-    stackHighlighted: error.stack.replace(/[a-z_-\d]+.js:\d+:\d+/gi, '<mark>$&</mark>'),
+    message: err?.message,
+    status: err?.status,
+    stackHighlighted: stack.replace(/[a-z_-\d]+.js:\d+:\d+/gi, '<mark>$&</mark>'),
   };
+  void errorDetails;
 
   return res.status(500).json({
     success: false,
-    message: error.message,
-    error: error,
+    message: err?.message ?? 'Internal server error',
+    error: err,
   });
 };
 
@@ -68,11 +73,12 @@ module.exports.developmentErrors = (error: any, req: any, res: any, next: any) =
 
   No stacktraces are leaked to admin
 */
-module.exports.productionErrors = (error: any, req: any, res: any, next: any) => {
+module.exports.productionErrors = (error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  const err = error as { message?: string };
   return res.status(500).json({
     success: false,
-    message: error.message,
-    error: error,
+    message: err?.message ?? 'Internal server error',
+    error: err,
   });
 };
 

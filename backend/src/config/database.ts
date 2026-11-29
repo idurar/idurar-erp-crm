@@ -1,9 +1,11 @@
 const mongoose = require('mongoose');
 
+import type { Request, Response, NextFunction } from 'express';
+
 const MONGO_URI_PATTERN = /^mongodb(\+srv)?:\/\//;
 
-let activeConnectionPromise: Promise<any> | null = null;
-let lastConnectionError: any = null;
+let activeConnectionPromise: Promise<unknown> | null = null;
+let lastConnectionError: unknown = null;
 
 // DATABASE must always come from the environment (.env or server env). It is
 // never accepted from the setup wizard and never stored in the database.
@@ -13,9 +15,9 @@ const isConfigured = isConfiguredByEnv;
 const isConnected = () => mongoose.connection.readyState === 1;
 const getLastConnectionError = () => lastConnectionError;
 
-const isValidDatabaseUrl = (uri: any) => MONGO_URI_PATTERN.test(String(uri || '').trim());
+const isValidDatabaseUrl = (uri: string | undefined) => MONGO_URI_PATTERN.test(String(uri || '').trim());
 
-async function connectDatabase(override: any) {
+async function connectDatabase(override: string | undefined) {
   const uri = String(override || getDatabaseUrl()).trim();
   if (!uri) {
     lastConnectionError = new Error('DATABASE environment variable is missing. Add it to backend/.env or the server environment.');
@@ -36,7 +38,7 @@ async function connectDatabase(override: any) {
       .then(() => {
         lastConnectionError = null;
       })
-      .catch((error: any) => {
+      .catch((error: unknown) => {
         lastConnectionError = error;
         throw error;
       })
@@ -48,7 +50,7 @@ async function connectDatabase(override: any) {
   return mongoose.connection;
 }
 
-const requireDatabase = (req: any, res: any, next: any) => {
+const requireDatabase = (req: Request, res: Response, next: NextFunction) => {
   if (isConnected()) return next();
   const configured = isConfigured();
   return res.status(503).json({

@@ -11,7 +11,7 @@ import { useParams } from 'react-router-dom';
 export default function ReadPaymentModule({ config }: any) {
   const dispatch: any = useDispatch();
 
-  const { id } = useParams();
+  const { id = '' } = useParams();
   let item: any = useSelector(selectItemById(id));
 
   useEffect(() => {

@@ -1,6 +1,9 @@
 const mongoose = require('mongoose');
 
-const logout = async (req: any, res: any, { userModel }: any) => {
+import type { Request, Response } from 'express';
+import type { AuthenticatedRequest } from '@/types/common';
+
+const logout = async (req: Request, res: Response, { userModel }: { userModel: string }) => {
   const UserPassword = mongoose.model(userModel + 'Password');
 
   // const token = req.cookies[`token_${cloud._id}`];
@@ -10,7 +13,7 @@ const logout = async (req: any, res: any, { userModel }: any) => {
 
   if (token)
     await UserPassword.findOneAndUpdate(
-      { user: req.admin._id },
+      { user: (req as AuthenticatedRequest).admin?._id },
       { $pull: { loggedSessions: token } },
       {
         new: true,
@@ -18,7 +21,7 @@ const logout = async (req: any, res: any, { userModel }: any) => {
     ).exec();
   else
     await UserPassword.findOneAndUpdate(
-      { user: req.admin._id },
+      { user: (req as AuthenticatedRequest).admin?._id },
       { loggedSessions: [] },
       {
         new: true,

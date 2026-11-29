@@ -2,7 +2,9 @@ const mongoose = require('mongoose');
 
 const Model = mongoose.model('Setting');
 
-const updateBySettingKey = async (req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const updateBySettingKey = async (req: Request, res: Response) => {
   const settingKey = req.params.settingKey || undefined;
 
   if (!settingKey) {

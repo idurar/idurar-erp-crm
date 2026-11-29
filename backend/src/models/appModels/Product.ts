@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const productSchema = new mongoose.Schema({
   removed: {
@@ -77,7 +77,7 @@ const productSchema = new mongoose.Schema({
 });
 
 // availableQuantity = stockQuantity - reservedQuantity (what can be sold)
-productSchema.virtual('availableQuantity').get(function (this: any) {
+productSchema.virtual('availableQuantity').get(function (this: IProduct) {
   return (this.stockQuantity || 0) - (this.reservedQuantity || 0);
 });
 
@@ -86,7 +86,31 @@ productSchema.set('toJSON', { virtuals: true });
 productSchema.set('toObject', { virtuals: true });
 
 productSchema.plugin(require('mongoose-autopopulate'));
-const Product: any = mongoose.model('Product', productSchema);
+
+export interface IProduct {
+  _id?: string;
+  removed?: boolean;
+  enabled?: boolean;
+  name: string;
+  sku?: string;
+  description?: string;
+  category?: string | { _id: string; name?: string };
+  price: number;
+  costPrice?: number;
+  stockQuantity?: number;
+  reservedQuantity?: number;
+  minStock?: number;
+  unit?: string;
+  taxRate?: number;
+  trackStock?: boolean;
+  allowBackorder?: boolean;
+  createdBy?: string | { _id: string };
+  created?: Date;
+  updated?: Date;
+  availableQuantity?: number;
+}
+
+const Product = mongoose.model<IProduct>('Product', productSchema);
 module.exports = Product;
 
 export {};

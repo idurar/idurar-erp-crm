@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
 import { Button, Row, Col, Descriptions, Statistic, Tag, Divider, Typography } from 'antd';
-import { PageHeader } from '@ant-design/pro-layout';
+import PageHeader from '@/components/PageHeader';
 import {
   EditOutlined,
   FilePdfOutlined,

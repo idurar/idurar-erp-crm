@@ -3,7 +3,9 @@ const mongoose = require('mongoose');
 const Model = mongoose.model('Payment');
 const Invoice = mongoose.model('Invoice');
 
-const remove = async (req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const remove = async (req: Request, res: Response) => {
   // Find document by id and updates with the required fields
   const previousPayment = await Model.findOne({
     _id: req.params.id,

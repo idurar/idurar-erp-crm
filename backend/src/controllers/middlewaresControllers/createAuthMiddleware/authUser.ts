@@ -1,7 +1,13 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
-const authUser = async (req: any, res: any, { user, databasePassword, password, UserPasswordModel }: any) => {
+import type { Request, Response } from 'express';
+
+const authUser = async (
+  req: Request,
+  res: Response,
+  { user, databasePassword, password, UserPasswordModel }: { user: any; databasePassword: any; password: string; UserPasswordModel: any }
+) => {
   const isMatch = await bcrypt.compare(databasePassword.salt + password, databasePassword.password);
 
   if (!isMatch)

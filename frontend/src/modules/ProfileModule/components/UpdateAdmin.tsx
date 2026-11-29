@@ -2,7 +2,7 @@ import { useProfileContext } from '@/context/profileContext';
 import { generate as uniqueId } from 'shortid';
 import { CloseCircleOutlined, SaveOutlined } from '@ant-design/icons';
 import { Button, Col, Form, Row } from 'antd';
-import { PageHeader } from '@ant-design/pro-layout';
+import PageHeader from '@/components/PageHeader';
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import ProfileAdminForm from './ProfileAdminForm';

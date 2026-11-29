@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const Model = mongoose.model('Setting');
 
-const updateBySettingKey = async ({ settingKey, settingValue }: any) => {
+const updateBySettingKey = async ({ settingKey, settingValue }: { settingKey: string; settingValue: unknown }) => {
   try {
     if (!settingKey || !settingValue) {
       return null;

@@ -19,7 +19,7 @@ function findChrome() {
     try {
       const resolved = execFileSync('which', [name], { encoding: 'utf8' }).trim();
       if (resolved && fs.existsSync(resolved)) return resolved;
-    } catch (error: any) {
+    } catch {
       // ignore
     }
   }
@@ -36,10 +36,14 @@ require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', '.env') 
 require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', '.env.local') });
 
 module.exports.generatePdf = async (
-  modelName: any,
-  info = { filename: 'pdf_file', format: 'A5', targetLocation: '' },
-  result: any,
-  callback: any
+  modelName: string,
+  info: { filename?: string; format?: string; targetLocation: string } = {
+    filename: 'pdf_file',
+    format: 'A5',
+    targetLocation: '',
+  },
+  result: unknown,
+  callback?: () => void
 ) => {
   try {
     const { targetLocation } = info;
@@ -124,7 +128,7 @@ module.exports.generatePdf = async (
         const timer = setTimeout(() => {
           try {
             child.kill('SIGKILL');
-          } catch (killError: any) {
+          } catch {
             // ignore
           }
           resolve();
@@ -134,7 +138,7 @@ module.exports.generatePdf = async (
           clearTimeout(timer);
           resolve();
         });
-        child.on('error', (error: any) => {
+        child.on('error', (error: unknown) => {
           clearTimeout(timer);
           reject(error);
         });
@@ -146,14 +150,14 @@ module.exports.generatePdf = async (
 
       try {
         fs.unlinkSync(absoluteHtml);
-      } catch (cleanupError: any) {
+      } catch {
         // ignore cleanup errors
       }
 
       if (callback) callback();
     }
-  } catch (error: any) {
-    throw new Error(error);
+  } catch (error: unknown) {
+    throw new Error(String(error));
   }
 };
 

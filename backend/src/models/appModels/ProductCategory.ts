@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const productCategorySchema = new mongoose.Schema({
   removed: {
@@ -30,7 +30,19 @@ const productCategorySchema = new mongoose.Schema({
 });
 
 productCategorySchema.plugin(require('mongoose-autopopulate'));
-const ProductCategory: any = mongoose.model('ProductCategory', productCategorySchema);
+
+export interface IProductCategory {
+  _id?: string;
+  removed?: boolean;
+  enabled?: boolean;
+  name: string;
+  description?: string;
+  createdBy?: string | { _id: string };
+  created?: Date;
+  updated?: Date;
+}
+
+const ProductCategory = mongoose.model<IProductCategory>('ProductCategory', productCategorySchema);
 module.exports = ProductCategory;
 
 export {};

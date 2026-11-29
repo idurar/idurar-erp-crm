@@ -112,7 +112,7 @@ flowchart LR
   api --> ai[OpenAI - optional]
 ```
 
-- Frontend: React 18, Vite 5, Ant Design 5, Redux Toolkit + `combineReducers`, React Router 6, `react-quill` for rich text, TypeScript 5 (strict typecheck via `npm run typecheck`, `npm test` for characterization tests).
+- Frontend: React 18, Vite 5, Ant Design 5, Redux Toolkit + `combineReducers`, React Router 6, TypeScript 5 (strict typecheck via `npm run typecheck`, `npm test` for characterization tests).
 - Backend: TypeScript on Node 20 (strict typecheck, CommonJS build to `dist/`), Express 4, Mongoose 8, Joi validation, JWT + bcryptjs, multer/express-fileupload, Pug + `html-pdf`. Run `npm run dev` for `src/` via `tsx watch`, or `npm run build && npm start` for the compiled app.
 - Persistence: MongoDB is the source of truth for business documents and settings. The frontend mirrors settings and auth state in `localStorage`.
 

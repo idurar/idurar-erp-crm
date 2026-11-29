@@ -10,7 +10,7 @@ import { FILE_BASE_URL } from '@/config/serverApiConfig';
 export default function AppSettingForm() {
   const translate = useLanguage();
   const companySettings = useSelector(selectCompanySettings) || {};
-  const logoUrl = companySettings.company_logo;
+  const logoUrl = (companySettings.company_logo as string) ?? '';
   const resolvedLogo = logoUrl
     ? /^https?:\/\//i.test(logoUrl)
       ? logoUrl

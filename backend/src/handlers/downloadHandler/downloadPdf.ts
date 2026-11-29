@@ -2,7 +2,13 @@ const custom = require('@/controllers/pdfController');
 const mongoose = require('mongoose');
 const path = require('path');
 
-const downloadPdf = async (req: any, res: any, { directory, id }: any) => {
+import type { Request, Response } from 'express';
+
+const downloadPdf = async (
+  req: Request,
+  res: Response,
+  { directory, id }: { directory: string; id: string }
+) => {
   try {
     const modelName = directory.slice(0, 1).toUpperCase() + directory.slice(1);
     if (mongoose.models[modelName]) {
@@ -26,13 +32,13 @@ const downloadPdf = async (req: any, res: any, { directory, id }: any) => {
         { filename: folderPath, format: 'A4', targetLocation },
         result,
         async () => {
-          return res.download(targetLocation, (error: any) => {
+          return res.download(targetLocation, (error: unknown) => {
             if (error)
               return res.status(500).json({
                 success: false,
                 result: null,
                 message: "Couldn't find file",
-                error: error.message,
+                error: (error as { message?: string }).message,
               });
           });
         }
@@ -44,21 +50,22 @@ const downloadPdf = async (req: any, res: any, { directory, id }: any) => {
         message: `Model '${modelName}' does not exist`,
       });
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const err = error as { name?: string; message?: string };
     // If error is thrown by Mongoose due to required validations
-    if (error.name == 'ValidationError') {
+    if (err?.name === 'ValidationError') {
       return res.status(400).json({
         success: false,
         result: null,
-        error: error.message,
+        error: err.message,
         message: 'Required fields are not supplied',
       });
-    } else if (error.name == 'BSONTypeError') {
+    } else if (err?.name === 'BSONTypeError') {
       // If error is thrown by Mongoose due to invalid ID
       return res.status(400).json({
         success: false,
         result: null,
-        error: error.message,
+        error: err.message,
         message: 'Invalid ID',
       });
     } else {
@@ -66,8 +73,8 @@ const downloadPdf = async (req: any, res: any, { directory, id }: any) => {
       return res.status(500).json({
         success: false,
         result: null,
-        error: error.message,
-        message: error.message,
+        error: err?.message,
+        message: err?.message,
         controller: 'downloadPDF.js',
       });
     }

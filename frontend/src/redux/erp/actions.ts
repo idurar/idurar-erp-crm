@@ -1,5 +1,7 @@
 import * as actionTypes from './types';
-import { request } from '@/request';
+import { request, type ListResponse } from '@/request';
+
+type EntityParams = { entity: string; jsonData?: Record<string, unknown>; id?: string; options?: Record<string, unknown> };
 
 export const erp = {
   resetState: () => (dispatch: any) => {
@@ -8,7 +10,7 @@ export const erp = {
     });
   },
   resetAction:
-    ({ actionType }: any) =>
+    ({ actionType }: { actionType: string }) =>
     (dispatch: any) => {
       dispatch({
         type: actionTypes.RESET_ACTION,
@@ -17,24 +19,24 @@ export const erp = {
       });
     },
   currentItem:
-    ({ data }: any) =>
+    ({ data }: { data: unknown }) =>
     (dispatch: any) => {
       dispatch({
         type: actionTypes.CURRENT_ITEM,
-        payload: { ...data },
+        payload: { ...(data as Record<string, unknown>) },
       });
     },
   currentAction:
-    ({ actionType, data }: any) =>
+    ({ actionType, data, id }: { actionType: string; data: unknown; id?: string }) =>
     (dispatch: any) => {
       dispatch({
         type: actionTypes.CURRENT_ACTION,
         keyState: actionType,
-        payload: { ...data },
+        payload: { ...(data as Record<string, unknown>), ...(id ? { id } : {}) },
       });
     },
   list:
-    ({ entity, options = { page: 1, items: 10 } }: any) =>
+    ({ entity, options = { page: 1, items: 10 } }: { entity: string; options?: Record<string, unknown> }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
@@ -42,15 +44,15 @@ export const erp = {
         payload: null,
       });
 
-      let data = await request.list({ entity, options });
+      let data = (await request.list({ entity, options })) as ListResponse;
 
       if (data.success === true) {
         const result = {
           items: data.result,
           pagination: {
-            current: parseInt(data.pagination.page, 10),
+            current: parseInt(String(data.pagination?.page), 10),
             pageSize: options?.items || 10,
-            total: parseInt(data.pagination.count, 10),
+            total: parseInt(String(data.pagination?.count), 10),
           },
         };
         dispatch({
@@ -67,7 +69,7 @@ export const erp = {
       }
     },
   create:
-    ({ entity, jsonData }: any) =>
+    ({ entity, jsonData }: { entity: string; jsonData: Record<string, unknown> }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
@@ -96,7 +98,7 @@ export const erp = {
       }
     },
   recordPayment:
-    ({ entity, jsonData }: any) =>
+    ({ entity, jsonData }: { entity: string; jsonData: Record<string, unknown> }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
@@ -114,7 +116,7 @@ export const erp = {
         });
         dispatch({
           type: actionTypes.CURRENT_ITEM,
-          payload: data.result.invoice,
+          payload: (data.result as { invoice?: unknown })?.invoice,
         });
       } else {
         dispatch({
@@ -125,7 +127,7 @@ export const erp = {
       }
     },
   read:
-    ({ entity, id }: any) =>
+    ({ entity, id }: { entity: string; id: string }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
@@ -154,7 +156,7 @@ export const erp = {
       }
     },
   update:
-    ({ entity, id, jsonData }: any) =>
+    ({ entity, id, jsonData }: { entity: string; id: string; jsonData: Record<string, unknown> }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
@@ -184,7 +186,7 @@ export const erp = {
     },
 
   delete:
-    ({ entity, id }: any) =>
+    ({ entity, id }: { entity: string; id: string }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.RESET_ACTION,
@@ -214,7 +216,7 @@ export const erp = {
     },
 
   search:
-    ({ entity, options }: any) =>
+    ({ entity, options }: { entity: string; options?: Record<string, unknown> }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
@@ -240,7 +242,7 @@ export const erp = {
     },
 
   summary:
-    ({ entity, options }: any) =>
+    ({ entity, options }: { entity: string; options?: Record<string, unknown> }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
@@ -266,7 +268,7 @@ export const erp = {
     },
 
   mail:
-    ({ entity, jsonData }: any) =>
+    ({ entity, jsonData }: { entity: string; jsonData: Record<string, unknown> }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
@@ -292,7 +294,7 @@ export const erp = {
     },
 
   convert:
-    ({ entity, id }: any) =>
+    ({ entity, id }: { entity: string; id: string }) =>
     async () => {
       await request.convert({ entity, id });
     },

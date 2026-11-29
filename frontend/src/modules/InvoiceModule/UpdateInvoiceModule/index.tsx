@@ -18,7 +18,7 @@ import { settingsAction } from '@/redux/settings/actions';
 export default function UpdateInvoiceModule({ config }: any) {
   const dispatch: any = useDispatch();
 
-  const { id } = useParams();
+  const { id = '' } = useParams();
 
   useLayoutEffect(() => {
     dispatch(erp.read({ entity: config.entity, id }));

@@ -1,6 +1,9 @@
 const schema = require('./schemaValidate');
 
-module.exports = async (Model: any, req: any, res: any) => {
+import type { Request, Response } from 'express';
+import type { AuthenticatedRequest } from '@/types/common';
+
+module.exports = async (Model: any, req: Request, res: Response) => {
   const { error, value } = schema.validate(req.body);
   if (error) {
     return res.status(400).json({
@@ -13,7 +16,7 @@ module.exports = async (Model: any, req: any, res: any) => {
   const result = await new Model({
     ...value,
     removed: false,
-    createdBy: req.admin._id,
+    createdBy: (req as AuthenticatedRequest).admin?._id,
   }).save();
 
   return res.status(200).json({

@@ -1,32 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-function useFetchData(fetchFunction: any) {
-  const [data, setData]: any = useState(null);
-  const [isLoading, setLoading]: any = useState(true);
-  const [isSuccess, setSuccess]: any = useState(false);
-  const [error, setError]: any = useState(null);
+function useFetchData(fetchFunction: () => Promise<unknown>) {
+  const [data, setData] = useState<unknown>(null);
+  const [isLoading, setLoading] = useState<boolean>(true);
+  const [isSuccess, setSuccess] = useState<boolean>(false);
+  const [error, setError] = useState<unknown>(null);
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const data = await fetchFunction();
-        setData(data.result);
-        setSuccess(true);
-      } catch (error) {
-        setError(error);
-      } finally {
-        setLoading(false);
-      }
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const res = await fetchFunction();
+      setData(res);
+      setSuccess(true);
+    } catch (e) {
+      setError(e);
+      setSuccess(false);
+    } finally {
+      setLoading(false);
     }
+  };
 
-    fetchData();
-  }, [isLoading]);
-
-  return { data, isLoading, isSuccess, error };
+  return { data, isLoading, isSuccess, error, fetchData };
 }
 
-export default function useFetch(fetchFunction: any) {
-  const { data, isLoading, isSuccess, error } = useFetchData(fetchFunction);
-
-  return { result: data, isLoading, isSuccess, error };
+export default function useFetch(fetchFunction: () => Promise<unknown>) {
+  return useFetchData(fetchFunction);
 }

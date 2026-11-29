@@ -40,14 +40,14 @@ const MultiStepSelectAsync = ({
         if (firstSelectedOption) {
           const data = await asyncFilter(entityName, {
             filter: '_id',
-            equal: firstSelectedOption[firstSelectIdKey],
+            equal: (firstSelectedOption as Record<string, unknown>)[firstSelectIdKey],
           });
 
-          setSecondSelectOptions(data?.result?.[0]?.[subEntityName]);
+          setSecondSelectOptions(((data?.result as unknown[] | undefined)?.[0] as Record<string, unknown> | undefined)?.[subEntityName]);
           return;
         }
         const data = await asyncList(entityName);
-        setFirstSelectOptions(data.result);
+        setFirstSelectOptions(data.result as unknown[]);
       } catch (error) {
         errorHandler(error);
       } finally {

@@ -10,7 +10,7 @@ This file is the project instruction set for AI assistants (Claude Code and simi
 - **Shape:** one owner, one company, one MongoDB database. No tenants, no staff roles, no branch ACL in the access layer. `Admin.role` enum contains only `'owner'`.
 - **Stack:**
   - Backend: Node 20, Express 4, Mongoose 8, Joi, JWT + bcryptjs, Pug + `html-pdf`, multer/express-fileupload. `@` alias → `src`.
-  - Frontend: React 18, Vite 5, Ant Design 5, Redux Toolkit, React Router 6, `react-quill`, TypeScript 5 (strict typecheck, `noEmit`).
+  - Frontend: React 19, Vite 5, Ant Design 6, Redux Toolkit, React Router 6, TypeScript 5 (strict typecheck, `noEmit`).
 - **Ports:** SPA `:3000`, API `:8888`.
 - **Default login (setup):** `admin@admin.com` / `admin123` (CLI setup) or the credentials you entered in the setup wizard — change immediately; demo guard blocks password change while email is the default. See `doc/00-first-time-setup.md`.
 - **Trust boundary:** only `/api/login`, `/api/forgetpassword`, `/api/resetpassword`, `/public/*`, `/download/*` are unauthenticated. Everything else under `/api` goes through `isValidAuthToken`.

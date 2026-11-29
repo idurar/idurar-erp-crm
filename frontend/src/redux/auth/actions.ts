@@ -110,9 +110,9 @@ export const logout = () => async (dispatch: any) => {
     type: actionTypes.LOGOUT_SUCCESS,
   });
   const result = window.localStorage.getItem('auth');
-  const tmpAuth = JSON.parse(result);
+  const tmpAuth = JSON.parse(result ?? '{}');
   const settings = window.localStorage.getItem('settings');
-  const tmpSettings = JSON.parse(settings);
+  const tmpSettings = JSON.parse(settings ?? '{}');
   window.localStorage.removeItem('auth');
   window.localStorage.removeItem('settings');
   window.localStorage.setItem('isLogout', JSON.stringify({ isLogout: true }));

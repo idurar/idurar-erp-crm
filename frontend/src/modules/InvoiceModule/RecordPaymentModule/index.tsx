@@ -10,7 +10,7 @@ import Payment from './components/Payment';
 
 export default function RecordPaymentModule({ config }: any) {
   const dispatch: any = useDispatch();
-  const { id } = useParams();
+  const { id = '' } = useParams();
 
   let item: any = useSelector(selectItemById(id));
 

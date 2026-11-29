@@ -13,11 +13,10 @@
     "forceConsistentCasingInFileNames": true,
     "allowSyntheticDefaultImports": true,
     "strict": true,
-    "strictNullChecks": false,
-    "useUnknownInCatchVariables": false,
-    "baseUrl": ".",
+    "strictNullChecks": true,
+    "useUnknownInCatchVariables": true,
     "paths": {
-      "@/*": ["src/*"],
+      "@/*": ["./src/*"],
       "@shared/*": ["../shared/types/*"]
     },
     "types": ["vite/client", "node"]

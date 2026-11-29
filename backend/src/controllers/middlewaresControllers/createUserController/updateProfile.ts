@@ -1,10 +1,20 @@
 const mongoose = require('mongoose');
 
-const updateProfile = async (userModel: any, req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const updateProfile = async (userModel: string, req: Request, res: Response) => {
   const User = mongoose.model(userModel);
 
   const reqUserName = userModel.toLowerCase();
-  const userProfile = req[reqUserName];
+  const userProfile = (req as unknown as Record<string, unknown>)[reqUserName] as {
+    _id: string;
+    email: string;
+    name: string;
+    surname: string;
+    photo?: string;
+    role?: string;
+    enabled?: boolean;
+  };
 
   // Get token from Authorization header
   const authHeader = req.headers['authorization'];

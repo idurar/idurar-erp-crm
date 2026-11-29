@@ -1,4 +1,6 @@
-const update = async (Model: any, req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const update = async (Model: any, req: Request, res: Response) => {
   // Find document by id and updates with the required fields
   req.body.removed = false;
   const result = await Model.findOneAndUpdate(

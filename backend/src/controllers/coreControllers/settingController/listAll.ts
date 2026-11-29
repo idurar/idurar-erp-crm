@@ -1,8 +1,10 @@
 const mongoose = require('mongoose');
 const Model = mongoose.model('Setting');
 
-const listAll = async (req: any, res: any) => {
-  const sort = parseInt(req.query.sort) || 'desc';
+import type { Request, Response } from 'express';
+
+const listAll = async (req: Request, res: Response) => {
+  const sort = (req.query.sort as string) || 'desc';
 
   //  Query the database for a list of all results
   const result = await Model.find({

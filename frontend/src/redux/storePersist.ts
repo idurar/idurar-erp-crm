@@ -2,7 +2,7 @@ function isJsonString(str: any) {
   try {
     JSON.parse(str);
   } catch (e) {
-    console.error(e.message);
+    console.error((e as { message?: string })?.message);
     return false;
   }
   return true;
@@ -11,12 +11,12 @@ function isJsonString(str: any) {
 export const localStorageHealthCheck = async () => {
   for (var i = 0; i < localStorage.length; ++i) {
     try {
-      const result = window.localStorage.getItem(localStorage.key(i));
+      const result = window.localStorage.getItem(localStorage.key(i) as string);
       if (!isJsonString(result)) {
-        window.localStorage.removeItem(localStorage.key(i));
+        window.localStorage.removeItem(localStorage.key(i) as string);
       }
-      if (result && Object.keys(localStorage.key(i)).length == 0) {
-        window.localStorage.removeItem(localStorage.key(i));
+      if (result && (localStorage.key(i) as string).length == 0) {
+        window.localStorage.removeItem(localStorage.key(i) as string);
       }
     } catch (error) {
       window.localStorage.clear();
@@ -28,10 +28,10 @@ export const localStorageHealthCheck = async () => {
 };
 
 export const storePersist = {
-  set: (key: any, state: any) => {
+  set: (key: string, state: unknown) => {
     window.localStorage.setItem(key, JSON.stringify(state));
   },
-  get: (key: any) => {
+  get: (key: string): unknown => {
     const result = window.localStorage.getItem(key);
     if (!result) {
       return false;

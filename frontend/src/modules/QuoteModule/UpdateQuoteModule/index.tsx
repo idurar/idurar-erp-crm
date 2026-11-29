@@ -16,7 +16,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 export default function UpdateQuoteModule({ config }: any) {
   const dispatch: any = useDispatch();
 
-  const { id } = useParams();
+  const { id = '' } = useParams();
   const navigate = useNavigate();
 
   useLayoutEffect(() => {

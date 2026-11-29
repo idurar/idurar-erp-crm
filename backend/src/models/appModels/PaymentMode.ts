@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const paymentModeSchema = new mongoose.Schema({
   removed: {
@@ -31,7 +31,18 @@ const paymentModeSchema = new mongoose.Schema({
   },
 });
 
-const PaymentMode: any = mongoose.model('PaymentMode', paymentModeSchema);
+export interface IPaymentMode {
+  _id?: string;
+  removed?: boolean;
+  enabled?: boolean;
+  name: string;
+  description: string;
+  ref?: string;
+  isDefault?: boolean;
+  created?: Date;
+}
+
+const PaymentMode = mongoose.model<IPaymentMode>('PaymentMode', paymentModeSchema);
 module.exports = PaymentMode;
 
 export {};

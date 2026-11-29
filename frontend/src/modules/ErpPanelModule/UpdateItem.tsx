@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Form, Divider } from 'antd';
 import dayjs from 'dayjs';
 import { Button, Tag } from 'antd';
-import { PageHeader } from '@ant-design/pro-layout';
+import PageHeader from '@/components/PageHeader';
 
 import { useSelector, useDispatch } from 'react-redux';
 import useLanguage from '@/locale/useLanguage';
@@ -60,7 +60,7 @@ export default function UpdateItem({ config, UpdateForm }: any) {
 
   const [currentErp, setCurrentErp]: any = useState(current ?? resetErp);
 
-  const { id } = useParams();
+  const { id = '' } = useParams();
 
   const handelValuesChange = (changedValues: any, values: any) => {
     const items = values['items'];

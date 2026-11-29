@@ -4,7 +4,9 @@ const mongoose = require('mongoose');
 
 const authUser = require('./authUser');
 
-const login = async (req: any, res: any, { userModel }: any) => {
+import type { Request, Response } from 'express';
+
+const login = async (req: Request, res: Response, { userModel }: { userModel: string }) => {
   const UserPasswordModel = mongoose.model(userModel + 'Password');
   const UserModel = mongoose.model(userModel);
   const { email, password } = req.body;

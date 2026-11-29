@@ -5,7 +5,20 @@ import errorHandler from './errorHandler';
 import successHandler from './successHandler';
 import storePersist from '@/redux/storePersist';
 
-function findKeyByPrefix(object: any, prefix: any) {
+export type ApiResponse<T = unknown> = {
+  success?: boolean;
+  result?: T;
+  message?: string;
+  pagination?: unknown;
+  [key: string]: unknown;
+};
+
+export type ListResponse = ApiResponse & {
+  result?: unknown;
+  pagination?: { page?: string | number; count?: string | number };
+};
+
+function findKeyByPrefix(object: Record<string, unknown>, prefix: string) {
   for (var property in object) {
     if (Object.prototype.hasOwnProperty.call(object, property) && property.toString().startsWith(prefix)) {
       return property;
@@ -17,15 +30,21 @@ function includeToken() {
   axios.defaults.baseURL = API_BASE_URL;
 
   axios.defaults.withCredentials = true;
-  const auth = storePersist.get('auth');
+  const auth = storePersist.get('auth') as { current?: { token?: string } } | undefined;
 
-  if (auth) {
+  if (auth?.current?.token) {
     axios.defaults.headers.common['Authorization'] = `Bearer ${auth.current.token}`;
   }
 }
 
 const request = {
-  create: async ({ entity, jsonData }: any) => {
+  create: async ({
+    entity,
+    jsonData,
+  }: {
+    entity: string;
+    jsonData: Record<string, unknown>;
+  }): Promise<ApiResponse> => {
     try {
       includeToken();
       const response = await axios.post(entity + '/create', jsonData);
@@ -35,10 +54,16 @@ const request = {
       });
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
-  createAndUpload: async ({ entity, jsonData }: any) => {
+  createAndUpload: async ({
+    entity,
+    jsonData,
+  }: {
+    entity: string;
+    jsonData: Record<string, unknown>;
+  }): Promise<ApiResponse> => {
     try {
       includeToken();
       const response = await axios.post(entity + '/create', jsonData, {
@@ -52,10 +77,10 @@ const request = {
       });
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
-  read: async ({ entity, id }: any) => {
+  read: async ({ entity, id }: { entity: string; id: string }): Promise<ApiResponse> => {
     try {
       includeToken();
       const response = await axios.get(entity + '/read/' + id);
@@ -65,10 +90,18 @@ const request = {
       });
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
-  update: async ({ entity, id, jsonData }: any) => {
+  update: async ({
+    entity,
+    id,
+    jsonData,
+  }: {
+    entity: string;
+    id: string;
+    jsonData: Record<string, unknown>;
+  }): Promise<ApiResponse> => {
     try {
       includeToken();
       const response = await axios.patch(entity + '/update/' + id, jsonData);
@@ -78,10 +111,18 @@ const request = {
       });
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
-  updateAndUpload: async ({ entity, id, jsonData }: any) => {
+  updateAndUpload: async ({
+    entity,
+    id,
+    jsonData,
+  }: {
+    entity: string;
+    id: string;
+    jsonData: Record<string, unknown>;
+  }): Promise<ApiResponse> => {
     try {
       includeToken();
       const response = await axios.patch(entity + '/update/' + id, jsonData, {
@@ -95,11 +136,11 @@ const request = {
       });
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
 
-  delete: async ({ entity, id }: any) => {
+  delete: async ({ entity, id }: { entity: string; id: string }): Promise<ApiResponse> => {
     try {
       includeToken();
       const response = await axios.delete(entity + '/delete/' + id);
@@ -109,11 +150,17 @@ const request = {
       });
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
 
-  filter: async ({ entity, options = {} }: any) => {
+  filter: async ({
+    entity,
+    options = {},
+  }: {
+    entity: string;
+    options?: Record<string, unknown>;
+  }): Promise<ApiResponse> => {
     try {
       includeToken();
       let filter = options.filter ? 'filter=' + options.filter : '';
@@ -127,11 +174,17 @@ const request = {
       });
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
 
-  search: async ({ entity, options = {} }: any) => {
+  search: async ({
+    entity,
+    options = {},
+  }: {
+    entity: string;
+    options?: Record<string, unknown>;
+  }): Promise<ApiResponse> => {
     try {
       includeToken();
       let query = '?';
@@ -139,7 +192,6 @@ const request = {
         query += key + '=' + options[key] + '&';
       }
       query = query.slice(0, -1);
-      // headersInstance.cancelToken = source.token;
       const response = await axios.get(entity + '/search' + query);
 
       successHandler(response, {
@@ -148,11 +200,17 @@ const request = {
       });
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
 
-  list: async ({ entity, options = {} }: any) => {
+  list: async ({
+    entity,
+    options = {},
+  }: {
+    entity: string;
+    options?: Record<string, unknown>;
+  }): Promise<ApiResponse> => {
     try {
       includeToken();
       let query = '?';
@@ -169,10 +227,10 @@ const request = {
       });
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
-  listAll: async ({ entity, options = {} }: any) => {
+  listAll: async ({ entity, options = {} }: { entity: string; options?: Record<string, unknown> }): Promise<ApiResponse> => {
     try {
       includeToken();
       let query = '?';
@@ -189,30 +247,36 @@ const request = {
       });
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
 
-  post: async ({ entity, jsonData }: any) => {
+  post: async ({ entity, jsonData }: { entity: string; jsonData: Record<string, unknown> }): Promise<ApiResponse> => {
     try {
       includeToken();
       const response = await axios.post(entity, jsonData);
 
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
-  get: async ({ entity }: any) => {
+  get: async ({ entity }: { entity: string }): Promise<ApiResponse> => {
     try {
       includeToken();
       const response = await axios.get(entity);
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
-  patch: async ({ entity, jsonData }: any) => {
+  patch: async ({
+    entity,
+    jsonData,
+  }: {
+    entity: string;
+    jsonData: Record<string, unknown>;
+  }): Promise<ApiResponse> => {
     try {
       includeToken();
       const response = await axios.patch(entity, jsonData);
@@ -222,11 +286,19 @@ const request = {
       });
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
 
-  upload: async ({ entity, id, jsonData }: any) => {
+  upload: async ({
+    entity,
+    id,
+    jsonData,
+  }: {
+    entity: string;
+    id: string;
+    jsonData: Record<string, unknown>;
+  }): Promise<ApiResponse> => {
     try {
       includeToken();
       const response = await axios.patch(entity + '/upload/' + id, jsonData, {
@@ -240,7 +312,7 @@ const request = {
       });
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
 
@@ -250,7 +322,13 @@ const request = {
     return source;
   },
 
-  summary: async ({ entity, options = {} }: any) => {
+  summary: async ({
+    entity,
+    options = {},
+  }: {
+    entity: string;
+    options?: Record<string, unknown>;
+  }): Promise<ApiResponse> => {
     try {
       includeToken();
       let query = '?';
@@ -267,21 +345,21 @@ const request = {
 
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
 
-  setupStatus: async () => {
+  setupStatus: async (): Promise<ApiResponse> => {
     try {
       const response = await axios.get(API_BASE_URL + 'setup/status');
       return response.data;
     } catch (error) {
       // Don't show notifications for status checks
-      return errorHandler(error, { notifyOnFailed: false });
+      return errorHandler(error, { notifyOnFailed: false }) as ApiResponse;
     }
   },
 
-  setup: async ({ jsonData }: any) => {
+  setup: async ({ jsonData }: { jsonData: Record<string, unknown> }): Promise<ApiResponse> => {
     try {
       const response = await axios.post(API_BASE_URL + 'setup', jsonData);
       successHandler(response, {
@@ -290,11 +368,17 @@ const request = {
       });
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
 
-  mail: async ({ entity, jsonData }: any) => {
+  mail: async ({
+    entity,
+    jsonData,
+  }: {
+    entity: string;
+    jsonData: Record<string, unknown>;
+  }): Promise<ApiResponse> => {
     try {
       includeToken();
       const response = await axios.post(entity + '/mail/', jsonData);
@@ -304,11 +388,11 @@ const request = {
       });
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
 
-  convert: async ({ entity, id }: any) => {
+  convert: async ({ entity, id }: { entity: string; id: string }): Promise<ApiResponse> => {
     try {
       includeToken();
       const response = await axios.get(`${entity}/convert/${id}`);
@@ -318,7 +402,7 @@ const request = {
       });
       return response.data;
     } catch (error) {
-      return errorHandler(error);
+      return errorHandler(error) as ApiResponse;
     }
   },
 };

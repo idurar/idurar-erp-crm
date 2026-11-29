@@ -12,7 +12,7 @@ import { useParams } from 'react-router-dom';
 
 export default function ReadInvoiceModule({ config }: any) {
   const dispatch: any = useDispatch();
-  const { id } = useParams();
+  const { id = '' } = useParams();
 
   useLayoutEffect(() => {
     dispatch(erp.read({ entity: config.entity, id }));

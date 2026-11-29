@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const quoteSchema = new mongoose.Schema({
   removed: {
@@ -115,7 +115,43 @@ const quoteSchema = new mongoose.Schema({
 });
 
 quoteSchema.plugin(require('mongoose-autopopulate'));
-const Quote: any = mongoose.model('Quote', quoteSchema);
+
+export interface IQuoteItem {
+  product?: string | { _id: string; name?: string };
+  productSnapshot?: { name?: string; price?: number };
+  itemName: string;
+  description?: string;
+  quantity: number;
+  price: number;
+  total: number;
+}
+
+export interface IQuote {
+  _id?: string;
+  removed?: boolean;
+  enabled?: boolean;
+  createdBy: string | { _id: string };
+  number: number;
+  year: number;
+  content?: string;
+  date: Date;
+  expiredDate: Date;
+  client: string | { _id: string; name?: string };
+  items?: IQuoteItem[];
+  taxRate?: number;
+  subTotal?: number;
+  taxTotal?: number;
+  total?: number;
+  currency?: string;
+  discount?: number;
+  status?: 'draft' | 'pending' | 'sent' | 'accepted' | 'declined' | 'expired';
+  pdf?: string;
+  notes?: string;
+  created?: Date;
+  updated?: Date;
+}
+
+const Quote = mongoose.model<IQuote>('Quote', quoteSchema);
 module.exports = Quote;
 
 export {};

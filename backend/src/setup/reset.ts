@@ -12,7 +12,7 @@ async function deleteData() {
     process.exit(1);
   }
   try {
-    await mongoose.connect(process.env.DATABASE, { serverSelectionTimeoutMS: 10000 });
+    await mongoose.connect(String(process.env.DATABASE), { serverSelectionTimeoutMS: 10000 });
 
     const Admin = require('../models/coreModels/Admin');
     const AdminPassword = require('../models/coreModels/AdminPassword');
@@ -25,20 +25,21 @@ async function deleteData() {
     console.log('👍 Admin and Settings deleted. To set up again, run\n\n\t npm run setup\n');
     await mongoose.disconnect();
     process.exit(0);
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const err = error as { name?: string; message?: string };
     const isConnectionError =
-      error.name === 'MongoServerSelectionError' ||
-      error.message.includes('ECONNREFUSED') ||
-      error.message.includes('failed to connect');
+      err?.name === 'MongoServerSelectionError' ||
+      (err?.message && err.message.includes('ECONNREFUSED')) ||
+      (err?.message && err.message.includes('failed to connect'));
 
     if (isConnectionError) {
       console.error(
         '🚫 Reset failed: cannot connect to MongoDB. Make sure MongoDB is running and your DATABASE url in backend/.env is correct.',
       );
       console.error(`   DATABASE = ${process.env.DATABASE}`);
-      console.error(`   Original error: ${error.message}`);
+      console.error(`   Original error: ${err?.message}`);
     } else {
-      console.error('🚫 Reset failed:', error.message);
+      console.error('🚫 Reset failed:', err?.message);
     }
     process.exit(1);
   }

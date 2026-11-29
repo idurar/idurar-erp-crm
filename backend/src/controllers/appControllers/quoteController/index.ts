@@ -7,12 +7,26 @@ const { calculate } = require('@/helpers');
 const { increaseBySettingKey } = require('@/middlewares/settings');
 const schema = require('./schemaValidate');
 
-const resolveProductRef = (item: any) => item.product?._id || item.product;
+import type { Request, Response } from 'express';
+import type { AuthenticatedRequest } from '@/types/common';
+
+const resolveProductRef = (item: { product?: { _id: string } | string }) => {
+  const ref = item.product;
+  return typeof ref === 'object' && ref ? ref._id : ref;
+};
 
 // Helper: resolve products in items, auto-fill name/price, and snapshot.
 // Quotes are proposals and do NOT affect product stock. Stock is only moved
 // when a quote is converted into a confirmed invoice.
-const processItems = async (items: any) => {
+const processItems = async (
+  items: Array<{
+    product?: { _id: string } | string;
+    quantity?: number;
+    itemName?: string;
+    price?: number;
+    description?: string;
+  }>
+) => {
   let subTotal = 0;
   const processedItems = [];
 
@@ -56,7 +70,7 @@ function modelController() {
   const Model = mongoose.model('Quote');
   const methods = createCRUDController('Quote');
 
-  methods.create = async (req: any, res: any) => {
+  methods.create = async (req: Request, res: Response) => {
     let body = req.body;
 
     const { error, value } = schema.validate(body);
@@ -91,7 +105,7 @@ function modelController() {
 
     let paymentStatus = calculate.sub(total, discount) === 0 ? 'paid' : 'unpaid';
     body['paymentStatus'] = paymentStatus;
-    body['createdBy'] = req.admin._id;
+    body['createdBy'] = (req as AuthenticatedRequest).admin?._id;
 
     const result = await new Model(body).save();
     const fileId = 'quote-' + result._id + '.pdf';
@@ -113,7 +127,7 @@ function modelController() {
     });
   };
 
-  methods.update = async (req: any, res: any) => {
+  methods.update = async (req: Request, res: Response) => {
     let body = req.body;
 
     const { error, value } = schema.validate(body);
@@ -178,7 +192,7 @@ function modelController() {
     });
   };
 
-  methods.delete = async (req: any, res: any) => {
+  methods.delete = async (req: Request, res: Response) => {
     const deletedQuote = await Model.findOneAndUpdate(
       { _id: req.params.id, removed: false },
       { $set: { removed: true } }
@@ -202,7 +216,7 @@ function modelController() {
     });
   };
 
-  methods.mail = async (req: any, res: any) => {
+  methods.mail = async (req: Request, res: Response) => {
     return res.status(200).json({
       success: false,
       result: null,
@@ -210,7 +224,7 @@ function modelController() {
     });
   };
 
-  methods.convert = async (req: any, res: any) => {
+  methods.convert = async (req: Request, res: Response) => {
     return res.status(200).json({
       success: false,
       result: null,

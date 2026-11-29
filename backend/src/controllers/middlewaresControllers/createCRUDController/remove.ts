@@ -1,4 +1,6 @@
-const remove = async (Model: any, req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const remove = async (Model: any, req: Request, res: Response) => {
   // Find the document by id and delete it
   let updates = {
     removed: true,

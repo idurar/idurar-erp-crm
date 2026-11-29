@@ -9,7 +9,9 @@ const { loadSettings } = require('@/middlewares/settings');
 
 const { useAppSettings } = require('@/settings');
 
-const forgetPassword = async (req: any, res: any, { userModel }: any) => {
+import type { Request, Response } from 'express';
+
+const forgetPassword = async (req: Request, res: Response, { userModel }: { userModel: string }) => {
   const UserPassword = mongoose.model(userModel + 'Password');
   const User = mongoose.model(userModel);
   const { email } = req.body;

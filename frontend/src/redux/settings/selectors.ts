@@ -1,33 +1,36 @@
 import { createSelector } from 'reselect';
+import type { RootState } from '@/redux/store';
 
-export const selectSettings = (state: any) => state.settings;
+import type { SettingsResult, SettingsCategory } from './types';
+
+export const selectSettings = (state: RootState) => state.settings;
 
 export const selectCurrentSettings = createSelector(
   [selectSettings],
-  (settings: any) => settings.result
+  (settings) => settings.result
 );
 
 export const selectMoneyFormat = createSelector(
   [selectCurrentSettings],
-  (settings: any) => settings.money_format_settings
+  (settings: SettingsResult) => settings.money_format_settings
 );
 
 export const selectAppSettings = createSelector(
   [selectCurrentSettings],
-  (settings: any) => settings.app_settings
+  (settings: SettingsResult) => settings.app_settings
 );
 
 export const selectFinanceSettings = createSelector(
   [selectCurrentSettings],
-  (settings: any) => settings.finance_settings
+  (settings: SettingsResult) => settings.finance_settings
 );
 
 export const selectCrmSettings = createSelector(
   [selectCurrentSettings],
-  (settings: any) => settings.crm_settings
+  (settings: SettingsResult) => settings.crm_settings
 );
 
 export const selectCompanySettings = createSelector(
   [selectCurrentSettings],
-  (settings: any) => settings.company_settings
+  (settings: SettingsResult) => settings.company_settings
 );

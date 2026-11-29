@@ -5,7 +5,9 @@ const methods = createCRUDController('PaymentMode');
 
 delete methods['delete'];
 
-methods.create = async (req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+methods.create = async (req: Request, res: Response) => {
   const { isDefault } = req.body;
 
   if (isDefault) {
@@ -29,7 +31,7 @@ methods.create = async (req: any, res: any) => {
   });
 };
 
-methods.delete = async (req: any, res: any) => {
+methods.delete = async (req: Request, res: Response) => {
   return res.status(403).json({
     success: false,
     result: null,
@@ -37,7 +39,7 @@ methods.delete = async (req: any, res: any) => {
   });
 };
 
-methods.update = async (req: any, res: any) => {
+methods.update = async (req: Request, res: Response) => {
   const { id } = req.params;
   const paymentMode = await Model.findOne({
     _id: req.params.id,

@@ -7,6 +7,8 @@ const fileFilterMiddleware = require('./utils/fileFilterMiddleware');
 
 const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
 
+import type { Request, Response, NextFunction } from 'express';
+
 const secretAccessKey = process.env.DO_SPACES_SECRET;
 const accessKeyId = process.env.DO_SPACES_KEY;
 const endpoint = 'https://' + process.env.DO_SPACES_URL;
@@ -26,28 +28,36 @@ const DoSingleStorage = ({
   fileType = 'default',
   uploadFieldName = 'file',
   fieldName = 'file',
-}: any) => {
-  return async function (req: any, res: any, next: any) {
-    if (!req.files || Object.keys(req.files)?.length === 0 || !req.files?.file) {
-      req.body[fieldName] = null;
+}: {
+  entity: string;
+  fileType?: string;
+  uploadFieldName?: string;
+  fieldName?: string;
+}) => {
+  return async function (req: Request, res: Response, next: NextFunction) {
+    const files = (req as unknown as Record<string, unknown>).files as
+      | { file?: { mimetype?: string; name?: string; data?: Buffer } }
+      | undefined;
+    if (!files || Object.keys(files)?.length === 0 || !files?.file) {
+      (req.body as Record<string, unknown>)[fieldName] = null;
       next();
     } else {
       const s3Client = new S3Client(clientParams);
 
       try {
-        if (!fileFilterMiddleware({ type: fileType, mimetype: req.files.file.mimetype })) {
+        if (!fileFilterMiddleware({ type: fileType, mimetype: files.file.mimetype })) {
           // skip upload if File type not supported
           throw new Error('Uploaded file type not supported');
           // next();
         }
-        let fileExtension = path.extname(req.files.file.name);
-        const fileNameWithoutExt = path.parse(req.files.file.name).name;
+        let fileExtension = path.extname(files.file?.name ?? '');
+        const fileNameWithoutExt = path.parse(files.file?.name ?? '').name;
 
         let uniqueFileID = Math.random().toString(36).slice(2, 7); // generates unique ID of length 5
 
         let originalname = '';
         if (req.body.seotitle) {
-          originalname = slugify(req.body.seotitle.toLocaleLowerCase()); // convert any language to English characters
+          originalname = slugify(String(req.body.seotitle).toLocaleLowerCase()); // convert any language to English characters
         } else {
           originalname = slugify(fileNameWithoutExt.toLocaleLowerCase()); // convert any language to English characters
         }
@@ -60,14 +70,14 @@ const DoSingleStorage = ({
           Key: `${filePath}`,
           Bucket: process.env.DO_SPACES_NAME,
           ACL: 'public-read',
-          Body: req.files.file.data,
+          Body: files.file?.data,
         };
         const command = new PutObjectCommand(uploadParams);
         const s3response = await s3Client.send(command);
 
         if (s3response.$metadata.httpStatusCode === 200) {
           // saving file name and extension in request upload object
-          req.upload = {
+          (req as unknown as Record<string, unknown>).upload = {
             fileName: _fileName,
             fieldExt: fileExtension,
             entity: entity,
@@ -76,10 +86,10 @@ const DoSingleStorage = ({
             filePath: filePath,
           };
 
-          req.body[fieldName] = filePath;
+          (req.body as Record<string, unknown>)[fieldName] = filePath;
           next();
         }
-      } catch (error: any) {
+      } catch (error: unknown) {
         return res.status(403).json({
           success: false,
           result: null,

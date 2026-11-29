@@ -1,17 +1,19 @@
 const express = require('express');
 const router = express.Router();
 
+import type { Request, Response } from 'express';
+
 const path = require('path');
 const { isPathInside } = require('../../utils/is-path-inside');
 
-router.route('/:subPath/:directory/:file').get(function (req: any, res: any) {
+router.route('/:subPath/:directory/:file').get(function (req: Request, res: Response) {
   try {
     const { subPath, directory, file } = req.params;
 
     // Decode each parameter separately
-    const decodedSubPath = decodeURIComponent(subPath);
-    const decodedDirectory = decodeURIComponent(directory);
-    const decodedFile = decodeURIComponent(file);
+    const decodedSubPath = decodeURIComponent(String(subPath));
+    const decodedDirectory = decodeURIComponent(String(directory));
+    const decodedFile = decodeURIComponent(String(file));
 
     // Define the trusted root directory
     const rootDir = path.join(__dirname, '../../public');
@@ -28,7 +30,7 @@ router.route('/:subPath/:directory/:file').get(function (req: any, res: any) {
       });
     }
 
-    return res.sendFile(absolutePath, (error: any) => {
+    return res.sendFile(absolutePath, (error: unknown) => {
       if (error) {
         return res.status(404).json({
           success: false,
@@ -37,12 +39,13 @@ router.route('/:subPath/:directory/:file').get(function (req: any, res: any) {
         });
       }
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const err = error as { message?: string };
     return res.status(503).json({
       success: false,
       result: null,
-      message: error.message,
-      error: error,
+      message: err?.message,
+      error: err,
     });
   }
 });

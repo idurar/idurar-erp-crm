@@ -4,17 +4,27 @@ const { slugify } = require('transliteration');
 
 const fileFilter = require('./utils/LocalfileFilter');
 
+import type { Request } from 'express';
+
+type MulterFile = { originalname: string; mimetype?: string };
+type MulterCallback = (error: unknown, ...args: any[]) => void;
+
 const singleStorageUpload = ({
   entity,
   fileType = 'default',
   uploadFieldName = 'file',
   fieldName = 'file',
-}: any) => {
+}: {
+  entity: string;
+  fileType?: string;
+  uploadFieldName?: string;
+  fieldName?: string;
+}) => {
   var diskStorage = multer.diskStorage({
-    destination: function (req: any, file: any, cb: any) {
-      cb(null, path.join(__dirname, '../../public/uploads', entity));
+    destination: (req: Request, file: MulterFile, cb: MulterCallback) => {
+      cb(null as unknown, path.join(__dirname, '../../public/uploads', entity));
     },
-    filename: function (req: any, file: any, cb: any) {
+    filename: (req: Request, file: MulterFile, cb: MulterCallback) => {
       try {
         // fetching the file extension of the uploaded file
         let fileExtension = path.extname(file.originalname);
@@ -22,7 +32,7 @@ const singleStorageUpload = ({
 
         let originalname = '';
         if (req.body.seotitle) {
-          originalname = slugify(req.body.seotitle.toLocaleLowerCase()); // convert any language to English characters
+          originalname = slugify(String(req.body.seotitle).toLocaleLowerCase()); // convert any language to English characters
         } else {
           originalname = slugify(file.originalname.split('.')[0].toLocaleLowerCase()); // convert any language to English characters
         }
@@ -31,7 +41,7 @@ const singleStorageUpload = ({
 
         const filePath = `public/uploads/${entity}/${_fileName}`;
         // saving file name and extension in request upload object
-        req.upload = {
+        (req as unknown as Record<string, unknown>).upload = {
           fileName: _fileName,
           fieldExt: fileExtension,
           entity: entity,
@@ -40,10 +50,10 @@ const singleStorageUpload = ({
           filePath: filePath,
         };
 
-        req.body[fieldName] = filePath;
+        (req.body as Record<string, unknown>)[fieldName] = filePath;
 
-        cb(null, _fileName);
-      } catch (error: any) {
+        cb(null as unknown, _fileName);
+      } catch (error: unknown) {
         cb(error); // pass the error to the callback
       }
     },

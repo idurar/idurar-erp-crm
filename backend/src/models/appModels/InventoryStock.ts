@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const inventoryStockSchema = new mongoose.Schema({
   removed: {
@@ -58,7 +58,24 @@ inventoryStockSchema.index({ product: 1, created: -1 });
 inventoryStockSchema.index({ referenceModel: 1, reference: 1 });
 
 inventoryStockSchema.plugin(require('mongoose-autopopulate'));
-const InventoryStock: any = mongoose.model('InventoryStock', inventoryStockSchema);
+
+export interface IInventoryStock {
+  _id?: string;
+  removed?: boolean;
+  product: string | { _id: string; name?: string };
+  type: 'in' | 'out' | 'adjustment';
+  quantity: number;
+  unitCost?: number;
+  costTotal?: number;
+  reference?: string;
+  referenceModel?: string;
+  notes?: string;
+  createdBy?: string | { _id: string };
+  created?: Date;
+  updated?: Date;
+}
+
+const InventoryStock = mongoose.model<IInventoryStock>('InventoryStock', inventoryStockSchema);
 module.exports = InventoryStock;
 
 export {};

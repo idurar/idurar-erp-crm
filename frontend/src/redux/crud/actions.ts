@@ -1,16 +1,16 @@
 import * as actionTypes from './types';
-import { request } from '@/request';
+import { request, ApiResponse, type ListResponse } from '@/request';
 
 export const crud = {
   resetState:
-    (props: any = {}) =>
+    (props: Record<string, unknown> = {}) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.RESET_STATE,
       });
     },
   resetAction:
-    ({ actionType }: any) =>
+    ({ actionType }: { actionType: string }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.RESET_ACTION,
@@ -19,24 +19,24 @@ export const crud = {
       });
     },
   currentItem:
-    ({ data }: any) =>
+    ({ data }: { data: unknown }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.CURRENT_ITEM,
-        payload: { ...data },
+        payload: { ...(data as Record<string, unknown>) },
       });
     },
   currentAction:
-    ({ actionType, data }: any) =>
+    ({ actionType, data }: { actionType: string; data: unknown }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.CURRENT_ACTION,
         keyState: actionType,
-        payload: { ...data },
+        payload: { ...(data as Record<string, unknown>) },
       });
     },
   list:
-    ({ entity, options = { page: 1, items: 10 } }: any) =>
+    ({ entity, options = { page: 1, items: 10 } }: { entity: string; options?: Record<string, unknown> }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
@@ -44,15 +44,15 @@ export const crud = {
         payload: null,
       });
 
-      let data = await request.list({ entity, options });
+      let data = (await request.list({ entity, options })) as ListResponse;
 
       if (data.success === true) {
         const result = {
           items: data.result,
           pagination: {
-            current: parseInt(data.pagination.page, 10),
+            current: parseInt(String(data.pagination?.page), 10),
             pageSize: options?.items,
-            total: parseInt(data.pagination.count, 10),
+            total: parseInt(String(data.pagination?.count), 10),
           },
         };
         dispatch({
@@ -69,21 +69,21 @@ export const crud = {
       }
     },
   create:
-    ({ entity, jsonData, withUpload = false }: any) =>
+    ({ entity, jsonData, withUpload = false }: { entity: string; jsonData: Record<string, unknown>; withUpload?: boolean }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
         keyState: 'create',
         payload: null,
       });
-      let data = null;
+      let data: ApiResponse | null = null;
       if (withUpload) {
         data = await request.createAndUpload({ entity, jsonData });
       } else {
         data = await request.create({ entity, jsonData });
       }
 
-      if (data.success === true) {
+      if (data && data.success === true) {
         dispatch({
           type: actionTypes.REQUEST_SUCCESS,
           keyState: 'create',
@@ -103,7 +103,7 @@ export const crud = {
       }
     },
   read:
-    ({ entity, id }: any) =>
+    ({ entity, id }: { entity: string; id: string }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
@@ -132,7 +132,7 @@ export const crud = {
       }
     },
   update:
-    ({ entity, id, jsonData, withUpload = false }: any) =>
+    ({ entity, id, jsonData, withUpload = false }: { entity: string; id: string; jsonData: Record<string, unknown>; withUpload?: boolean }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
@@ -140,7 +140,7 @@ export const crud = {
         payload: null,
       });
 
-      let data = null;
+      let data: ApiResponse | null = null;
 
       if (withUpload) {
         data = await request.updateAndUpload({ entity, id, jsonData });
@@ -148,7 +148,7 @@ export const crud = {
         data = await request.update({ entity, id, jsonData });
       }
 
-      if (data.success === true) {
+      if (data && data.success === true) {
         dispatch({
           type: actionTypes.REQUEST_SUCCESS,
           keyState: 'update',
@@ -168,7 +168,7 @@ export const crud = {
     },
 
   delete:
-    ({ entity, id }: any) =>
+    ({ entity, id }: { entity: string; id: string }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.RESET_ACTION,
@@ -198,7 +198,7 @@ export const crud = {
     },
 
   search:
-    ({ entity, options = {} }: any) =>
+    ({ entity, options = {} }: { entity: string; options?: Record<string, unknown> }) =>
     async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,

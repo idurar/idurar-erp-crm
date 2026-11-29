@@ -1,4 +1,6 @@
-const listAll = async (Model: any, req: any, res: any) => {
+import type { Request, Response } from 'express';
+
+const listAll = async (Model: any, req: Request, res: Response) => {
   const sort = req.query.sort || 'desc';
   const enabled = req.query.enabled || undefined;
 

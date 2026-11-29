@@ -7,11 +7,11 @@ const path = require('path');
 
 // Discover custom controller directories relative to this file so the same
 // code works from `src/` (dev) and `dist/` (built).
-const controllerDirectories = globSync('*/', { cwd: __dirname, absolute: true }).map((filePath: any) =>
+const controllerDirectories = globSync('*/', { cwd: __dirname, absolute: true }).map((filePath: string) =>
   path.basename(filePath)
 );
 
-const resolveControllerEntry = (controllerName: any) => {
+const resolveControllerEntry = (controllerName: string) => {
   const directory = path.join(__dirname, controllerName);
   for (const extension of ['.ts', '.js']) {
     const entry = path.join(directory, `index${extension}`);
@@ -21,10 +21,10 @@ const resolveControllerEntry = (controllerName: any) => {
 };
 
 const appControllers = () => {
-  const controllers: Record<string, any> = {};
+  const controllers: Record<string, unknown> = {};
   const hasCustomControllers: string[] = [];
 
-  controllerDirectories.forEach((controllerName: any) => {
+  controllerDirectories.forEach((controllerName: string) => {
     try {
       const customController = require(resolveControllerEntry(controllerName));
 
@@ -32,12 +32,13 @@ const appControllers = () => {
         hasCustomControllers.push(controllerName);
         controllers[controllerName] = customController;
       }
-    } catch (err: any) {
-      throw new Error(err.message);
+    } catch (err: unknown) {
+      const errMessage = err as { message?: string };
+      throw new Error(errMessage?.message ?? 'Unknown error');
     }
   });
 
-  routesList.forEach(({ modelName, controllerName }: any) => {
+  routesList.forEach(({ modelName, controllerName }: { modelName: string; controllerName: string }) => {
     if (!hasCustomControllers.includes(controllerName)) {
       controllers[controllerName] = createCRUDController(modelName);
     }
