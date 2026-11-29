@@ -7,13 +7,13 @@ This file is the project instruction set for AI assistants (Claude Code and simi
 ## 0. Project identity
 
 - **Product:** IDURAR ERP/CRM v4.1.0, single-tenant, single-admin (the business owner).
-- **Shape:** one owner, one company, one MongoDB database. No tenants, no staff roles, no branch ACL in the access layer. `Admin.role` has type `String`, default `'owner'`, enum `['owner']`.
+- **Shape:** one owner, one company, one MongoDB database. No tenants, no staff roles, no branch ACL in the access layer. `Admin.role` enum contains only `'owner'`.
 - **Stack:**
   - Backend: Node 20, Express 4, Mongoose 8, Joi, JWT + bcryptjs, Pug + `html-pdf`, multer/express-fileupload. `@` alias → `src`.
   - Frontend: React 18, Vite 5, Ant Design 5, Redux Toolkit, React Router 6, `react-quill`.
-- **Ports:** SPA `:3000`, API `:8888` (backend `app.set('port', process.env.PORT || 8888)`).
+- **Ports:** SPA `:3000`, API `:8888`.
 - **Default login (setup):** `admin@admin.com` / `admin123` — change immediately; demo guard blocks password change while email is the default.
-- **Trust boundary:** `/api/login`, `/api/forgetpassword`, `/api/resetpassword`, `/public/*`, `/download/*` are unauthenticated. `/api/logout` IS protected. Everything else under `/api` goes through `isValidAuthToken`.
+- **Trust boundary:** only `/api/login`, `/api/forgetpassword`, `/api/resetpassword`, `/public/*`, `/download/*` are unauthenticated. Everything else under `/api` goes through `isValidAuthToken`.
 
 **Design rule:** never advertise multi-tenancy or role-based access. If the owner asks for staff/multi-business, implement it deliberately (see `doc/07-authentication-and-security.md` §6) — do not assume it exists.
 
@@ -29,7 +29,6 @@ npm run dev        # nodemon, API :8888, ignores public/
 npm run start      # node src/server.js
 npm run setup      # creates owner + settings (see caveat)
 npm run reset      # destructive: deletes admin/password/settings
-npm run upgrade    # points to missing src/setup/upgrade.js — does not exist
 
 # Frontend
 cd frontend
@@ -39,9 +38,9 @@ npm run build
 npm run lint
 ```
 
-**Caveats:** `npm run setup`/`reset` require `PaymentMode` and `Taxes` models that are absent in this snapshot; `npm run upgrade` points to a missing `src/setup/upgrade.js`. Test setup on a scratch DB first. See `doc/12-troubleshooting-and-known-gaps.md`.
+**Caveat:** `npm run setup`/`reset` require `PaymentMode` and `Taxes` models that are absent in this snapshot, and `npm run upgrade` points to a missing script. Test setup on a scratch DB first. See `doc/12-troubleshooting-and-known-gaps.md`.
 
-**Env precedence:** backend `server.js` loads `.env` first, then `.env.local` (dotenv does not overwrite), so `.env` wins on duplicate keys; `.env.local` only fills missing keys. Frontend uses Vite build-time `VITE_*` vars.
+**Env precedence:** backend loads `.env` first, then `.env.local` (dotenv does not overwrite), so `.env` wins on duplicate keys; `.env.local` only fills missing keys. Frontend uses Vite build-time `VITE_*` vars.
 
 **Node version:** exits if major < 20.
 
@@ -51,12 +50,12 @@ npm run lint
 
 ```
 backend/src/
-  server.js            # bootstrap: dotenv, mongoose, glob models, listen (PORT || 8888)
+  server.js            # bootstrap: dotenv, mongoose, glob models, listen
   app.js               # middleware + router mounting
-  routes/coreRoutes/   # auth (coreAuth), admin/setting APIs (coreApi), downloads, public files
+  routes/coreRoutes/   # auth, admin/setting APIs, downloads, public files
   routes/appRoutes/appApi.js   # generated CRUD routes for appModels
   controllers/coreControllers/ # adminAuth, adminController, settingController, setup
-  controllers/appControllers/  # per-entity custom controllers (client, invoice, payment)
+  controllers/appControllers/  # per-entity custom controllers (Invoice, Payment, Client)
   controllers/middlewaresControllers/ # reusable CRUD + auth factories
   models/appModels/    # business entities → auto REST routes (one file = one entity)
   models/coreModels/   # Admin, AdminPassword, Setting, Upload
@@ -66,7 +65,7 @@ backend/src/
   handlers/            # catchErrors, notFound, productionErrors, PDF download
   pdf/                 # Pug templates: Invoice, Offer, Quote, Payment
   locale/              # backend translations used in PDFs/emails
-  setup/               # setup.js, reset.js, setupConfig.json (never read at runtime), defaultSettings/*.json
+  setup/               # setup.js, reset.js, defaultSettings/*.json
   public/              # uploaded images + generated PDFs
 frontend/src/
   main.jsx → RootApp.jsx  # BrowserRouter + Provider + Suspense
@@ -90,7 +89,7 @@ frontend/src/
 
 ### 3.1 Entity → route generation (backend)
 `backend/src/models/utils/index.js` scans `src/models/appModels/**/*.js`. For `Widget.js`:
-- `entity` (URL): `widget` (lowercased filename, no separators; `SalesOrder.js` → `/salesorder`)
+- `entity` (URL): `widget`
 - `modelName`: `Widget`
 - `controllerName`: `widgetController`
 
@@ -98,10 +97,10 @@ frontend/src/
 `POST /widget/create`, `GET /widget/read/:id`, `PATCH /widget/update/:id`, `DELETE /widget/delete/:id`, `GET /widget/search`, `GET /widget/list`, `GET /widget/listAll`, `GET /widget/filter`, `GET /widget/summary`.
 Conditionally adds `POST /widget/mail` (invoice|quote|payment) and `GET /widget/convert/:id` (quote).
 
-**Filename is the API contract.** Renaming a model file silently changes the public API and breaks frontend `entity` strings.
+**Filename is the API contract.** Multiword names are lowercased without separators: `SalesOrder.js` → `/salesorder`. Renaming a model file silently changes the public API and breaks frontend `entity` strings.
 
 ### 3.2 Controller resolution (backend)
-`backend/src/controllers/appControllers/index.js` globs `src/controllers/appControllers/*/**/`. Custom controller dir names must equal `<entity>Controller` (e.g. `projectController`). For entries without a custom controller it calls `createCRUDController(modelName)`.
+`backend/src/controllers/appControllers/index.js` globs directories under `src/controllers/appControllers/*/**/`. Custom controller dir names must equal `<entity>Controller` (e.g. `projectController`). For entries without a custom controller it calls `createCRUDController(modelName)`.
 
 Custom controller pattern (export the *object*, not the factory):
 ```js
@@ -118,7 +117,7 @@ module.exports = modelController();
 Rules: keep the full method set (start from `createCRUDController`), filter `removed:false` everywhere, set `createdBy: req.admin._id` on create, use `helpers.calculate` for money, wrap new manual routes with `catchErrors()`.
 
 ### 3.3 Config-driven CRUD UI (frontend)
-`frontend/src/pages/Customer/index.jsx` is the reference. A `fields` map + `config` object drives `CrudModule` + `DynamicForm` + `DataTable` (via `dataForTable`). Adding a field to `fields` and the backend schema is usually enough for simple entities. Note: the customer page uses `entity = 'client'` to match the backend route.
+`frontend/src/pages/Customer/index.jsx` is the reference. A `fields` map + `config` object drives `CrudModule` + `DynamicForm` + `DataTable` (via `dataForTable`). Adding a field to `fields` and the backend schema is usually enough for simple entities.
 
 ---
 
@@ -172,9 +171,9 @@ Rules: keep the full method set (start from `createCRUDController`), filter `rem
      -d '{"name":"First project"}' http://localhost:8888/api/project/create
    curl -s -H "Authorization: Bearer $TOKEN" 'http://localhost:8888/api/project/list?page=1&items=10'
    ```
-   Expected envelope: `{ "success": true, "result": [...], "pagination": {...}, "message": "..." }`. Login returns token at `result.token`.
+   Expected envelope: `{ "success": true, "result": [...], "pagination": {...}, "message": "..." }`.
 
-5. **Generic `summary` is broken:** `countAllDocs.length` is `undefined` for a number, so `undefined > 0` is false and it always returns HTTP 203 `{ success: false, result: [] }`. If the UI needs counts, add a custom controller with a working `summary`, or count client-side via `listAll`.
+5. **Generic `summary` is broken** (checks `.length` on a number → always 203). If the UI needs counts, add a custom controller with a working `summary`, or count client-side via `listAll`.
 
 ### 5.1 Custom controller (when business rules are needed)
 
@@ -274,11 +273,10 @@ Follow the ERP engine: `pages/Project/index.jsx` → `ProjectDataTableModule`; `
 - **Settings** live in MongoDB `Setting` collection, grouped by category (`app_settings`, `company_settings`, `money_format_settings`, `finance_settings`, ...). Frontend groups them via `settingsAction.list()` into Redux + `localStorage.settings`.
 - **New setting:** add JSON to `backend/src/setup/defaultSettings/`, expose in a Settings page. New settings not seeded → `null` in UI.
 - **Currency/number format:** keys in `money_format_settings` (`default_currency_code`, `currency_name`, `currency_symbol`, `currency_position`, `decimal_sep`, `thousand_sep`, `cent_precision`, `zero_format`). Both sides format via `currency.js`: backend `settings/useMoney.js` (PDFs), frontend `settings/useMoney.jsx` (UI). Adding a currency → update `frontend/src/utils/currencyList.js` and `backend/src/utils/currencyList.js`.
-- **Gotcha:** `updateBySettingKey` rejects falsy `settingValue` (`0`/`false` → "No settingValue provided", 202). Use `PATCH /api/setting/updateManySetting` with `{ settings:[{settingKey,settingValue}] }` to set `zero_format:false` or precision `0`. `updateManySetting` writes but can return 404 when nothing matched (legacy `nMatched < 1` check); re-read settings to verify.
+- **Gotcha:** `updateBySettingKey` rejects `0`/`false`. Use `PATCH /api/setting/updateManySetting` with `{ settings:[{settingKey,settingValue}] }` to set `zero_format:false` or precision `0`. `updateManySetting` writes but can return 404 (legacy `nMatched` check); re-read settings to verify.
 - **Date format:** `idurar_app_date_format` (default `DD/MM/YYYY`) consumed by `useDate` on both sides (AntD DatePicker, DataTable date columns, ReadItem, PDFs). Timezone setting is seeded but not applied by code — normalize to UTC server-side and format display per setting if needed.
 - **Money math:** always server-side via `helpers.calculate`; mirror in custom write paths. Invoice `create.js`/`update.js` recompute totals.
 - **Numbering:** counters in `finance_settings` (`last_invoice_number`, etc.). Invoice create increments via `increaseBySettingKey`; quote form reads `last_quote_number`. Prefixes (`inv-`, `qot-`) display-only. Make increments awaited/atomic if changing numbering logic.
-- **Feature flags:** `setupConfig.json` flags exist but are **never read at runtime** — they are not a feature-flag service. Practical options: `Setting` rows with `isPrivate:true` read via `loadSettings()` on backend; `.env.local` keys for deployment switches (`.env` wins duplicates); gate frontend UI behind Redux `selectAppSettings` (UI gating is not authorization; mirror server-side).
 
 ---
 
@@ -290,7 +288,7 @@ Follow the ERP engine: `pages/Project/index.jsx` → `ProjectDataTableModule`; `
 | Company name, address, tax IDs, bank | `Setting` rows in `company_settings` (seed: `backend/src/setup/defaultSettings/companySettings.json`) | Edit via `/settings` → Company Settings; persists to MongoDB. |
 | Logo/icon in documents | `company_logo`, `company_icon` settings | Upload via `/settings` → Company Logo; stored in `src/public/uploads/setting/`; URL built with `PUBLIC_SERVER_FILE` in PDFs. |
 | Logo in SPA | `frontend/src/style/images/logo.svg`, `logo-text.svg`, `logo-icon.svg`, `logo*.png` | Replace assets (keep filenames) or change imports in `Navigation/NavigationContainer.jsx`, auth layout, About page. |
-| Primary color / radius | `frontend/src/locale/Localization.jsx` | AntD `ConfigProvider` tokens: `colorPrimary` (`#339393`), `colorLink` (`#1640D6`), `borderRadius` (`0`). |
+| Primary color / radius | `frontend/src/locale/Localization.jsx` | AntD `ConfigProvider` tokens: `colorPrimary`, `colorLink`, `borderRadius`. |
 | Global CSS | `frontend/src/style/app.css` + `style/partials/*.css` | Override utility classes; note some hard-coded hex colors in components. |
 | PDF accent color | `backend/src/pdf/Invoice.pug` (and Offer/Quote/Payment) | Replace `#52008c` etc. |
 | Customization banners | `IdurarOs.jsx`, `redux/store.js`, `auth/auth.service.js`, `request/request.js`, `HeaderContainer.jsx` | Remove console messages/comments before shipping. |
@@ -336,6 +334,20 @@ Verification: change a dictionary entry, hard-reload, confirm exact string in bo
 | Change dashboard KPIs | `modules/DashboardModule/*` (currently unrouted); to enable, route `/` to it in `router/routes.jsx`. Uses `request.summary` and antd `Progress`/`Statistic` (no chart library installed). |
 | Add recurring billing | `Invoice.recurring` exists but no scheduler. Add a worker/cron outside this single-process app; do not use `setInterval` in request handlers. |
 
+### Feature flags / env-driven customization
+No feature-flag service. `setupConfig.json` flags are not loaded at runtime. Practical options:
+1. Use `Setting` rows with `isPrivate:true`, read via `loadSettings()` on backend.
+2. Use `.env.local` keys for deployment switches (read in `server.js` or controller). Remember `.env` wins duplicates.
+3. Gate frontend UI behind settings in Redux (`selectAppSettings`) — UI gating is not authorization; mirror server-side.
+
+Example: hide a nav item based on a setting:
+```jsx
+const appSettings = useSelector(selectAppSettings);
+const items = [
+  ...(appSettings?.enable_projects ? [projectMenuItem] : []),
+];
+```
+
 ### Deployment-level
 - `VITE_BACKEND_SERVER` sets API origin for production/remote builds; `PUBLIC_SERVER_FILE` sets public file origin used in backend PDFs; `VITE_FILE_BASE_URL` sets frontend `FILE_BASE_URL` for avatars/logos. Keep pointing at hosts that can serve `/api`, `/download`, `/public` — usually the same host.
 - Uploads/downloads use local filesystem under `backend/src/public`. Multi-instance → shared storage (unused `DoSingleStorage.js` shows DigitalOcean Spaces/S3 pattern) or sticky volumes.
@@ -368,7 +380,7 @@ Verification: change a dictionary entry, hard-reload, confirm exact string in bo
 | Edit/delete | row menu | `PATCH /api/<entity>/update/:id`; `DELETE` is **soft delete** (`removed:true`) |
 | Update company details | `/settings` tabs | `PATCH /api/setting/updateManySetting` |
 
-Notes: invoice totals computed server-side (can't override `total` from browser). Payment cannot exceed `invoice.total - discount - credit`. Emailing invoices from UI is premium stub — send PDFs manually until mail handler implemented. `/quote` routes exist in `routes.jsx` but `Quote` components are not defined — avoid until fixed.
+Notes: invoice totals computed server-side (can't override `total` from browser). Payment cannot exceed `invoice.total - discount - credit`. Emailing invoices from UI is premium stub — send PDFs manually until mail handler implemented. Quote routes in sidebar point at undefined components — avoid until fixed.
 
 ### Weekly (15–30 min)
 1. Unpaid invoices: filter `paymentStatus=unpaid` (`GET /api/invoice/filter?filter=paymentStatus&equal=unpaid`).
@@ -397,7 +409,7 @@ Notes: invoice totals computed server-side (can't override `total` from browser)
 - Strong unique admin password; setup default is public knowledge.
 - Don't share login — no audit trail per user, no permission levels; token = full control.
 - Always log out on shared devices; tokens in `localStorage` survive browser restarts.
-- "Remember me" issues 365-day JWT. Login page sets `remember:true` initially.
+- "Remember me" issues 365-day JWT. Checked-in login page sets `remember:true` initially.
 - Never expose API without TLS + restrictive CORS allowlist (code reflects any origin).
 - Keep `/download/*` links private: unauthenticated, don't check `removed`.
 - Remove demo email/password prefill from login page after first setup.
@@ -431,7 +443,6 @@ Keep a password-manager entry for: MongoDB URI, admin password, API host, `JWT_S
 - Need recurring invoices → external scheduler; `Invoice.recurring` is only a stored enum.
 - Need richer reporting → use `summary` endpoints + add charts; no chart library installed.
 
-
 ---
 
 ## 10. Change impact matrix
@@ -462,8 +473,6 @@ Keep a password-manager entry for: MongoDB URI, admin password, API host, `JWT_S
 | Page added but not routed / no nav item | unreachable feature | Update `routes.jsx` and `NavigationContainer.jsx` |
 | Upload field added without backend middleware | file bytes posted as JSON | Add `singleStorageUpload` to matching route and create upload directory |
 | Unauthenticated `/download` | data leak risk | Keep links private; harden before public exposure |
-| Setting `0`/`false` rejected | "No settingValue provided", 202 | Use `updateManySetting` instead of `updateBySettingKey` |
-| Relies on `setupConfig.json` flags | runtime config has no effect | Flags are never read at runtime; use `Setting` rows or `.env.local` |
 
 ---
 
@@ -501,6 +510,7 @@ Customization verification:
 - [ ] Settings changes survive reload and appear in PDFs.
 - [ ] No hard-coded demo credentials, secrets, or placeholder backend URLs remain.
 - [ ] Documentation updated in same commit.
+
 
 ---
 
