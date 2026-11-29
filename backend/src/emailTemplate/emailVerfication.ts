@@ -26,3 +26,5 @@ exports.passwordVerfication = ({
     </div>
     `;
 };
+
+export {};

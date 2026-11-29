@@ -1,7 +1,7 @@
 const custom = require('@/controllers/pdfController');
 const mongoose = require('mongoose');
 
-const downloadPdf = async (req, res, { directory, id }) => {
+const downloadPdf = async (req: any, res: any, { directory, id }: any) => {
   try {
     const modelName = directory.slice(0, 1).toUpperCase() + directory.slice(1);
     if (mongoose.models[modelName]) {
@@ -25,7 +25,7 @@ const downloadPdf = async (req, res, { directory, id }) => {
         { filename: folderPath, format: 'A4', targetLocation },
         result,
         async () => {
-          return res.download(targetLocation, (error) => {
+          return res.download(targetLocation, (error: any) => {
             if (error)
               return res.status(500).json({
                 success: false,
@@ -74,3 +74,5 @@ const downloadPdf = async (req, res, { directory, id }) => {
 };
 
 module.exports = downloadPdf;
+
+export {};

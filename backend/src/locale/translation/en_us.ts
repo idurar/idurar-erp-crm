@@ -453,3 +453,5 @@ module.exports = {
   offers: 'Offers',
   proforma_invoices: 'quote',
 };
+
+export {};

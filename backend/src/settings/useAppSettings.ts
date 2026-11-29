@@ -6,3 +6,5 @@ const useAppSettings = () => {
 };
 
 module.exports = useAppSettings;
+
+export {};

@@ -22,3 +22,5 @@ exports.currencyList = [
     enabled: true,
   },
 ];
+
+export {};

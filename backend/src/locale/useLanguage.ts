@@ -1,6 +1,6 @@
 const { readBySettingKey } = require('@/middlewares/settings');
 
-const getLabel = (lang, key) => {
+const getLabel = (lang: Record<string, string>, key: string): string => {
   try {
     const lowerCaseKey = key
       .toLowerCase()
@@ -12,7 +12,7 @@ const getLabel = (lang, key) => {
       const remove_underscore_fromKey = lowerCaseKey.replace(/_/g, ' ').split(' ');
 
       const conversionOfAllFirstCharacterofEachWord = remove_underscore_fromKey.map(
-        (word) => word[0].toUpperCase() + word.substring(1)
+        (word: string) => word[0].toUpperCase() + word.substring(1)
       );
 
       const label = conversionOfAllFirstCharacterofEachWord.join(' ');
@@ -32,9 +32,9 @@ const useSelector = () => {
   return langFile;
 };
 
-const useLanguage = ({ selectedLang }) => {
+const useLanguage = ({ selectedLang }: { selectedLang?: string }): ((value: string) => string) => {
   const lang = useSelector();
-  const translate = (value) => {
+  const translate = (value: string): string => {
     const text = getLabel(lang, value);
     return text;
   };
@@ -42,3 +42,5 @@ const useLanguage = ({ selectedLang }) => {
 };
 
 module.exports = useLanguage;
+
+export {};

@@ -7,3 +7,5 @@ module.exports = {
   useMoney,
   useAppSettings,
 };
+
+export {};

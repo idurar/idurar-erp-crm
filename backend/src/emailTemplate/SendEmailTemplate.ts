@@ -85,3 +85,5 @@ exports.SendPaymentReceipt = ({
     </div>
     `;
 };
+
+export {};

@@ -1,6 +1,8 @@
+import type { MoneyFormatSettings } from '@shared/settings';
+
 const currency = require('currency.js');
 
-const useMoney = ({ settings }) => {
+const useMoney = ({ settings }: { settings: MoneyFormatSettings }) => {
   const {
     currency_symbol,
     currency_position,
@@ -10,7 +12,7 @@ const useMoney = ({ settings }) => {
     zero_format,
   } = settings;
 
-  function currencyFormat(amount) {
+  function currencyFormat(amount: any) {
     return currency(amount).dollars() > 0 || !zero_format
       ? currency(amount, {
           separator: thousand_sep,
@@ -50,3 +52,5 @@ const useMoney = ({ settings }) => {
 };
 
 module.exports = useMoney;
+
+export {};

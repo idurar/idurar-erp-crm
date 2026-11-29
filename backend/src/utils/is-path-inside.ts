@@ -2,7 +2,7 @@ const path = require('path');
 
 // is implementation of is-path-inside npm package
 
-exports.isPathInside = (childPath, parentPath) => {
+exports.isPathInside = (childPath: any, parentPath: any) => {
   const relation = path.relative(parentPath, childPath);
 
   return Boolean(
@@ -12,3 +12,5 @@ exports.isPathInside = (childPath, parentPath) => {
       relation !== path.resolve(childPath)
   );
 };
+
+export {};

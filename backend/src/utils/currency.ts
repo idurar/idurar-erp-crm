@@ -121,6 +121,8 @@ const currencyList = [
   'ZMK',
 ];
 
-exports.checkCurrency = (code) => {
+exports.checkCurrency = (code: string): boolean => {
   return currencyList.includes(code.toUpperCase());
 };
+
+export {};
