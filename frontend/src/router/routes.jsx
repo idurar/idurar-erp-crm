@@ -7,6 +7,7 @@ const NotFound = lazy(() => import('@/pages/NotFound.jsx'));
 
 
 const Customer = lazy(() => import('@/pages/Customer'));
+const Lead = lazy(() => import('@/pages/Lead'));
 const Invoice = lazy(() => import('@/pages/Invoice'));
 const InvoiceCreate = lazy(() => import('@/pages/Invoice/InvoiceCreate'));
 
@@ -20,6 +21,15 @@ const PaymentUpdate = lazy(() => import('@/pages/Payment/PaymentUpdate'));
 
 const Taxes = lazy(() => import('@/pages/Taxes'));
 const PaymentMode = lazy(() => import('@/pages/PaymentMode'));
+
+const Product = lazy(() => import('@/pages/Product'));
+const ProductCategory = lazy(() => import('@/pages/ProductCategory'));
+const InventoryStock = lazy(() => import('@/pages/InventoryStock'));
+
+const Quote = lazy(() => import('@/pages/Quote'));
+const QuoteCreate = lazy(() => import('@/pages/Quote/QuoteCreate'));
+const QuoteRead = lazy(() => import('@/pages/Quote/QuoteRead'));
+const QuoteUpdate = lazy(() => import('@/pages/Quote/QuoteUpdate'));
 
 const Settings = lazy(() => import('@/pages/Settings/Settings'));
 
@@ -50,6 +60,10 @@ let routes = {
     {
       path: '/customer',
       element: <Customer />,
+    },
+    {
+      path: '/lead',
+      element: <Lead />,
     },
 
     {
@@ -91,6 +105,34 @@ let routes = {
     {
       path: '/payment/mode',
       element: <PaymentMode />,
+    },
+    {
+      path: '/product',
+      element: <Product />,
+    },
+    {
+      path: '/productcategory',
+      element: <ProductCategory />,
+    },
+    {
+      path: '/inventorystock',
+      element: <InventoryStock />,
+    },
+    {
+      path: '/quote',
+      element: <Quote />,
+    },
+    {
+      path: '/quote/create',
+      element: <QuoteCreate />,
+    },
+    {
+      path: '/quote/read/:id',
+      element: <QuoteRead />,
+    },
+    {
+      path: '/quote/update/:id',
+      element: <QuoteUpdate />,
     },
 
     {

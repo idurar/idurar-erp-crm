@@ -50,11 +50,15 @@ const invoiceSchema = new mongoose.Schema({
   },
   items: [
     {
-      // product: {
-      //   type: mongoose.Schema.ObjectId,
-      //   ref: 'Product',
-      //   // required: true,
-      // },
+      product: {
+        type: mongoose.Schema.ObjectId,
+        ref: 'Product',
+        autopopulate: true,
+      },
+      productSnapshot: {
+        name: String,
+        price: Number,
+      },
       itemName: {
         type: String,
         required: true,

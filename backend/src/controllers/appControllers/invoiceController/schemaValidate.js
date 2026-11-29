@@ -12,6 +12,7 @@ const schema = Joi.object({
     .items(
       Joi.object({
         _id: Joi.string().allow('').optional(),
+        product: Joi.alternatives().try(Joi.string(), Joi.object()).allow(null, ''),
         itemName: Joi.string().required(),
         description: Joi.string().allow(''),
         quantity: Joi.number().required(),

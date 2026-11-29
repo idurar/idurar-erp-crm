@@ -19,17 +19,17 @@ import calculate from '@/utils/calculate';
 import { useSelector } from 'react-redux';
 import SelectAsync from '@/components/SelectAsync';
 
-export default function QuoteForm({ subTotal = 0, current = null }) {
+export default function QuoteForm({ subTotal = 0, current = null, form }) {
   const { last_quote_number } = useSelector(selectFinanceSettings);
 
   if (last_quote_number === undefined) {
     return <></>;
   }
 
-  return <LoadQuoteForm subTotal={subTotal} current={current} />;
+  return <LoadQuoteForm subTotal={subTotal} current={current} form={form} />;
 }
 
-function LoadQuoteForm({ subTotal = 0, current = null }) {
+function LoadQuoteForm({ subTotal = 0, current = null, form }) {
   const translate = useLanguage();
   const { dateFormat } = useDate();
   const { last_quote_number } = useSelector(selectFinanceSettings);
@@ -196,7 +196,7 @@ function LoadQuoteForm({ subTotal = 0, current = null }) {
         {(fields, { add, remove }) => (
           <>
             {fields.map((field) => (
-              <ItemRow key={field.key} remove={remove} field={field} current={current}></ItemRow>
+              <ItemRow key={field.key} remove={remove} field={field} current={current} form={form}></ItemRow>
             ))}
             <Form.Item>
               <Button

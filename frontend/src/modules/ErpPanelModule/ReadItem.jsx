@@ -26,13 +26,17 @@ import { useNavigate } from 'react-router-dom';
 
 const Item = ({ item, currentErp }) => {
   const { moneyFormatter } = useMoney();
+  const productLabel = item.productSnapshot
+    ? item.productSnapshot.name
+    : item.itemName;
+  const productSku = item.product && item.product.sku ? ` (${item.product.sku})` : '';
   return (
     <Row gutter={[12, 0]} key={item._id}>
       <Col className="gutter-row" span={11}>
         <p style={{ marginBottom: 5 }}>
-          <strong>{item.itemName}</strong>
+          <strong>{productLabel}{productSku}</strong>
         </p>
-        <p>{item.description}</p>
+        <p style={{ fontSize: '0.85em', color: '#666' }}>{item.description}</p>
       </Col>
       <Col className="gutter-row" span={4}>
         <p

@@ -26,6 +26,10 @@ import {
   FilterOutlined,
   WalletOutlined,
   ReconciliationOutlined,
+  ProductOutlined,
+  TeamOutlined,
+  UserSwitchOutlined,
+  DatabaseOutlined,
 } from '@ant-design/icons';
 
 const { Sider } = Layout;
@@ -59,6 +63,11 @@ function Sidebar({ collapsible, isMobile = false }) {
       icon: <CustomerServiceOutlined />,
       label: <Link to={'/customer'}>{translate('customers')}</Link>,
     },
+    {
+      key: 'lead',
+      icon: <UserSwitchOutlined />,
+      label: <Link to={'/lead'}>{translate('leads')}</Link>,
+    },
 
     {
       key: 'invoice',
@@ -79,6 +88,26 @@ function Sidebar({ collapsible, isMobile = false }) {
       key: 'taxes',
       label: <Link to={'/taxes'}>{translate('taxes')}</Link>,
       icon: <ShopOutlined />,
+    },
+    {
+      key: 'product',
+      icon: <ProductOutlined />,
+      label: <Link to={'/product'}>{translate('products')}</Link>,
+    },
+    {
+      key: 'productcategory',
+      label: <Link to={'/productcategory'}>{translate('products_category')}</Link>,
+      icon: <TeamOutlined />,
+    },
+    {
+      key: 'inventorystock',
+      label: <Link to={'/inventorystock'}>{translate('inventory_stock')}</Link>,
+      icon: <DatabaseOutlined />,
+    },
+    {
+      key: 'quote',
+      icon: <FileOutlined />,
+      label: <Link to={'/quote'}>{translate('quotes')}</Link>,
     },
     {
       key: 'generalSettings',

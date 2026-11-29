@@ -2,6 +2,9 @@ const mongoose = require('mongoose');
 
 const Model = mongoose.model('Invoice');
 const ModelPayment = mongoose.model('Payment');
+const stockService = require('@/services/stockService');
+
+const resolveProductRef = (item) => item.product?._id || item.product;
 
 const remove = async (req, res) => {
   const deletedInvoice = await Model.findOneAndUpdate(
@@ -23,6 +26,40 @@ const remove = async (req, res) => {
       message: 'Invoice not found',
     });
   }
+
+  // Reverse stock based on the invoice status at deletion time.
+  // Draft invoices reserved stock (release it); confirmed invoices deducted stock (restore it).
+  const items = deletedInvoice.items || [];
+  for (const item of items) {
+    const productRef = resolveProductRef(item);
+    if (productRef && item.quantity) {
+      try {
+        if (deletedInvoice.status === 'draft') {
+          await stockService.releaseStock({
+            productId: productRef,
+            quantity: item.quantity,
+            reference: deletedInvoice._id.toString(),
+            referenceModel: 'Invoice',
+            notes: `Stock reservation released (invoice deleted) ${deletedInvoice.number || deletedInvoice._id}`,
+            createdBy: req.admin._id,
+          });
+        } else {
+          await stockService.restoreStock({
+            productId: productRef,
+            quantity: item.quantity,
+            reference: deletedInvoice._id.toString(),
+            referenceModel: 'Invoice',
+            notes: `Stock restored (invoice deleted) ${deletedInvoice.number || deletedInvoice._id}`,
+            createdBy: req.admin._id,
+          });
+        }
+      } catch (error) {
+        // Stock reversal failures should not block invoice deletion; record and continue.
+        console.error('Stock reversal failed on invoice delete:', error.message);
+      }
+    }
+  }
+
   const paymentsInvoices = await ModelPayment.updateMany(
     { invoice: deletedInvoice._id },
     { $set: { removed: true } }

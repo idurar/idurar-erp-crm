@@ -76,6 +76,20 @@ Custom create/update/delete keep the invoice in sync: `$push`/`$pull` the paymen
 
 **Gotcha:** `paymentController/create.js` writes `pdf: 'payment-<id>.pdf'`, but the `Payment` schema has no `pdf` path, so Mongoose drops it in strict mode. `Payment.pug` exists but the stored filename is not persisted.
 
+### 2.4 `Lead` — `appModels/Lead.js`
+
+| Field | Type / enum | Notes |
+| --- | --- | --- |
+| `removed`, `enabled` | Boolean | defaults `false` / `true` |
+| `firstName`, `lastName` | String | **required** |
+| `email`, `phone`, `company`, `jobTitle`, `address`, `country`, `notes`, `source` | String | optional |
+| `status` | enum `new\|reached\|interested\|not interested` | default `new` |
+| `createdBy` | ObjectId → `Admin` | set from `req.admin._id` in custom create |
+| `created`, `updated` | Date | |
+| plugin | `mongoose-autopopulate` | |
+
+`leadController` inherits all nine CRUD methods, overrides `create` with Joi validation and owner attribution, and provides a working `summary` returning `{ total, newLeads, active, reached, interested, notInterested }`. `active` counts leads still in the pipeline (status other than `not interested`). Frontend page: `pages/Lead` (entity `lead`) at `/lead`.
+
 ---
 
 ## 3. Core models
