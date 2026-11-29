@@ -1,0 +1,76 @@
+const mongoose = require('mongoose');
+
+const MONGO_URI_PATTERN = /^mongodb(\+srv)?:\/\//;
+
+let activeConnectionPromise: Promise<any> | null = null;
+let lastConnectionError: any = null;
+
+// DATABASE must always come from the environment (.env or server env). It is
+// never accepted from the setup wizard and never stored in the database.
+const getDatabaseUrl = () => String(process.env.DATABASE || '').trim();
+const isConfiguredByEnv = () => Boolean(String(process.env.DATABASE || '').trim());
+const isConfigured = isConfiguredByEnv;
+const isConnected = () => mongoose.connection.readyState === 1;
+const getLastConnectionError = () => lastConnectionError;
+
+const isValidDatabaseUrl = (uri: any) => MONGO_URI_PATTERN.test(String(uri || '').trim());
+
+async function connectDatabase(override: any) {
+  const uri = String(override || getDatabaseUrl()).trim();
+  if (!uri) {
+    lastConnectionError = new Error('DATABASE environment variable is missing. Add it to backend/.env or the server environment.');
+    throw lastConnectionError;
+  }
+  if (!isValidDatabaseUrl(uri)) {
+    lastConnectionError = new Error('Invalid DATABASE. Use mongodb:// or mongodb+srv://.');
+    throw lastConnectionError;
+  }
+  if (isConnected()) {
+    lastConnectionError = null;
+    return mongoose.connection;
+  }
+
+  if (!activeConnectionPromise) {
+    activeConnectionPromise = mongoose
+      .connect(uri, { serverSelectionTimeoutMS: 10000 })
+      .then(() => {
+        lastConnectionError = null;
+      })
+      .catch((error: any) => {
+        lastConnectionError = error;
+        throw error;
+      })
+      .finally(() => {
+        activeConnectionPromise = null;
+      });
+  }
+  await activeConnectionPromise;
+  return mongoose.connection;
+}
+
+const requireDatabase = (req: any, res: any, next: any) => {
+  if (isConnected()) return next();
+  const configured = isConfigured();
+  return res.status(503).json({
+    success: false,
+    result: null,
+    message: configured
+      ? 'Database is not connected yet. Please retry shortly.'
+      : 'DATABASE environment variable is not set. Add it to backend/.env or the server environment.',
+    setupRequired: !configured,
+    connected: false,
+    configured,
+  });
+};
+
+module.exports = {
+  isConfigured,
+  isConfiguredByEnv,
+  isValidDatabaseUrl,
+  isConnected,
+  getLastConnectionError,
+  connectDatabase,
+  requireDatabase,
+};
+
+export {};
