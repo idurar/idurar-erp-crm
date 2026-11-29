@@ -27,7 +27,7 @@ npm run dev       # SPA on http://localhost:3000
 
 **Snapshot caveat:** `npm run setup` and `npm run reset` require `PaymentMode` and `Taxes` models that are not present in this checkout, and `npm run upgrade` points to a missing script. See `12` for the safe fix. Do not point setup at a production database until you have verified it works on a scratch database.
 
-Default login after a successful setup: `admin@admin.com` / `admin123`. **Change it immediately.** Snapshot caveat: password changes are rejected while email remains `admin@admin.com`; first change email in the profile, use `/api/resetpassword`, or edit `AdminPassword`, then remove the demo guard. Also clear `loggedSessions` or rotate `JWT_SECRET` to invalidate old tokens. Remove hard-coded demo values from `frontend/src/pages/Login.jsx` and placeholders in `frontend/src/forms/LoginForm.jsx`.
+Default login after a successful setup: `admin@admin.com` / `admin123`. **Change it immediately.** Snapshot caveat: password changes are rejected while email remains `admin@admin.com`; first change email in the profile, use `/api/resetpassword`, or edit `AdminPassword`, then remove the demo guard. Also clear `loggedSessions` or rotate `JWT_SECRET` to invalidate old tokens. Remove hard-coded demo values from `frontend/src/pages/Login.tsx` and placeholders in `frontend/src/forms/LoginForm.tsx`.
 
 ---
 
@@ -56,7 +56,7 @@ Practical notes:
 ## 3. Weekly review (15–30 minutes)
 
 1. **Unpaid invoices:** filter the invoice list by `paymentStatus = unpaid` (via `GET /api/invoice/filter?filter=paymentStatus&equal=unpaid` or a custom UI filter).
-2. **Overdue invoices:** check `expiredDate` against today; `invoiceController/summary.js` computes overdue counts (`?type=week|month|year`) but the dashboard is unrouted.
+2. **Overdue invoices:** check `expiredDate` against today; `invoiceController/summary.ts` computes overdue counts (`?type=week|month|year`) but the dashboard is unrouted.
 3. **Payments recorded:** `/payment` list; verify amounts against bank deposits. Payment creation already updates invoice credit.
 4. **Customer hygiene:** remove duplicates carefully — deletes are soft and records disappear from all normal queries.
 5. **Backup:** run MongoDB dump + copy uploads (see [11-deployment-operations.md](./11-deployment-operations.md) §7).
@@ -103,7 +103,7 @@ Practical notes:
 | --- | --- |
 | Accidentally delete a record | It is soft-deleted (`removed:true`) and hidden. Restore requires a direct DB update (`removed:false`) or a backup restore — there is no UI "undo". |
 | Wrong invoice total | Edit the invoice; totals are recomputed from items on update. |
-| Wrong payment amount | Edit the payment; `paymentController/update.js` adjusts invoice credit by the delta. |
+| Wrong payment amount | Edit the payment; `paymentController/update.ts` adjusts invoice credit by the delta. |
 | Lost admin access | Password reset needs Resend configured and a reachable reset URL; otherwise restore from backup or recreate an admin directly in MongoDB. |
 | Settings changed from another browser | Open tabs keep cached settings; reload after changing settings. |
 | Re-run `npm run setup` | Creates another admin/settings (and fails on missing models in this snapshot). Do not run on a live database. |

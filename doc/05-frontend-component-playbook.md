@@ -1,6 +1,6 @@
 # 05 — Frontend Component & UI Playbook
 
-Practical catalog of the UI building blocks and the fastest safe ways to assemble or customize screens. See [04-frontend-development.md](./04-frontend-development.md) for state/routing internals.
+Practical catalog of the UI building blocks and the fastest safe ways to assemble or customize screens. See [04-frontend-development.md](./04-frontend-development.md) for state/routing internals. Frontend examples use `.ts`/`.tsx` paths; component props are plain typed interfaces while React/AntD/DOM boundaries use explicit `any`.
 
 ---
 
@@ -8,12 +8,12 @@ Practical catalog of the UI building blocks and the fastest safe ways to assembl
 
 | | Generic CRUD engine | ERP document engine |
 | --- | --- | --- |
-| Entry | `modules/CrudModule/CrudModule.jsx` | `modules/ErpPanelModule/*` + `modules/<Entity>Module/*` |
+| Entry | `modules/CrudModule/CrudModule.tsx` | `modules/ErpPanelModule/*` + `modules/<Entity>Module/*` |
 | Redux slice | `crud` | `erp` |
 | Context | `crudContext` (from `DefaultLayout`) | `erpContext` (from `ErpLayout`) |
 | Pages | one route per entity (`/customer`) | separate `/create`, `/read/:id`, `/update/:id` routes |
 | Best for | clients, lookup lists, settings-like data | invoices, quotes, payments: line items, totals, PDF, mail |
-| Example | `pages/Customer/index.jsx` | `pages/Invoice/*`, `pages/Payment/*`, `modules/QuoteModule/*` |
+| Example | `pages/Customer/index.tsx` | `pages/Invoice/*`, `pages/Payment/*`, `modules/QuoteModule/*` |
 
 Choose the generic engine unless you need line items, document totals, PDF, or custom multi-step flow.
 
@@ -23,7 +23,7 @@ Choose the generic engine unless you need line items, document totals, PDF, or c
 
 ```mermaid
 flowchart TD
-  P[pages/Entity/index.jsx<br/>entity + fields + labels] --> CM[CrudModule]
+  P[pages/Entity/index.tsx<br/>entity + fields + labels] --> CM[CrudModule]
   CM --> CL[CrudLayout / DefaultLayout<br/>provides CrudContext]
   CM --> SP[SidePanel + CollapseBox]
   CM --> DT[DataTable]
@@ -53,7 +53,7 @@ What each piece does:
 | `SearchItem` | Debounced (500 ms) `crud.search`; selecting result opens read panel | `config.searchConfig` |
 | `DeleteModal` | Confirms and dispatches `crud.delete`; refetches list | `config.deleteModalLabels`, `deleteMessage` |
 
-Opening `readBox`/`editBox`/`advancedBox` closes the others (see `context/crud/reducer.jsx`).
+Opening `readBox`/`editBox`/`advancedBox` closes the others (see `context/crud/reducer.tsx`).
 
 ---
 
@@ -76,7 +76,7 @@ Keys consumed by the generic engine (all optional except `entity`):
 
 ## 4. `DynamicForm` field types
 
-`forms/DynamicForm/index.jsx` maps `field.type` to an Ant Design control. Each field definition may include `label`, `required`, `defaultValue`, `options`, `color`, `maxLength`, `dataIndex`, `disableForForm`, `disableForUpdate`, `disableForTable`, `renderAsTag`, `feedback`, `hasFeedback`, and async-select props.
+`forms/DynamicForm/index.tsx` maps `field.type` to an Ant Design control. Each field definition may include `label`, `required`, `defaultValue`, `options`, `color`, `maxLength`, `dataIndex`, `disableForForm`, `disableForUpdate`, `disableForTable`, `renderAsTag`, `feedback`, `hasFeedback`, and async-select props.
 
 ### 4.1 Simple controls
 
@@ -108,7 +108,7 @@ Keys consumed by the generic engine (all optional except `entity`):
 
 ### 4.3 Table generation from the same `fields`
 
-`utils/dataStructure.jsx → dataForTable({ fields, translate, moneyFormatter, dateFormat })` supplies renderers for: `boolean` (Switch), `date` (Tag with `dateFormat`), `currency` (right-aligned `moneyFormatter`), `async` (Tag), `color`, `stringWithColor`, `tag`, `selectWithFeedback`, `select`, `selectWithTranslation`, `array`, `country`, plus a default. Supports `field.dataIndex` arrays for nested values (e.g. `['client','name']`) and `field.disableForTable`.
+`utils/dataStructure.tsx → dataForTable({ fields, translate, moneyFormatter, dateFormat })` supplies renderers for: `boolean` (Switch), `date` (Tag with `dateFormat`), `currency` (right-aligned `moneyFormatter`), `async` (Tag), `color`, `stringWithColor`, `tag`, `selectWithFeedback`, `select`, `selectWithTranslation`, `array`, `country`, plus a default. Supports `field.dataIndex` arrays for nested values (e.g. `['client','name']`) and `field.disableForTable`.
 
 `dataForRead()` produces `{ title, dataIndex, isDate }`; `ReadItem` resolves dotted paths with `valueByString`.
 
@@ -116,10 +116,10 @@ Keys consumed by the generic engine (all optional except `entity`):
 
 ## 5. Recipe: add a simple CRUD page (generic engine)
 
-Example entity: `Project` (backend model `Project.js`, entity `project`).
+Example entity: `Project` (backend model `Project.ts`, entity `project`).
 
 1. **Backend:** add the model with `removed`, `enabled`, `name`, `createdBy`, `created`, `updated`; restart (see [08-extend-entity-playbook.md](./08-extend-entity-playbook.md)).
-2. **`frontend/src/pages/Project/config.js`**:
+2. **`frontend/src/pages/Project/config.ts`**:
 
 ```js
 export const fields = {
@@ -130,7 +130,7 @@ export const fields = {
 };
 ```
 
-3. **`frontend/src/pages/Project/index.jsx`**:
+3. **`frontend/src/pages/Project/index.tsx`**:
 
 ```jsx
 import CrudModule from '@/modules/CrudModule/CrudModule';
@@ -160,8 +160,8 @@ export default function Project() {
 }
 ```
 
-4. **Route:** add a lazy import and a `default` group entry `/project` in `router/routes.jsx`.
-5. **Navigation:** add a menu item in `apps/Navigation/NavigationContainer.jsx` with an AntD icon and translated label.
+4. **Route:** add a lazy import and a `default` group entry `/project` in `router/routes.tsx`.
+5. **Navigation:** add a menu item in `apps/Navigation/NavigationContainer.tsx` with an AntD icon and translated label.
 6. **Verify:** list loads, create/edit/delete work, search by `name` works, and the PDF/download URLs (if any) resolve.
 
 For uploads, add a `file` field and pass `withUpload` to `CrudModule`; `CreateForm`/`UpdateForm` unwrap the AntD upload file automatically. The backend route must include the matching `singleStorageUpload` middleware.
@@ -172,18 +172,18 @@ For uploads, add a `file` field and pass `withUpload` to `CrudModule`; `CreateFo
 
 Use this when the entity needs line items, totals, PDF, or payments.
 
-1. `pages/<Entity>/index.jsx` → `<EntityDataTableModule config={config}/>` with `entity`, `searchConfig.entity` (which entity to search for the client selector), `deleteModalLabels`, explicit `dataTableColumns`, and labels.
+1. `pages/<Entity>/index.tsx` → `<EntityDataTableModule config={config}/>` with `entity`, `searchConfig.entity` (which entity to search for the client selector), `deleteModalLabels`, explicit `dataTableColumns`, and labels.
 2. `modules/<Entity>Module/` wrappers, each with `ErpLayout`:
    - `<Entity>DataTableModule` → `<ErpPanel config={config} extra={[...]} />`
    - `Create<Entity>Module` → `<CreateItem config={config} CreateForm={<Entity>Form} />`
    - `Read<Entity>Module` / `Update<Entity>Module` → dispatch `erp.read({entity,id})` from `useParams().id`, gate on `selectReadItem`, then render `ErpPanelModule/ReadItem` or `<UpdateItem config={config} UpdateForm={...}/>`
-   - `Forms/<Entity>Form.jsx` → `Form.List name="items"` with `ErpPanelModule/ItemRow`, `AutoCompleteAsync` for client, `useMoney()` / `useDate()`, and numbering from finance settings.
+   - `Forms/<Entity>Form.tsx` → `Form.List name="items"` with `ErpPanelModule/ItemRow`, `AutoCompleteAsync` for client, `useMoney()` / `useDate()`, and numbering from finance settings.
 3. Routes: `/<entity>`, `/<entity>/create`, `/<entity>/read/:id`, `/<entity>/update/:id`.
 4. Optional integrations already supported by the shell:
    - PDF: `${DOWNLOAD_BASE_URL}${entity}/${entity}-${record._id}.pdf` (the backend needs the model + Pug template).
    - Mail: `useMail({entity}).send(id)` (backend mail handler must be implemented; current ones are stubs).
-   - Quote conversion: `ErpPanelModule/ReadItem.jsx` conditions on `entity === 'quote'`.
-   - Record payment: invoice-only flow in `pages/Invoice/InvoiceRecordPayment.jsx`.
+   - Quote conversion: `ErpPanelModule/ReadItem.tsx` conditions on `entity === 'quote'`.
+   - Record payment: invoice-only flow in `pages/Invoice/InvoiceRecordPayment.tsx`.
 
 ---
 
@@ -194,9 +194,9 @@ Use this when the entity needs line items, totals, PDF, or payments.
 | `AutoCompleteAsync` | `components/AutoCompleteAsync` | Debounced `request.search`; optional synthetic "create new" option that navigates to a URL |
 | `SelectAsync` | `components/SelectAsync` | Loads all rows via `request.list` and displays colored tags |
 | `MultiStepSelectAsync` | `components/MultiStepSelectAsync` | Chained selects |
-| `useMoney()` | `settings/useMoney.jsx` | `moneyFormatter({amount})`, `amountFormatter`, symbol placement from settings |
-| `useDate()` | `settings/useDate.jsx` | `dateFormat` from `app_settings.idurar_app_date_format` (default `DD/MM/YYYY`) |
-| `calculate` | `utils/calculate.js` | `add/sub/multiply/divide` via `currency.js` |
+| `useMoney()` | `settings/useMoney.tsx` | `moneyFormatter({amount})`, `amountFormatter`, symbol placement from settings |
+| `useDate()` | `settings/useDate.tsx` | `dateFormat` from `app_settings.idurar_app_date_format` (default `DD/MM/YYYY`) |
+| `calculate` | `utils/calculate.ts` | `add/sub/multiply/divide` via `currency.js` |
 | `statusTagColor`, `tagColor`, `color` | `utils/*` | Status and tag colors |
 
 `MoneyInputFormItem` wraps `InputNumber` with the configured symbol and precision; prefer it over raw numeric inputs for money fields.
@@ -205,19 +205,19 @@ Use this when the entity needs line items, totals, PDF, or payments.
 
 ## 8. Settings screens and deep links
 
-`pages/Settings/Settings.jsx` builds a tabbed UI (`TabsContent`) with five tabs:
+`pages/Settings/Settings.tsx` builds a tabbed UI (`TabsContent`) with five tabs:
 
 | Tab key | Page | Category |
 | --- | --- | --- |
-| `general_settings` | `GeneralSettings.jsx` | `app_settings` |
-| `company_settings` | `CompanySettings.jsx` | `company_settings` |
-| `company_logo` | `CompanyLogoSettings.jsx` | `company_settings` (image upload) |
-| `currency_settings` | `MoneyFormatSettings.jsx` | `money_format_settings` |
-| `finance_settings` | `FinanceSettings.jsx` | `finance_settings` |
+| `general_settings` | `GeneralSettings.tsx` | `app_settings` |
+| `company_settings` | `CompanySettings.tsx` | `company_settings` |
+| `company_logo` | `CompanyLogoSettings.tsx` | `company_settings` (image upload) |
+| `currency_settings` | `MoneyFormatSettings.tsx` | `money_format_settings` |
+| `finance_settings` | `FinanceSettings.tsx` | `finance_settings` |
 
 Each page passes `entity: 'setting'` and a `settingsCategory` to a module in `modules/SettingModule/`. `UpdateSettingForm` hydrates from Redux settings and submits either multipart upload (`settingsAction.upload`) or a bulk list (`settingsAction.updateMany`) whose `Form.Item name` values are the backend `settingKey`s.
 
-Deep link: `/settings/edit/:settingsKey` sets `TabsContent.defaultActiveKey`; `Settings.jsx` reads `useParams().settingsKey`, matching the route.
+Deep link: `/settings/edit/:settingsKey` sets `TabsContent.defaultActiveKey`; `Settings.tsx` reads `useParams().settingsKey`, matching the route.
 
 To add a settings tab: create the page + module + form, add it to the `content` array, add default key/value JSON in `backend/src/setup/defaultSettings/`, and update [06-data-model-and-settings.md](./06-data-model-and-settings.md).
 
@@ -225,10 +225,10 @@ To add a settings tab: create the page + module + form, add it to the `content` 
 
 ## 9. Theme, CSS, branding
 
-- Ant Design tokens: `locale/Localization.jsx` sets `colorPrimary:'#339393'`, `colorLink:'#1640D6'`, `borderRadius:0`. Change there for a global re-theme.
+- Ant Design tokens: `locale/Localization.tsx` sets `colorPrimary:'#339393'`, `colorLink:'#1640D6'`, `borderRadius:0`. Change there for a global re-theme.
 - Global CSS: `style/app.css` imports `partials/rest.css`, `customAntd.css`, `layout.css`, `core.css`, `auth.css`, `navigation.css`, `header.css`, `sidePanel.css`, `collapseBox.css`, `erp.css`.
 - Utility classes: `whiteBox`, `shadow`, `layoutPadding`, `pad5…pad40`, `space10/20/30`, `line`, `left/right`, `alignLeft/alignRight`, `strong`, `w-full`, `capitalize`.
-- Logo assets: `style/images/logo*.{svg,png}`, `logo-icon.svg`, `logo-text.svg`; imported as modules in `NavigationContainer.jsx`, auth layout, About page.
+- Logo assets: `style/images/logo*.{svg,png}`, `logo-icon.svg`, `logo-text.svg`; imported as modules in `NavigationContainer.tsx`, auth layout, About page.
 - Hard-coded colors remain in a few components and in `Invoice.pug` (`#52008c`). Search for hex codes when rebranding PDFs.
 - There is no theme switcher; a dormant `[data-theme='dark']` rule exists in `customAntd.css`.
 
@@ -237,8 +237,8 @@ To add a settings tab: create the page + module + form, add it to the `content` 
 ## 10. Copy and translation work
 
 1. Call `translate('your_key')` in UI — it renders "Your Key" out of the box.
-2. If exact wording matters, add `"your_key": "Exact copy"` to `frontend/src/locale/translation/en_us.js` and re-enable the lookup in `useLanguage.jsx` (currently commented out).
-3. Add the same key to `backend/src/locale/translation/en_us.js` if it appears in a Pug PDF or email template.
+2. If exact wording matters, add `"your_key": "Exact copy"` to `frontend/src/locale/translation/en_us.ts` and re-enable the lookup in `useLanguage.tsx` (currently commented out).
+3. Add the same key to `backend/src/locale/translation/en_us.ts` if it appears in a Pug PDF or email template.
 4. Remember the backend locale helper hardcodes `en_us`, so additional languages need coordinated changes in both packages.
 
 ---
@@ -249,8 +249,8 @@ To add a settings tab: create the page + module + form, add it to the `content` 
 - [ ] `entity` string matches the backend route exactly.
 - [ ] `fields` keys match API field names; dotted `dataIndex` used for nested fields.
 - [ ] Required labels added through `translate()`; exact copy added to dictionaries if needed.
-- [ ] Route added to `router/routes.jsx` and nav item added to `NavigationContainer.jsx`.
+- [ ] Route added to `router/routes.tsx` and nav item added to `NavigationContainer.tsx`.
 - [ ] Money/date rendered via `useMoney()`/`useDate()`.
 - [ ] Settings keys added to backend defaults and consumed through selectors.
 - [ ] Verified list/search/create/edit/delete and reload persistence.
-- [ ] Fixed the known `routes.jsx` undefined-component issue before testing (see `12`).
+- [ ] Fixed the known `routes.tsx` undefined-component issue before testing (see `12`).

@@ -6,12 +6,15 @@
     "node": "20.9.0"
   },
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js --ignore public/",
+    "start": "IDURAR_BUILD=dist node dist/server.js",
+    "dev": "tsx watch src/server.ts --exclude public/",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
     "production": "NODE_ENV=production",
-    "setup": "node src/setup/setup.js",
+    "setup": "tsx src/setup/setup.ts",
     "upgrade": "node src/setup/upgrade.js",
-    "reset": "node src/setup/reset.js"
+    "reset": "tsx src/setup/reset.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.509.0",
@@ -21,7 +24,7 @@
     "cors": "^2.8.5",
     "currency.js": "2.0.4",
     "dotenv": "16.3.1",
-    "express": "^4.18.2",
+    "express": "^5.3.0",
     "express-fileupload": "^1.4.3",
     "express-rate-limit": "^7.1.5",
     "glob": "10.3.10",
@@ -42,12 +45,23 @@
     "transliteration": "^2.3.5"
   },
   "devDependencies": {
-    "nodemon": "3.0.1"
+    "@types/bcryptjs": "^2.4.6",
+    "@types/compression": "^1.8.1",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/express-fileupload": "^1.5.1",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/lodash": "^4.17.28",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.11",
+    "@types/node-cache": "^4.1.3",
+    "@types/pug": "^2.0.10",
+    "nodemon": "3.0.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
   },
-  "_moduleAliases": {
-    "@": "src"
-  },
-  "main": "server.js",
+  "main": "dist/server.js",
   "author": "IDURAR",
   "email": "hello@idurarapp.com",
   "license": "Fair-code License",

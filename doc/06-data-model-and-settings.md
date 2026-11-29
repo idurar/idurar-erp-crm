@@ -19,7 +19,7 @@ How data is shaped, numbered, formatted, and soft-deleted. All schemas live in `
 
 ## 2. Business models
 
-### 2.1 `Client` — `appModels/Client.js`
+### 2.1 `Client` — `appModels/Client.ts`
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -30,14 +30,14 @@ How data is shaped, numbered, formatted, and soft-deleted. All schemas live in `
 | `created`, `updated` | Date | |
 | plugin | `mongoose-autopopulate` | |
 
-Frontend page: `pages/Customer/index.jsx` uses entity `client` (name mismatch is intentional in this snapshot).
+Frontend page: `pages/Customer/index.tsx` uses entity `client` (name mismatch is intentional in this snapshot).
 
-### 2.2 `Invoice` — `appModels/Invoice.js`
+### 2.2 `Invoice` — `appModels/Invoice.ts`
 
 | Field | Type / enum | Notes |
 | --- | --- | --- |
 | `removed` | Boolean | soft delete |
-| `createdBy` | ObjectId → `Admin` | **required**, set in `invoiceController/create.js` |
+| `createdBy` | ObjectId → `Admin` | **required**, set in `invoiceController/create.ts` |
 | `number`, `year` | Number | **required**; number increments `last_invoice_number` setting |
 | `date`, `expiredDate` | Date | **required** |
 | `client` | ObjectId → `Client` | **required**, autopopulate |
@@ -57,7 +57,7 @@ Frontend page: `pages/Customer/index.jsx` uses entity `client` (name mismatch is
 
 Custom controller behaviour: Joi validation, server-side total recalculation, credit-aware payment status, cascading soft delete of related payments, `$facet` summary aggregation (`?type=week|month|year`), and a mail stub.
 
-### 2.3 `Payment` — `appModels/Payment.js`
+### 2.3 `Payment` — `appModels/Payment.ts`
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -74,9 +74,9 @@ Custom controller behaviour: Joi validation, server-side total recalculation, cr
 
 Custom create/update/delete keep the invoice in sync: `$push`/`$pull` the payment id, `$inc` invoice `credit` by amount (or delta on update), and recompute `paymentStatus`. `maxAmount = invoice.total - discount - credit`.
 
-**Gotcha:** `paymentController/create.js` writes `pdf: 'payment-<id>.pdf'`, but the `Payment` schema has no `pdf` path, so Mongoose drops it in strict mode. `Payment.pug` exists but the stored filename is not persisted.
+**Gotcha:** `paymentController/create.ts` writes `pdf: 'payment-<id>.pdf'`, but the `Payment` schema has no `pdf` path, so Mongoose drops it in strict mode. `Payment.pug` exists but the stored filename is not persisted.
 
-### 2.4 `Lead` — `appModels/Lead.js`
+### 2.4 `Lead` — `appModels/Lead.ts`
 
 | Field | Type / enum | Notes |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ Custom create/update/delete keep the invoice in sync: `$push`/`$pull` the paymen
 
 `photo` stores an img402 free-API public CDN URL (e.g. `https://i.img402.dev/<id>.png`) uploaded via the admin profile page; nothing is written to local disk.
 
-No `Role`/`Permission` collection; no multi-user UI. `frontend/src/forms/AdminForm.jsx` still lists older roles (`admin`, `manager`, `employee`, `create_only`, `read_only`) but is unused.
+No `Role`/`Permission` collection; no multi-user UI. `frontend/src/forms/AdminForm.tsx` still lists older roles (`admin`, `manager`, `employee`, `create_only`, `read_only`) but is unused.
 
 ### 3.2 `AdminPassword`
 
@@ -121,7 +121,7 @@ No `Role`/`Permission` collection; no multi-user UI. `frontend/src/forms/AdminFo
 | `authType` | default `'email'` |
 | `loggedSessions: [String]` | **JWT whitelist** — a token works only while present here; logout removes it |
 
-Methods `generateHash(salt, password)` and `validPassword(salt, userpassword)` exist; login uses `bcrypt.compare` directly in `authUser.js`.
+Methods `generateHash(salt, password)` and `validPassword(salt, userpassword)` exist; login uses `bcrypt.compare` directly in `authUser.ts`.
 
 ### 3.3 `Setting`
 
@@ -166,7 +166,7 @@ Stores file metadata (`modelName`, `fieldId`, `fileName`, `fileType`, `isPublic`
 
 | Key | Default | Use |
 | --- | --- | --- |
-| `last_invoice_number` | `0` | incremented by `invoiceController/create.js` |
+| `last_invoice_number` | `0` | incremented by `invoiceController/create.ts` |
 | `last_quote_number` | `0` | used by quote form (module present; page route broken in this snapshot) |
 | `last_offer_number`, `last_payment_number` | `0` | reserved counters |
 | `invoice_prefix` | `inv-` | display prefix |
@@ -225,7 +225,7 @@ Important asymmetries:
 
 ### Backend
 
-`backend/src/settings/useMoney.js` and `useDate.js` receive a flattened settings map:
+`backend/src/settings/useMoney.ts` and `useDate.ts` receive a flattened settings map:
 
 ```js
 const { moneyFormatter, amountFormatter } = useMoney({ settings });
@@ -233,17 +233,17 @@ moneyFormatter({ amount: 1234.5 });  // "$ 1,234.50" with defaults
 const { dateFormat } = useDate({ settings }); // "DD/MM/YYYY"
 ```
 
-`helpers.js → calculate` wraps `currency.js`: `add`, `sub`, `multiply`, `divide`. Used in invoice/payment controllers and PDFs to avoid float drift.
+`helpers.ts → calculate` wraps `currency.js`: `add`, `sub`, `multiply`, `divide`. Used in invoice/payment controllers and PDFs to avoid float drift.
 
 ### Frontend
 
-`frontend/src/settings/useMoney.jsx` mirrors this via Redux selectors (with `localStorage.settings` fallback), adding `moneyRowFormatter` and `currencyFormat`. `useDate.jsx` falls back to `'DD/MM/YYYY'`. `utils/calculate.js` mirrors the arithmetic helpers.
+`frontend/src/settings/useMoney.ts` mirrors this via Redux selectors (with `localStorage.settings` fallback), adding `moneyRowFormatter` and `currencyFormat`. `useDate.ts` falls back to `'DD/MM/YYYY'`. `utils/calculate.ts` mirrors the arithmetic helpers.
 
 **Rule:** never hand-format money with `Number.toFixed()` in new code; use these helpers so setting changes apply everywhere.
 
 ### Numbering
 
-`financeSettings.json` holds counters. Invoice create increments `last_invoice_number`; the frontend invoice form reads the setting for its next number. `middlewares/inventory/generateUniqueNumber.js` offers an alternative `DDMMYY + random + padded counter` format but is not wired into any route.
+`financeSettings.json` holds counters. Invoice create increments `last_invoice_number`; the frontend invoice form reads the setting for its next number. `middlewares/inventory/generateUniqueNumber.ts` offers an alternative `DDMMYY + random + padded counter` format but is not wired into any route.
 
 ---
 
@@ -252,11 +252,11 @@ const { dateFormat } = useDate({ settings }); // "DD/MM/YYYY"
 | Issue | Impact | Recommendation |
 | --- | --- | --- |
 | `Setting.settingKey` not unique | duplicate settings after repeated setup | Add a unique index after deduplicating. |
-| `setup.js` inserts settings with `insertMany` unconditionally | re-running setup duplicates rows | Guard on existing admin/settings or make setup idempotent. |
-| Generic `summary.js` is broken (checks `.length` on a number) | always 203 | All current entities override it; override any new entity's summary too. |
+| `setup.ts` inserts settings with `insertMany` unconditionally | re-running setup duplicates rows | Guard on existing admin/settings or make setup idempotent. |
+| Generic `summary.ts` is broken (checks `.length` on a number) | always 203 | All current entities override it; override any new entity's summary too. |
 | Generic `listAll` / `list` return 203 with `success:false` on empty | UI treats as no results; fine, but inconsistent | Normalize if you add new consumers. |
 | `filter`/`search` interpolate query values into regex/where | operator injection risk | Sanitize/allowlist fields in custom code. |
-| Download route ignores `removed` | soft-deleted invoices remain downloadable by URL | Add `removed:false` to `downloadPdf.js`. |
+| Download route ignores `removed` | soft-deleted invoices remain downloadable by URL | Add `removed:false` to `downloadPdf.ts`. |
 | `createdBy` not set by generic create | new entities lack ownership | Set it in a custom create handler. |
 | `Payment.pdf` not in schema | filename not persisted | Add the path to the schema if PDFs are needed. |
 

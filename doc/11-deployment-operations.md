@@ -16,7 +16,7 @@ flowchart LR
   API -.optional.-> E[Resend / OpenAI]
 ```
 
-- Vite serves the SPA on `:3000` and proxies only `/api` to `http://localhost:8888/` (`frontend/vite.config.js`).
+- Vite serves the SPA on `:3000` and proxies only `/api` to `http://localhost:8888/` (`frontend/vite.config.ts`).
 - The backend builds absolute URLs for `/download` and `/public` from `PUBLIC_SERVER_FILE` / `VITE_FILE_BASE_URL`, so those paths are **not** covered by the dev proxy by default.
 - Backend env files are read from the **current working directory**; start commands from `backend/`.
 
@@ -43,7 +43,7 @@ flowchart LR
 
 | Requirement | Notes |
 | --- | --- |
-| Node.js `20.9.0`, npm `10.2.4` | Declared in both `package.json` engines fields. Other versions may work but are unverified. |
+| Node.js `20.9.0`, npm `10.2.4` (backend); Node.js `22.12.0`, npm `11.20.0` (frontend) | Declared in each `package.json` engines field. Other versions may work but are unverified. |
 | MongoDB | Local or Atlas. For Atlas, whitelist the API server's public IP. |
 | Domain + TLS | Required for real use; PDF/image URLs are embedded in documents and email links. |
 | Process manager | `systemd`, PM2, or a container supervisor. `npm run dev` uses nodemon and is not for production. |
@@ -58,7 +58,7 @@ Both packages have lockfiles (`backend/package-lock.json`, `frontend/package-loc
 
 ### 3.1 Backend — `backend/.env` and `backend/.env.local`
 
-`server.js`, `setup.js`, `reset.js`, and `pdfController` call:
+`server.ts`, `setup.ts`, `reset.ts`, and `pdfController` call:
 
 ```js
 require('dotenv').config({ path: '.env' });
@@ -75,7 +75,7 @@ require('dotenv').config({ path: '.env.local' });
 | `NODE_ENV` | No | `.env` currently sets `production`. `npm run production` only sets this variable and then exits; it does **not** start the server. |
 | `PUBLIC_SERVER_FILE` | Yes for PDFs | Public file origin used when rendering PDFs, e.g. `https://erp.example.com/`. Keep trailing slash. |
 | `RESEND_API` | For email | Resend API key used by password reset and the auth mail helper. Invoice/payment mail endpoints are still stubs. |
-| `OPENAI_API_KEY` | No | Read in `server.js`; no core route uses it in this snapshot. |
+| `OPENAI_API_KEY` | No | Read in `server.ts`; no core route uses it in this snapshot. |
 | `OPENSSL_CONF` | Workaround | `.env` sets `/dev/null` for `html-pdf`/PhantomJS compatibility. Keep it if PDF generation fails on modern OpenSSL. |
 
 Example backend `.env.local` (after removing duplicates from `.env`):
@@ -94,11 +94,11 @@ The frontend reads variables through Vite's `import.meta.env`; they are **baked 
 | Key | Purpose / example |
 | --- | --- |
 | `VITE_BACKEND_SERVER` | API origin. Must end with `/`. For same-origin proxying use `/`; for a separate API use `https://api.example.com/`. The committed `.env` has a placeholder URL. |
-| `VITE_FILE_BASE_URL` | Origin for uploaded images/avatars, e.g. `https://erp.example.com/`. Used by `FILE_BASE_URL` in `serverApiConfig.js`. |
+| `VITE_FILE_BASE_URL` | Origin for uploaded images/avatars, e.g. `https://erp.example.com/`. Used by `FILE_BASE_URL` in `serverApiConfig.ts`. |
 | `VITE_DEV_REMOTE` | Optional dev override. `npm run dev:remote` sets it to `remote`, forcing `VITE_BACKEND_SERVER` even in dev. |
 | `PROD` | The line `PROD = false` in `frontend/.env` is not a useful switch: `import.meta.env.PROD` is Vite-defined and is `true` in production builds. |
 
-`frontend/src/config/serverApiConfig.js` concatenates the origin directly:
+`frontend/src/config/serverApiConfig.ts` concatenates the origin directly:
 
 ```js
 API_BASE_URL  = VITE_BACKEND_SERVER + 'api/'
@@ -140,7 +140,7 @@ npm run dev       # http://localhost:3000
 # backend
 cd backend
 npm ci
-NODE_ENV=production npm start      # node src/server.js on PORT or 8888
+NODE_ENV=production npm start      # IDURAR_BUILD=dist node dist/server.js on PORT or 8888
 
 # frontend
 cd frontend
@@ -155,11 +155,11 @@ npm run preview                    # optional local smoke test of dist
 A PM2-style start, executed from `backend/`:
 
 ```bash
-pm2 start src/server.js --name idurar-api
+pm2 start dist/server.js --name idurar-api
 pm2 save
 ```
 
-With systemd, set `WorkingDirectory=/srv/idurar/backend`, `ExecStart=/usr/bin/node src/server.js`, and `Environment=NODE_ENV=production`. Running from the repository root will break model/settings/PDF discovery because the code uses relative globs such as `./src/models/**/*.js` and `src/pdf/<Model>.pug`.
+With systemd, set `WorkingDirectory=/srv/idurar/backend`, `ExecStart=/usr/bin/node dist/server.js`, and `Environment=NODE_ENV=production`. Run `npm run build` on deploy; the built server resolves model globs, Pug templates, and download/upload directories relative to `dist/`, so the shell CWD no longer affects discovery. `.env`/`.env.local` are still read from the `backend/` package root.
 
 ---
 
@@ -222,7 +222,7 @@ server {
 Notes:
 
 - `proxy_pass http://127.0.0.1:8888;` (no trailing path) preserves the original URI, so `/api/...` reaches Express unchanged.
-- Align `client_max_body_size` with what your upload flows actually send. Express JSON parsing has its own limit (100 kb by default in Express 4 unless changed); `singleStorageUpload` has no explicit multer size limit; test real files before raising proxy limits.
+- Align `client_max_body_size` with what your upload flows actually send. Express JSON parsing has its own limit (100 kb by default in Express 5 unless changed); `singleStorageUpload` has no explicit multer size limit; test real files before raising proxy limits.
 - `/download/*` and `/public/*` are unauthenticated in the application; restrict or sign them at the proxy if links must be private. See [07-authentication-and-security.md](./07-authentication-and-security.md).
 - Create persistent `backend/src/public/download/invoice`, `.../payment`, `.../offer`, `.../quote`, and upload directories. `html-pdf` does not create the target directory in this code; also test on the production OS because `html-pdf` uses PhantomJS.
 - If the SPA is on a different origin, use `VITE_BACKEND_SERVER="https://api.example.com/"`, set `PUBLIC_SERVER_FILE="https://api.example.com/"`, and change backend CORS from `cors({ origin: true, credentials: true })` to an explicit origin allowlist.
@@ -238,7 +238,7 @@ Notes:
 - Add security headers (`helmet` at the app level or headers at the proxy).
 - Rate-limit `/api/login` and `/api/forgetpassword`. `express-rate-limit` is installed but unused.
 - Do not expose MongoDB or the raw API admin port publicly; proxy only the required paths.
-- Remove demo credential prefill from `frontend/src/pages/Login.jsx` after first setup.
+- Remove demo credential prefill from `frontend/src/pages/Login.tsx` after first setup.
 - Consider putting `/download/*` behind authentication or signed URLs; the app checks model/id but not `removed` and requires no token.
 
 ---

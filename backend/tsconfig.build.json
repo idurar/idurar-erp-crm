@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "sourceMap": false },
+  "include": ["src/**/*.ts", "../shared/types/**/*.d.ts"],
+  "exclude": ["node_modules", "dist", "src/public", "src/**/*.test.ts", "test-chrome.ts"]
+}

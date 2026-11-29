@@ -35,7 +35,7 @@ flowchart TB
   EXP -->|/public/... and /download/...| SPA
 ```
 
-**Trust boundary:** only `/api/login`, `/api/forgetpassword`, `/api/resetpassword`, `/public/*`, and `/download/*` are unauthenticated. Everything else under `/api` passes through `adminAuth.isValidAuthToken` (`backend/src/app.js`).
+**Trust boundary:** only `/api/login`, `/api/forgetpassword`, `/api/resetpassword`, `/public/*`, and `/download/*` are unauthenticated. Everything else under `/api` passes through `adminAuth.isValidAuthToken` (`backend/src/app.ts`).
 
 > **Security note / Recommendation:** `/download/*` and `/public/*` are public routes by design (PDF links and images must render without a token). The file-serving route uses `isPathInside()` to block path traversal; the download route derives a model name from the URL segment. Harden these before exposing the app publicly — see [07-authentication-and-security.md](./07-authentication-and-security.md).
 
@@ -50,11 +50,11 @@ idurar-erp-crm/
 │   ├── .env.local                    # runtime config (gitignored; only fills keys missing from `.env`)
 │   ├── package.json                  # start/dev/setup/reset scripts
 │   └── src/
-│       ├── server.js                 # bootstrap: dotenv, mongoose, model registration, listen
-│       ├── app.js                    # Express middleware + router mounting
+│       ├── server.ts                 # bootstrap: dotenv, mongoose, model registration, listen
+│       ├── app.ts                    # Express middleware + router mounting
 │       ├── routes/
 │       │   ├── coreRoutes/           # auth, admin/setting APIs, downloads, public files
-│       │   └── appRoutes/appApi.js   # generated CRUD routes for appModels
+│       │   └── appRoutes/appApi.ts   # generated CRUD routes for appModels
 │       ├── controllers/
 │       │   ├── coreControllers/      # adminAuth, adminController, settingController, setup
 │       │   ├── appControllers/       # per-entity custom controllers (Invoice, Payment, Client)
@@ -62,22 +62,22 @@ idurar-erp-crm/
 │       ├── models/
 │       │   ├── appModels/            # business entities → auto REST routes
 │       │   ├── coreModels/           # Admin, AdminPassword, Setting, Upload
-│       │   └── utils/index.js        # convention engine
+│       │   └── utils/index.ts        # convention engine
 │       ├── middlewares/              # settings, inventory numbering, uploads, serverData
 │       ├── settings/                 # useMoney, useDate, useAppSettings
 │       ├── handlers/                 # catchErrors, notFound, productionErrors, PDF download
 │       ├── pdf/                      # Pug templates: Invoice, Offer, Quote, Payment
 │       ├── locale/                   # backend translations used in PDFs/emails
-│       ├── setup/                    # setup.js, reset.js, defaultSettings/*.json
+│       ├── setup/                    # setup.ts, reset.ts, defaultSettings/*.json
 │       └── public/                   # uploaded images and generated PDFs
 └── frontend/
     ├── .env                          # committed placeholders; build-time Vite values
     ├── temp.env                      # remote-backend example
-    ├── vite.config.js                # alias @ → src, dev server :3000, /api proxy
+    ├── vite.config.ts                # alias @ → src, dev server :3000, /api proxy
     └── src/
-        ├── main.jsx → RootApp.jsx    # BrowserRouter + Redux Provider + Suspense
+        ├── main.tsx → RootApp.tsx    # BrowserRouter + Redux Provider + Suspense
         ├── apps/                     # IdurarOs (auth gate), ErpApp (shell), Header, Navigation
-        ├── router/                   # routes.jsx, AppRouter, AuthRouter
+        ├── router/                   # routes.tsx, AppRouter, AuthRouter
         ├── pages/                    # screen-level config + composition
         ├── modules/                  # CrudModule, ErpPanelModule, InvoiceModule, AuthModule...
         ├── components/               # DataTable, DynamicForm consumers, modals, side panel...
@@ -93,18 +93,18 @@ idurar-erp-crm/
 
 ## 3. Backend process: startup sequence
 
-`backend/src/server.js` runs in this exact order:
+`backend/src/server.ts` runs in this exact order:
 
-1. `require('module-alias/register')` activates the `@` → `src` alias declared in `backend/package.json` (`_moduleAliases`).
+1. `require('./registerAliases')` activates the `@` → `src` alias (`src/` in dev, `dist/` in the built app) via `module-alias.addAlias('@', __dirname)`. TypeScript `paths` are compile-time only, so this runtime bootstrap is required.
 2. Node version check: exits if major < 20.
-3. `dotenv.config({ path: '.env' })`, then `.env.local` — dotenv does not overwrite already-set variables, so **`.env` wins for duplicate keys** and `.env.local` only supplies keys missing from `.env`.
+3. `dotenv.config({ path: <backend>/.env })`, then `<backend>/.env.local` — dotenv does not overwrite already-set variables, so **`.env` wins for duplicate keys** and `.env.local` only supplies keys missing from `.env`.
 4. `mongoose.connect(process.env.DATABASE)` (no explicit options, no connection-state guard).
-5. `globSync('./src/models/**/*.js')` requires every model file so `mongoose.model('X')` exists.
+5. `globSync(<moduleDir>/models/**/*.{js,ts})` requires every model file so `mongoose.model('X')` exists. When both extensions exist for the same entity, the `.ts` source wins in dev and the emitted `.js` wins in `dist/`.
 6. `require('./app')`, `listen` on `process.env.PORT || 8888`.
 
-**Operational consequence:** the glob paths are relative to the **current working directory**. Start the backend from `backend/` (`cd backend && npm run dev`). Running from the repository root will register zero models and routes will fail.
+**Operational consequence:** globs, Pug templates and download/upload directories are resolved from the module directory, so the server can be started from any working directory. `npm run dev` runs TypeScript directly via `tsx watch`; `npm start` runs the compiled `dist/server.js`.
 
-`backend/src/app.js` middleware order:
+`backend/src/app.ts` middleware order:
 
 ```js
 app.use(cors({ origin: true, credentials: true }));
@@ -130,11 +130,11 @@ Note that `cors` reflects any origin (`origin: true`) with credentials. Recommen
 
 ```mermaid
 flowchart TD
-  M[main.jsx] --> R[RootApp.jsx<br/>BrowserRouter + Provider + Suspense]
-  R --> O[IdurarOs.jsx]
+  M[main.tsx] --> R[RootApp.tsx<br/>BrowserRouter + Provider + Suspense]
+  R --> O[IdurarOs.tsx]
   O -->|isLoggedIn = false| AR[AuthRouter<br/>/login, /forgetpassword, /resetpassword/:userId/:resetToken]
   O -->|isLoggedIn = true| L[Localization + AppContextProvider]
-  L --> E[ErpApp.jsx]
+  L --> E[ErpApp.tsx]
   E -->|dispatch settingsAction.list| S[(GET /api/setting/listAll<br/>→ localStorage 'settings')]
   E -->|settingIsloaded| N[Navigation + Header + AppRouter]
   N --> P[pages/* → modules/* → components/*]
@@ -142,10 +142,10 @@ flowchart TD
 
 Key facts:
 
-- Auth state comes from `localStorage.getItem('auth')` at store creation (`frontend/src/redux/store.js`). There is no silent token refresh on reload beyond that persisted object.
+- Auth state comes from `localStorage.getItem('auth')` at store creation (`frontend/src/redux/store.ts`). There is no silent token refresh on reload beyond that persisted object.
 - `ErpApp` blocks the whole authenticated UI until settings load successfully; a failed settings request means an endless `PageLoader`.
 - `Localization` wraps the app with an Ant Design `ConfigProvider` theme (`colorPrimary: '#339393'`, `borderRadius: 0`).
-- The translation registry contains only `en_us` (`frontend/src/locale/translation/translation.js`) and, importantly, `useLanguage()` currently **ignores dictionaries entirely** and generates Title Case labels from keys. See [04-frontend-development.md](./04-frontend-development.md) §8.2.
+- The translation registry contains only `en_us` (`frontend/src/locale/translation/translation.ts`) and, importantly, `useLanguage()` currently **ignores dictionaries entirely** and generates Title Case labels from keys. See [04-frontend-development.md](./04-frontend-development.md) §8.2.
 
 ---
 
@@ -153,7 +153,7 @@ Key facts:
 
 ### 5.1 Entity → route generation (backend)
 
-`backend/src/models/utils/index.js` scans `./src/models/appModels/**/*.js` and, for `Widget.js`, derives:
+`backend/src/models/utils/index.ts` scans `src/models/appModels/**/*.{js,ts}` and, for `Widget.ts`, derives:
 
 | Derived value | Result |
 | --- | --- |
@@ -162,7 +162,7 @@ Key facts:
 | `controllerName` | `widgetController` |
 | `routesList` entry | `{ entity: 'widget', modelName: 'Widget', controllerName: 'widgetController' }` |
 
-`backend/src/routes/appRoutes/appApi.js` then calls `routerApp(entity, controller)` for each entry, mounting nine routes:
+`backend/src/routes/appRoutes/appApi.ts` then calls `routerApp(entity, controller)` for each entry, mounting nine routes:
 
 `POST /widget/create`, `GET /widget/read/:id`, `PATCH /widget/update/:id`, `DELETE /widget/delete/:id`, `GET /widget/search`, `GET /widget/list`, `GET /widget/listAll`, `GET /widget/filter`, `GET /widget/summary`.
 
@@ -170,17 +170,17 @@ It conditionally adds `POST /widget/mail` for `invoice|quote|payment` and `GET /
 
 ### 5.2 Controller resolution (backend)
 
-`backend/src/controllers/appControllers/index.js`:
+`backend/src/controllers/appControllers/index.ts`:
 
 1. Globs directories under `src/controllers/appControllers/*/**/` to find custom controllers.
 2. Requires them and records their names as "custom".
 3. For every `routesList` entry **without** a custom controller, calls `createCRUDController(modelName)`.
 
-Therefore a custom `widgetController/index.js` exporting at least `create/read/update/delete/list/listAll/search/filter/summary` replaces the generic controller entirely. `invoiceController` shows the pattern: start from `createCRUDController('Invoice')`, then overwrite selected methods (`create`, `update`, `delete`, `read`, `list`, `summary`, `mail`).
+Therefore a custom `widgetController/index.ts` exporting at least `create/read/update/delete/list/listAll/search/filter/summary` replaces the generic controller entirely. `invoiceController` shows the pattern: start from `createCRUDController('Invoice')`, then overwrite selected methods (`create`, `update`, `delete`, `read`, `list`, `summary`, `mail`).
 
 ### 5.3 Config-driven CRUD UI (frontend)
 
-`frontend/src/pages/Customer/index.jsx` is the reference implementation:
+`frontend/src/pages/Customer/index.tsx` is the reference implementation:
 
 ```jsx
 const entity = 'client';
@@ -206,7 +206,7 @@ const config = { entity, ...Labels, fields, searchConfig, deleteModalLabels };
 ```mermaid
 sequenceDiagram
   participant UI as React component
-  participant R as request/request.js
+  participant R as request/request.ts
   participant A as axios
   participant API as Express
   participant DB as MongoDB
@@ -235,7 +235,7 @@ sequenceDiagram
 
 ### 6.3 Invoice numbering and PDF
 
-`invoiceController/create.js` validates with Joi, recomputes `subTotal/taxTotal/total` server-side using `currency.js`, sets `paymentStatus`, injects `createdBy` from `req.admin._id`, saves, writes a `pdf` filename back to the document, and increments `last_invoice_number` via `increaseBySettingKey()`.
+`invoiceController/create.ts` validates with Joi, recomputes `subTotal/taxTotal/total` server-side using `currency.js`, sets `paymentStatus`, injects `createdBy` from `req.admin._id`, saves, writes a `pdf` filename back to the document, and increments `last_invoice_number` via `increaseBySettingKey()`.
 
 PDF download: `GET /download/invoice/invoice-<id>.pdf` → `downloadPdf()` derives `Invoice` from `invoice`, loads the document, calls `pdfController.generatePdf('Invoice', ...)` which renders `src/pdf/Invoice.pug` with settings, translation, `moment`, and `moneyFormatter`, then streams the file.
 
@@ -245,12 +245,12 @@ PDF download: `GET /download/invoice/invoice-<id>.pdf` → `downloadPdf()` deriv
 
 | Goal | Seam | Avoid |
 | --- | --- | --- |
-| New business entity | Add `backend/src/models/appModels/<Entity>.js`; add frontend page + route + nav item | Editing `appApi.js` or `models/utils/index.js` — both are generated by convention |
+| New business entity | Add `backend/src/models/appModels/<Entity>.ts`; add frontend page + route + nav item | Editing `appApi.ts` or `models/utils/index.ts` — both are generated by convention |
 | Custom business rule on an entity | Add/override `backend/src/controllers/appControllers/<entity>Controller/*` | Editing the generic CRUD factory (affects all entities) |
-| New frontend field type | Extend `compunedComponent`/`formItemComponent` in `DynamicForm/index.jsx` | Writing one-off inputs in every page |
+| New frontend field type | Extend `compunedComponent`/`formItemComponent` in `DynamicForm/index.tsx` | Writing one-off inputs in every page |
 | New setting | Add JSON to `backend/src/setup/defaultSettings/`, expose in a Settings page | Hard-coding values in components |
 | New PDF layout | Edit `backend/src/pdf/<Model>.pug`; template name is capitalized model name | Changing the download route |
-| New translation | Extend `frontend/src/locale/translation/en_us.js` and backend locale table used by PDFs | Adding strings only on one side |
+| New translation | Extend `frontend/src/locale/translation/en_us.ts` and backend locale table used by PDFs | Adding strings only on one side |
 | Multi-user/staff support | Add role model + middleware around `coreApiRouter`/`erpApiRouter` | Assuming `role` already exists — it is `owner`-only |
 
 The step-by-step procedures live in [08-extend-entity-playbook.md](./08-extend-entity-playbook.md) and [09-customization-playbook.md](./09-customization-playbook.md).

@@ -1,6 +1,6 @@
 # 08 — Playbook: Add a New Entity End-to-End
 
-This is the working procedure for adding a business entity (e.g. `Project`, `Supplier`, `Expense`) to both backend and frontend. It exploits the repository's convention engines, so the fully generic case requires only a model file plus a frontend page/route.
+This is the working procedure for adding a business entity (e.g. `Project`, `Supplier`, `Expense`) to both backend and frontend. It exploits the repository's convention engines, so the fully generic case requires only a model file plus a frontend page/route. Frontend files are TypeScript (`.ts`/`.tsx`); import our contracts from `@shared/*` with `import type` only.
 
 > **Prerequisite:** fix the broken route file first (see [12-troubleshooting-and-known-gaps.md](./12-troubleshooting-and-known-gaps.md)). Otherwise the frontend will not boot and none of this can be verified.
 
@@ -21,7 +21,7 @@ This is the working procedure for adding a business entity (e.g. `Project`, `Sup
 
 ### Step 1 — Add the Mongoose model
 
-Create `backend/src/models/appModels/Project.js`:
+Create `backend/src/models/appModels/Project.ts`:
 
 ```js
 const mongoose = require('mongoose');
@@ -47,11 +47,11 @@ module.exports = mongoose.model('Project', schema);
 
 Conventions to follow:
 
-- Filename is the API contract: `Project.js` → model `Project`, entity `/project`, controller `projectController`.
-- Multiword names are lowercased without separators: `SalesOrder.js` → `/salesorder`.
+- Filename is the API contract: `Project.ts` → model `Project`, entity `/project`, controller `projectController`.
+- Multiword names are lowercased without separators: `SalesOrder.ts` → `/salesorder`.
 - Include `removed`; include `enabled` if you want `?enabled=` filtering; include `createdBy` for owner attribution.
 - Add `mongoose-autopopulate` if you rely on `.populate()` with no arguments.
-- Do not put helper modules under `src/models/` — every `.js` file there is `require`d at boot.
+- Do not put helper modules under `src/models/` — every `.ts` file there is `require`d at boot.
 
 ### Step 2 — Restart the backend
 
@@ -66,7 +66,7 @@ From the logs you will see the Express port; no route list is printed. Verify wi
 
 ### Step 3 — Routes are generated automatically
 
-`models/utils/index.js` derives a `routesList` entry; `appApi.js` mounts nine routes; `appControllers/index.js` supplies `createCRUDController('Project')`. **Do not edit `appApi.js` for a standard entity.**
+`models/utils/index.ts` derives a `routesList` entry; `appApi.ts` mounts nine routes; `appControllers/index.ts` supplies `createCRUDController('Project')`. **Do not edit `appApi.ts` for a standard entity.**
 
 Generated endpoints:
 
@@ -99,13 +99,13 @@ Expected envelope: `{ "success": true, "result": [...], "pagination": {...}, "me
 
 ### Step 5 — Handle the generic `summary` caveat
 
-The generic `summary.js` handler is broken (it checks `.length` on a number) and always returns 203. If the UI needs counts, add a custom controller with a working `summary` (see below) or use `listAll` and count client-side.
+The generic `summary.ts` handler is broken (it checks `.length` on a number) and always returns 203. If the UI needs counts, add a custom controller with a working `summary` (see below) or use `listAll` and count client-side.
 
 ---
 
 ## 2. Backend: adding a custom controller
 
-Create `backend/src/controllers/appControllers/projectController/index.js` (the directory name **must** equal `projectController`):
+Create `backend/src/controllers/appControllers/projectController/index.ts` (the directory name **must** equal `projectController`):
 
 ```js
 const mongoose = require('mongoose');
@@ -124,7 +124,7 @@ function modelController() {
 module.exports = modelController(); // export the object, not the factory
 ```
 
-`create.js` (owner attribution + Joi validation pattern):
+`create.ts` (owner attribution + Joi validation pattern):
 
 ```js
 const Joi = require('joi');
@@ -155,7 +155,7 @@ module.exports = async (Model, req, res) => {
 };
 ```
 
-`summary.js`:
+`summary.ts`:
 
 ```js
 module.exports = async (Model, req, res) => {
@@ -171,7 +171,7 @@ module.exports = async (Model, req, res) => {
 
 Rules:
 
-- Keep the full method set by starting from `createCRUDController(...)`; otherwise `appApi.js` may mount `undefined` handlers.
+- Keep the full method set by starting from `createCRUDController(...)`; otherwise `appApi.ts` may mount `undefined` handlers.
 - Always filter `removed:false`.
 - Set `createdBy: req.admin._id` on create.
 - Use `calculate` from `@/helpers` for money.
@@ -179,10 +179,10 @@ Rules:
 
 ### Custom non-CRUD actions
 
-`appApi.js` only auto-adds `mail` (invoice/quote/payment) and `convert` (quote). For `/api/project/approve/:id`:
+`appApi.ts` only auto-adds `mail` (invoice/quote/payment) and `convert` (quote). For `/api/project/approve/:id`:
 
 ```js
-// in backend/src/routes/appRoutes/appApi.js, AFTER routesList.forEach(...),
+// in backend/src/routes/appRoutes/appApi.ts, AFTER routesList.forEach(...),
 // not inside routerApp
 routesList.forEach(({ entity, controllerName }) => {
   routerApp(entity, appControllers[controllerName]);
@@ -197,7 +197,7 @@ Implement and export `approve` in the custom controller, then document the endpo
 
 ## 3. Frontend: simple CRUD page
 
-1. Create `frontend/src/pages/Project/config.js`:
+1. Create `frontend/src/pages/Project/config.ts`:
 
 ```js
 export const fields = {
@@ -217,8 +217,8 @@ export const fields = {
 };
 ```
 
-2. Create `frontend/src/pages/Project/index.jsx` using `CrudModule` + `DynamicForm` (full example in [05-frontend-component-playbook.md](./05-frontend-component-playbook.md) §5).
-3. Register the route in `frontend/src/router/routes.jsx`:
+2. Create `frontend/src/pages/Project/index.tsx` using `CrudModule` + `DynamicForm` (full example in [05-frontend-component-playbook.md](./05-frontend-component-playbook.md) §5).
+3. Register the route in `frontend/src/router/routes.tsx`:
 
 ```jsx
 const Project = lazy(() => import('@/pages/Project'));
@@ -226,7 +226,7 @@ const Project = lazy(() => import('@/pages/Project'));
 { path: '/project', element: <Project /> },
 ```
 
-4. Add a sidebar item in `frontend/src/apps/Navigation/NavigationContainer.jsx`:
+4. Add a sidebar item in `frontend/src/apps/Navigation/NavigationContainer.tsx`:
 
 ```jsx
 { key: 'project', icon: <ShopOutlined />, label: <Link to={'/project'}>{translate('projects')}</Link> },
@@ -240,11 +240,11 @@ const Project = lazy(() => import('@/pages/Project'));
 
 Follow the ERP engine:
 
-- `pages/Project/index.jsx` → `ProjectDataTableModule` with explicit `dataTableColumns` and `searchConfig.entity`.
-- `modules/ProjectModule/` → `ProjectDataTableModule`, `CreateProjectModule`, `ReadProjectModule`, `UpdateProjectModule`, `Forms/ProjectForm.jsx`.
+- `pages/Project/index.tsx` → `ProjectDataTableModule` with explicit `dataTableColumns` and `searchConfig.entity`.
+- `modules/ProjectModule/` → `ProjectDataTableModule`, `CreateProjectModule`, `ReadProjectModule`, `UpdateProjectModule`, `Forms/ProjectForm.tsx`.
 - Use `ErpPanelModule/CreateItem`, `UpdateItem`, `ReadItem`, `DeleteItem`, and `Form.List` + `ItemRow` for line items.
 - Routes: `/project`, `/project/create`, `/project/read/:id`, `/project/update/:id`.
-- If you need PDFs, add `backend/src/pdf/Project.pug`, add `'project'` to `pugFiles` in `pdfController/index.js`, and use `/download/project/project-<id>.pdf`.
+- If you need PDFs, add `backend/src/pdf/Project.pug`, add `'project'` to `pugFiles` in `pdfController/index.ts`, and use `/download/project/project-<id>.pdf`.
 
 ---
 
@@ -282,7 +282,7 @@ Frontend:
 | Forgot `removed:false` in custom query | deleted records reappear | Add filter everywhere |
 | New setting not seeded | `null` values in UI | Add JSON to `src/setup/defaultSettings/` and re-run setup on a fresh DB (or insert manually) |
 | Frontend entity string mismatch | all requests 404 | `entity` must match backend route (`client` not `customer`) |
-| Page added but not routed / no nav item | unreachable feature | Update `routes.jsx` and `NavigationContainer.jsx` |
+| Page added but not routed / no nav item | unreachable feature | Update `routes.tsx` and `NavigationContainer.tsx` |
 | Upload field added without backend middleware | file bytes posted as JSON | Add `singleStorageUpload` to the matching route and create the upload directory |
 
 ---
