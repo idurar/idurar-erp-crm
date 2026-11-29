@@ -27,7 +27,13 @@ export default function HeaderContent() {
         <Avatar
           size="large"
           className="last"
-          src={currentAdmin?.photo ? FILE_BASE_URL + currentAdmin?.photo : undefined}
+          src={
+            currentAdmin?.photo
+              ? /^https?:\/\//i.test(currentAdmin.photo)
+                ? currentAdmin.photo
+                : FILE_BASE_URL + currentAdmin.photo
+              : undefined
+          }
           style={{
             color: '#f56a00',
             backgroundColor: currentAdmin?.photo ? 'none' : '#fde3cf',
@@ -106,7 +112,13 @@ export default function HeaderContent() {
         {/* <Badge dot> */}
         <Avatar
           className="last"
-          src={currentAdmin?.photo ? FILE_BASE_URL + currentAdmin?.photo : undefined}
+          src={
+            currentAdmin?.photo
+              ? /^https?:\/\//i.test(currentAdmin.photo)
+                ? currentAdmin.photo
+                : FILE_BASE_URL + currentAdmin.photo
+              : undefined
+          }
           style={{
             color: '#f56a00',
             backgroundColor: currentAdmin?.photo ? 'none' : '#fde3cf',

@@ -92,6 +92,8 @@ Custom create/update/delete keep the invoice in sync: `$push`/`$pull` the paymen
 }
 ```
 
+`photo` stores an img402 free-API public CDN URL (e.g. `https://i.img402.dev/<id>.png`) uploaded via the admin profile page; nothing is written to local disk.
+
 No `Role`/`Permission` collection; no multi-user UI. `frontend/src/forms/AdminForm.jsx` still lists older roles (`admin`, `manager`, `employee`, `create_only`, `read_only`) but is unused.
 
 ### 3.2 `AdminPassword`
@@ -144,7 +146,7 @@ Stores file metadata (`modelName`, `fieldId`, `fileName`, `fileType`, `isPublic`
 
 ### 4.2 `companySettings.json` (settingCategory `company_settings`)
 
-`company_name`, `company_logo`, `company_icon`, `company_address`, `company_state`, `company_country`, `company_email`, `company_phone`, `company_website`, `company_tax_number`, `company_vat_number`, `company_reg_number`, `company_bank_account`. Logo/icon default to `public/uploads/setting/company-logo.png` with `valueType: "image"`.
+`company_name`, `company_logo`, `company_icon`, `company_address`, `company_state`, `company_country`, `company_email`, `company_phone`, `company_website`, `company_tax_number`, `company_vat_number`, `company_reg_number`, `company_bank_account`. Logo/icon (`valueType: "image"`) store an img402 free-API public CDN URL (e.g. `https://i.img402.dev/<id>.png`) uploaded via `/settings` → Company Logo; seed defaults to `public/uploads/setting/company-logo.png`.
 
 ### 4.3 `financeSettings.json` (settingCategory `finance_settings`)
 

@@ -11,7 +11,7 @@ The app is not a configurable white-label platform; branding is spread across se
 | Area | Files / settings | How |
 | --- | --- | --- |
 | Company name, address, tax IDs, bank | `Setting` rows in `company_settings` (seed: `backend/src/setup/defaultSettings/companySettings.json`) | Edit via `/settings` → Company Settings; persists to MongoDB. |
-| Logo / icon in documents | `company_logo`, `company_icon` settings | Upload via `/settings` → Company Logo; file stored in `src/public/uploads/setting/`; URL built with `PUBLIC_SERVER_FILE` in PDFs. |
+| Logo / icon in documents | `company_logo`, `company_icon` settings | Upload via `/settings` → Company Logo; image is uploaded to img402 free API (`POST https://img402.dev/api/free`, 1MB max, PNG/JPEG/GIF/WebP) and the public CDN URL is stored as `settingValue` (e.g. `https://i.img402.dev/<id>.png`). No local disk storage is used; free images ≤1MB are permanent, 1–10MB last 30 days. |
 | Logo in SPA | `frontend/src/style/images/logo.svg`, `logo-text.svg`, `logo-icon.svg`, `logo*.png` | Replace assets (keep filenames) or change imports in `Navigation/NavigationContainer.jsx`, auth layout, About page. |
 | Primary color / radius | `frontend/src/locale/Localization.jsx` | AntD `ConfigProvider` tokens: `colorPrimary`, `colorLink`, `borderRadius`. |
 | Global CSS | `frontend/src/style/app.css` + `style/partials/*.css` | Override utility classes; note some hard-coded hex colors in components. |
@@ -130,7 +130,8 @@ Server-side enforcement must mirror the flag in the route or controller.
 ## 8. Deployment-level customization
 
 - `VITE_BACKEND_SERVER` sets the API origin for production/remote builds; `PUBLIC_SERVER_FILE` sets the public file origin used inside backend PDFs; **`VITE_FILE_BASE_URL`** sets frontend `FILE_BASE_URL` for avatars/logos. Keep these pointing at hosts that can actually serve `/api`, `/download`, and `/public`, usually the same host.
-- Uploads and downloads use the local filesystem under `backend/src/public`. If you run multiple instances, use shared storage (the unused `DoSingleStorage.js` shows a DigitalOcean Spaces/S3 pattern) or sticky volumes.
+- **Image uploads (logo/photo):** company logo and admin profile photo uploads use img402's free API (`POST https://img402.dev/api/free`); the public CDN URL is stored as the setting/photo value instead of writing files to local disk. Downloads and other PDF output still use `backend/src/public/download/<entity>/` locally.
+- Non-image local uploads (if any) use `backend/src/public/uploads/<entity>/`. If you run multiple instances, use shared storage (the unused `DoSingleStorage.js` shows a DigitalOcean Spaces/S3 pattern) or sticky volumes.
 - For scheduled work or email queues, add a separate process; this app has no queue, worker, or event bus.
 
 See [11-deployment-operations.md](./11-deployment-operations.md).

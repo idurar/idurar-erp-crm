@@ -296,10 +296,19 @@ Follow the ERP engine: `pages/Project/index.jsx` → `ProjectDataTableModule`; `
 
 Verification: reload SPA, check sidebar/auth logos, open Settings and save a company change, download an invoice PDF, inspect logo and colors.
 
+### Image uploads (img402 free API)
+Both company logo upload (`PATCH /api/setting/upload/:settingKey`) and admin profile photo upload (`PATCH /api/admin/profile/update`) now use img402's free upload endpoint:
+- Middleware: `backend/src/middlewares/uploadMiddleware/img402Upload.js`
+- Endpoint: `POST https://img402.dev/api/free` (multipart `file` field; no account/API key required)
+- Limit: 10 MB max; ≤1 MB images are permanent, 1–10 MB last 30 days
+- Formats: PNG, JPEG, GIF, WebP
+- The returned public CDN URL (e.g. `https://i.img402.dev/<id>.png`) is stored directly as `settingValue`/`photo` — nothing is written to `src/public/uploads/`.
+- Frontend forms enforce the 1 MB limit and supported formats before submit; admin/company photo avatars render absolute URLs directly or prefix legacy relative paths with `FILE_BASE_URL`.
+
 ### PDF templates
 - Templates: `backend/src/pdf/{Invoice,Offer,Quote,Payment}.pug` (Pug + inline CSS).
 - Renderer: `backend/src/controllers/pdfController/index.js` → `generatePdf(modelName, info, result, callback)`.
-- Available template vars: `model`, `settings` (flattened + `public_server_file`), `translate`, `dateFormat`, `moneyFormatter`, `moment`.
+- Available template vars: `model`, `settings` (flattened + `public_server_file`), `translate`, `dateFormat`, `moneyFormatter`, `moment`. `settings.company_logo` is passed through as-is: img402 absolute URLs render directly; legacy relative `public/uploads/...` paths get `public_server_file` prefixed in `pdfController`.
 - Download URL: `/download/<entity>/<entity>-<id>.pdf`; A4 portrait, 10 mm border.
 - PDFs generated on request, cached on disk under `src/public/download/<entity>/`; renderer deletes and regenerates each time.
 - New document type: create `<Model>.pug`, add lowercase name to `pugFiles`, ensure model exists, confirm `/download/<entity>/<entity>-<id>.pdf`.
@@ -533,7 +542,7 @@ When you change a convention, update the matching doc in the same commit:
 1. **One process, one database, one owner.** No queue, no worker, no tenant context, no feature-flag service.
 2. **Soft delete.** Generic delete sets `removed:true`; almost every query filters `removed:false`.
 3. **Server-side money math.** Invoice totals recalculated on create; mirror in custom write paths.
-4. **Local filesystem for files.** Uploads/PDFs under `backend/src/public`; multi-instance needs shared storage or sticky volumes.
+4. **Local filesystem for files.** PDFs generated under `backend/src/public/download/<entity>/` and other local uploads stay on disk. Company logo and admin profile photo uploads use img402's free API and store public CDN URLs instead of writing to `src/public/uploads/`; multi-instance for local files still needs shared storage or sticky volumes.
 5. **Convention over configuration.** File names drive routes. Renaming a model file silently changes the public API.
 6. **Frontend caches settings and auth.** Backend changes to settings not immediately visible in an open tab.
 7. **This snapshot is partial.** Some pages/routes and setup data reference files not present; see `doc/12-troubleshooting-and-known-gaps.md` before debugging "missing" features.

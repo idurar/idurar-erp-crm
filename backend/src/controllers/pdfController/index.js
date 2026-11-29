@@ -82,6 +82,11 @@ exports.generatePdf = async (
 
       settings.public_server_file = process.env.PUBLIC_SERVER_FILE;
 
+      // Support both legacy local paths and absolute img402 (or other) URLs
+      if (settings.company_logo && !/^https?:\/\//i.test(settings.company_logo)) {
+        settings.company_logo = settings.public_server_file + settings.company_logo;
+      }
+
       const htmlContent = pug.renderFile('src/pdf/' + modelName + '.pug', {
         model: result,
         settings,

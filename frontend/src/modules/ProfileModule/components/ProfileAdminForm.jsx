@@ -5,13 +5,17 @@ import { message, Upload, Button, Switch } from 'antd';
 import useLanguage from '@/locale/useLanguage';
 
 const beforeUpload = (file) => {
-  const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
-  if (!isJpgOrPng) {
-    message.error('You can only upload JPG/PNG file!');
+  const isSupported =
+    file.type === 'image/jpeg' ||
+    file.type === 'image/png' ||
+    file.type === 'image/gif' ||
+    file.type === 'image/webp';
+  if (!isSupported) {
+    message.error('You can only upload JPG/PNG/GIF/WebP file!');
   }
-  const isLt2M = file.size / 1024 / 1024 < 5;
-  if (!isLt2M) {
-    message.error('Image must smaller than 5MB!');
+  const isLt1M = file.size / 1024 / 1024 < 1;
+  if (!isLt1M) {
+    message.error('Image must be smaller than 1MB!');
   }
   return false;
 };
@@ -66,7 +70,7 @@ export default function AdminForm({ isUpdateForm = false }) {
         <Upload
           beforeUpload={beforeUpload}
           listType="picture"
-          accept="image/png, image/jpeg"
+          accept="image/png, image/jpeg, image/gif, image/webp"
           maxCount={1}
         >
           <Button icon={<UploadOutlined />}>{translate('click_to_upload')}</Button>

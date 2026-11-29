@@ -95,7 +95,7 @@ Mounted from `backend/src/routes/coreRoutes/coreApi.js` behind `isValidAuthToken
 | GET | `/api/admin/read/:id` | Generic `read` for `Admin`. |
 | PATCH | `/api/admin/password-update/:id` | `updatePassword`; requires `password` (≥8 chars), rehashes with a new salt, and rejects while `req.admin.email === 'admin@admin.com'`. Use `/api/admin/profile/password` for the current UI flow. |
 | PATCH | `/api/admin/profile/password` | `updateProfilePassword`; `{password,passwordCheck}`, ≥8 chars, matching values, rejects while `req.admin.email === 'admin@admin.com'`. |
-| PATCH | `/api/admin/profile/update` | multipart/form-data; file part is **`file`**, saved to `photo`, via `singleStorageUpload({ entity:'admin', fieldName:'photo', fileType:'image' })`. Profile update itself is allowed for `admin@admin.com`. |
+| PATCH | `/api/admin/profile/update` | multipart/form-data; file part is **`file`**, uploaded to img402 free API (`https://img402.dev/api/free`) and the public CDN URL is saved to `photo` via `img402Upload`. Profile update itself is allowed for `admin@admin.com`. |
 
 ### 3.2 Settings
 
@@ -111,7 +111,7 @@ Mounted from `backend/src/routes/coreRoutes/coreApi.js` behind `isValidAuthToken
 | GET | `/api/setting/readBySettingKey/:settingKey` | — | Read one setting by key. |
 | GET | `/api/setting/listBySettingKey` | `settingKeyArray=a,b,c` | 202 if none supplied or found. |
 | PATCH | `/api/setting/updateBySettingKey/:settingKey?` | `{ settingValue }` | 202 when key is missing or `!settingValue`; note `false`, `0`, `''`, `null`, and `undefined` are rejected. |
-| PATCH | `/api/setting/upload/:settingKey?` | multipart `file` | Uploads an image, writes its path to `settingValue`. |
+| PATCH | `/api/setting/upload/:settingKey?` | multipart `file` | Uploads an image to img402 free API (`https://img402.dev/api/free`) and writes the public CDN URL to `settingValue` via `img402Upload`. Max 1 MB for permanent free hosting; PNG/JPEG/GIF/WebP only. |
 | PATCH | `/api/setting/updateManySetting` | `{ settings: [{settingKey, settingValue}, ...] }` | Bulk `updateOne`; 202 on malformed/empty input. Falsy `settingValue`s are allowed, but success checks `result.nMatched` rather than current `matchedCount`, so verify persistence (a 404 can follow a successful write). |
 
 There is no `DELETE /api/setting/...` route (it is commented out in the router).
@@ -172,7 +172,7 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 
 | Method | Path | Auth | Notes |
 | --- | --- | --- | --- |
-| GET | `/public/<subPath>/<directory>/<file>` | public | Serves `backend/src/public/...`. Each path segment is decoded separately and checked with `isPathInside()`; escaping the root returns 400; missing file returns 404. Used for uploaded logos/photos. |
+| GET | `/public/<subPath>/<directory>/<file>` | public | Serves `backend/src/public/...`. Each path segment is decoded separately and checked with `isPathInside()`; escaping the root returns 400; missing file returns 404. Logo and photo uploads no longer write here — they use img402 public URLs stored in `settingValue`/`photo`. |
 | GET | `/download/<directory>/<file>` | public | Derives model name from `<directory>` (e.g. `invoice` → `Invoice`), loads the document by id parsed from `<file>`, renders the matching Pug template, and streams the PDF. 404 for unknown model; 400 for invalid id/missing fields. |
 
 Expected PDF filename pattern: `<entity>-<documentId>.pdf`, e.g. `invoice-65f1a2....pdf`.

@@ -7,7 +7,7 @@ const router = express.Router();
 const adminController = require('@/controllers/coreControllers/adminController');
 const settingController = require('@/controllers/coreControllers/settingController');
 
-const { singleStorageUpload } = require('@/middlewares/uploadMiddleware');
+const { img402Upload } = require('@/middlewares/uploadMiddleware');
 
 // //_______________________________ Admin management_______________________________
 
@@ -21,7 +21,7 @@ router.route('/admin/profile/password').patch(catchErrors(adminController.update
 router
   .route('/admin/profile/update')
   .patch(
-    singleStorageUpload({ entity: 'admin', fieldName: 'photo', fileType: 'image' }),
+    img402Upload({ fileType: 'image', fieldName: 'photo' }),
     catchErrors(adminController.updateProfile)
   );
 
@@ -45,7 +45,7 @@ router
 router
   .route('/setting/upload/:settingKey?')
   .patch(
-    singleStorageUpload({ entity: 'setting', fieldName: 'settingValue', fileType: 'image' }),
+    img402Upload({ fileType: 'image', fieldName: 'settingValue' }),
     catchErrors(settingController.updateBySettingKey)
   );
 router.route('/setting/updateManySetting').patch(catchErrors(settingController.updateManySetting));
