@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "lib": ["ES2022"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@shared/*": ["../shared/types/*"]
+    },
+    "rootDir": "src",
+    "outDir": "dist",
+    "allowJs": true,
+    "checkJs": false,
+    "strict": false,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmitOnError": false,
+    "sourceMap": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.js", "../shared/types/**/*.d.ts"],
+  "exclude": ["node_modules", "dist", "src/public"]
+}
