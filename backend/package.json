@@ -24,7 +24,7 @@
     "cors": "^2.8.5",
     "currency.js": "2.0.4",
     "dotenv": "16.3.1",
-    "express": "^4.18.2",
+    "express": "^5.3.0",
     "express-fileupload": "^1.4.3",
     "express-rate-limit": "^7.1.5",
     "glob": "10.3.10",

@@ -39,11 +39,14 @@ router
   .route('/setting/readBySettingKey/:settingKey')
   .get(catchErrors(settingController.readBySettingKey));
 router.route('/setting/listBySettingKey').get(catchErrors(settingController.listBySettingKey));
+router.route('/setting/updateBySettingKey').patch(catchErrors(settingController.updateBySettingKey));
+router.route('/setting/updateBySettingKey/:settingKey').patch(catchErrors(settingController.updateBySettingKey));
+router.route('/setting/upload').patch(
+  img402Upload({ fileType: 'image', fieldName: 'settingValue' }),
+  catchErrors(settingController.updateBySettingKey)
+);
 router
-  .route('/setting/updateBySettingKey/:settingKey?')
-  .patch(catchErrors(settingController.updateBySettingKey));
-router
-  .route('/setting/upload/:settingKey?')
+  .route('/setting/upload/:settingKey')
   .patch(
     img402Upload({ fileType: 'image', fieldName: 'settingValue' }),
     catchErrors(settingController.updateBySettingKey)
