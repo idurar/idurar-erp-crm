@@ -2,12 +2,23 @@ const createCRUDController = require('@/controllers/middlewaresControllers/creat
 const { routesList } = require('@/models/utils');
 
 const { globSync } = require('glob');
+const fs = require('fs');
 const path = require('path');
 
-const pattern = './src/controllers/appControllers/*/**/';
-const controllerDirectories = globSync(pattern).map((filePath) => {
-  return path.basename(filePath);
-});
+// Discover custom controller directories relative to this file so the same
+// code works from `src/` (dev) and `dist/` (built).
+const controllerDirectories = globSync('*/', { cwd: __dirname, absolute: true }).map((filePath) =>
+  path.basename(filePath)
+);
+
+const resolveControllerEntry = (controllerName) => {
+  const directory = path.join(__dirname, controllerName);
+  for (const extension of ['.ts', '.js']) {
+    const entry = path.join(directory, `index${extension}`);
+    if (fs.existsSync(entry)) return entry;
+  }
+  return directory;
+};
 
 const appControllers = () => {
   const controllers = {};
@@ -15,7 +26,7 @@ const appControllers = () => {
 
   controllerDirectories.forEach((controllerName) => {
     try {
-      const customController = require('@/controllers/appControllers/' + controllerName);
+      const customController = require(resolveControllerEntry(controllerName));
 
       if (customController) {
         hasCustomControllers.push(controllerName);

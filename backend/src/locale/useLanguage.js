@@ -25,7 +25,8 @@ const getLabel = (lang, key) => {
 };
 
 const useSelector = () => {
-  const defaultfilePath = `./translation/en_us`;
+  const path = require('path');
+  const defaultfilePath = path.join(__dirname, 'translation/en_us');
 
   const langFile = require(defaultfilePath);
   return langFile;

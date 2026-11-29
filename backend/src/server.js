@@ -1,4 +1,4 @@
-require('module-alias/register');
+require('./registerAliases');
 const mongoose = require('mongoose');
 const { globSync } = require('glob');
 const path = require('path');
@@ -35,10 +35,25 @@ if (isConfigured()) {
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
-const modelsFiles = globSync('./src/models/**/*.js');
+// Discovery must work from both `src/` (dev) and `dist/` (built), and from any
+// working directory. Prefer `.ts` over `.js` when both exist during migration.
+const modelFilesByBasename = new Map();
+const modelFiles = globSync('**/*.{js,ts}', {
+  cwd: path.join(__dirname, 'models'),
+  absolute: true,
+  ignore: ['utils/**'],
+});
 
-for (const filePath of modelsFiles) {
-  require(path.resolve(filePath));
+for (const filePath of modelFiles) {
+  const basename = path.basename(filePath, path.extname(filePath));
+  const previous = modelFilesByBasename.get(basename);
+  if (!previous || (!previous.endsWith('.ts') && filePath.endsWith('.ts'))) {
+    modelFilesByBasename.set(basename, filePath);
+  }
+}
+
+for (const filePath of modelFilesByBasename.values()) {
+  require(filePath);
 }
 
 // Start our app!
