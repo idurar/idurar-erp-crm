@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: IDURAR website
+    url: https://www.idurarapp.com
+    about: Visit the official IDURAR ERP/CRM website.
+  - name: Self-hosted enterprise (cloud)
+    url: https://cloud.idurarapp.com
+    about: Self-hosted enterprise version of IDURAR.
+  - name: Documentation
+    url: https://github.com/idurar/idurar-erp-crm/tree/master/doc
+    about: Implementation-level developer documentation (architecture, API, customization, operations).
+  - name: Security vulnerability
+    url: https://github.com/idurar/idurar-erp-crm/security/advisories/new
+    about: Report security issues privately via GitHub Security Advisories (see SECURITY.md).
