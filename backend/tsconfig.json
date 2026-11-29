@@ -10,17 +10,17 @@
     },
     "rootDir": "src",
     "outDir": "dist",
-    "allowJs": true,
+    "allowJs": false,
     "checkJs": false,
-    "strict": false,
+    "strict": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "noEmitOnError": false,
+    "noEmitOnError": true,
     "sourceMap": true
   },
-  "include": ["src/**/*.ts", "src/**/*.js", "../shared/types/**/*.d.ts"],
+  "include": ["src/**/*.ts", "../shared/types/**/*.d.ts"],
   "exclude": ["node_modules", "dist", "src/public"]
 }

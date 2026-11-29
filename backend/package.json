@@ -61,10 +61,7 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
-  "_moduleAliases": {
-    "@": "src"
-  },
-  "main": "server.js",
+  "main": "dist/server.js",
   "author": "IDURAR",
   "email": "hello@idurarapp.com",
   "license": "Fair-code License",

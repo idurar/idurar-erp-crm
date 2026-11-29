@@ -12,7 +12,7 @@ const singleStorageUpload = ({
 }: any) => {
   var diskStorage = multer.diskStorage({
     destination: function (req: any, file: any, cb: any) {
-      cb(null, `src/public/uploads/${entity}`);
+      cb(null, path.join(__dirname, '../../public/uploads', entity));
     },
     filename: function (req: any, file: any, cb: any) {
       try {
@@ -43,7 +43,7 @@ const singleStorageUpload = ({
         req.body[fieldName] = filePath;
 
         cb(null, _fileName);
-      } catch (error) {
+      } catch (error: any) {
         cb(error); // pass the error to the callback
       }
     },

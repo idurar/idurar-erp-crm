@@ -1,5 +1,6 @@
 const custom = require('@/controllers/pdfController');
 const mongoose = require('mongoose');
+const path = require('path');
 
 const downloadPdf = async (req: any, res: any, { directory, id }: any) => {
   try {
@@ -19,7 +20,7 @@ const downloadPdf = async (req: any, res: any, { directory, id }: any) => {
 
       const fileId = modelName.toLowerCase() + '-' + result._id + '.pdf';
       const folderPath = modelName.toLowerCase();
-      const targetLocation = `src/public/download/${folderPath}/${fileId}`;
+      const targetLocation = path.join(__dirname, '../../public/download', folderPath, fileId);
       await custom.generatePdf(
         modelName,
         { filename: folderPath, format: 'A4', targetLocation },
@@ -43,7 +44,7 @@ const downloadPdf = async (req: any, res: any, { directory, id }: any) => {
         message: `Model '${modelName}' does not exist`,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     // If error is thrown by Mongoose due to required validations
     if (error.name == 'ValidationError') {
       return res.status(400).json({

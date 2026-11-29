@@ -124,7 +124,7 @@ const summary = async (req: any, res: any) => {
     },
   ]);
 
-  let result = [];
+  let result: any[] = [];
 
   const totalInvoices = response[0].totalInvoice ? response[0].totalInvoice[0] : 0;
   const statusResult = response[0].statusCounts || [];

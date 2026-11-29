@@ -1,4 +1,4 @@
-exports.SendInvoice = ({ title = 'Invoice from Idurar', name = '', time = new Date() }) => {
+module.exports.SendInvoice = ({ title = 'Invoice from Idurar', name = '', time = new Date() }) => {
   return `
     <div>
 
@@ -19,7 +19,7 @@ exports.SendInvoice = ({ title = 'Invoice from Idurar', name = '', time = new Da
     `;
 };
 
-exports.SendQuote = ({ title = 'Quote from Idurar', name = '', time = new Date() }) => {
+module.exports.SendQuote = ({ title = 'Quote from Idurar', name = '', time = new Date() }) => {
   return `
     <div>
 
@@ -40,7 +40,7 @@ exports.SendQuote = ({ title = 'Quote from Idurar', name = '', time = new Date()
     `;
 };
 
-exports.SendOffer = ({ title = 'Offer from Idurar', name = '', time = new Date() }) => {
+module.exports.SendOffer = ({ title = 'Offer from Idurar', name = '', time = new Date() }) => {
   return `
     <div>
 
@@ -61,7 +61,7 @@ exports.SendOffer = ({ title = 'Offer from Idurar', name = '', time = new Date()
     `;
 };
 
-exports.SendPaymentReceipt = ({
+module.exports.SendPaymentReceipt = ({
   title = 'Payment Receipt from Idurar',
   name = '',
   time = new Date(),

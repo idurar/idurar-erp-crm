@@ -1,7 +1,10 @@
-require('dotenv').config({ path: '.env' });
-require('dotenv').config({ path: '.env.local' });
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env.local') });
 
 const mongoose = require('mongoose');
+
+require('../registerAliases');
 const { install, SetupError } = require('./installer');
 
 const errorFor = (error: any) => {
@@ -37,7 +40,7 @@ async function setupApp() {
     console.log('🥳 Setup completed : Success!');
     await mongoose.disconnect();
     process.exit(0);
-  } catch (error) {
+  } catch (error: any) {
     console.error('🚫 Setup failed:', error instanceof SetupError ? error.message : errorFor(error));
     process.exit(1);
   }

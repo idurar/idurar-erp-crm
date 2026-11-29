@@ -1,7 +1,7 @@
-require('dotenv').config({ path: '.env' });
-require('dotenv').config({ path: '.env.local' });
-
 const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', '.env.local') });
+
 const { slugify } = require('transliteration');
 const fileFilterMiddleware = require('./utils/fileFilterMiddleware');
 
@@ -79,7 +79,7 @@ const DoSingleStorage = ({
           req.body[fieldName] = filePath;
           next();
         }
-      } catch (error) {
+      } catch (error: any) {
         return res.status(403).json({
           success: false,
           result: null,

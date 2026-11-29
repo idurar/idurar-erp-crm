@@ -6,7 +6,7 @@
   catchErrors(), catch any errors they throw, and pass it along to our express middleware with next()
 */
 
-exports.catchErrors = (fn: any) => {
+module.exports.catchErrors = (fn: any) => {
   return function (req: any, res: any, next: any) {
     return fn(req, res, next).catch((error: any) => {
       if (error.name == 'ValidationError') {
@@ -36,7 +36,7 @@ exports.catchErrors = (fn: any) => {
 
   If we hit a route that is not found, we mark it as 404 and pass it along to the next error handler to display
 */
-exports.notFound = (req: any, res: any, next: any) => {
+module.exports.notFound = (req: any, res: any, next: any) => {
   return res.status(404).json({
     success: false,
     message: "Api url doesn't exist ",
@@ -48,7 +48,7 @@ exports.notFound = (req: any, res: any, next: any) => {
 
   In development we show good error messages so if we hit a syntax error or any other previously un-handled error, we can show good info on what happened
 */
-exports.developmentErrors = (error: any, req: any, res: any, next: any) => {
+module.exports.developmentErrors = (error: any, req: any, res: any, next: any) => {
   error.stack = error.stack || '';
   const errorDetails = {
     message: error.message,
@@ -68,7 +68,7 @@ exports.developmentErrors = (error: any, req: any, res: any, next: any) => {
 
   No stacktraces are leaked to admin
 */
-exports.productionErrors = (error: any, req: any, res: any, next: any) => {
+module.exports.productionErrors = (error: any, req: any, res: any, next: any) => {
   return res.status(500).json({
     success: false,
     message: error.message,

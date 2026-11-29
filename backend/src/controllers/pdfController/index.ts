@@ -19,7 +19,7 @@ function findChrome() {
     try {
       const resolved = execFileSync('which', [name], { encoding: 'utf8' }).trim();
       if (resolved && fs.existsSync(resolved)) return resolved;
-    } catch (error) {
+    } catch (error: any) {
       // ignore
     }
   }
@@ -32,10 +32,10 @@ const { useMoney, useDate } = require('@/settings');
 
 const pugFiles = ['invoice', 'offer', 'quote', 'payment'];
 
-require('dotenv').config({ path: '.env' });
-require('dotenv').config({ path: '.env.local' });
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', '.env.local') });
 
-exports.generatePdf = async (
+module.exports.generatePdf = async (
   modelName: any,
   info = { filename: 'pdf_file', format: 'A5', targetLocation: '' },
   result: any,
@@ -87,7 +87,7 @@ exports.generatePdf = async (
         settings.company_logo = settings.public_server_file + settings.company_logo;
       }
 
-      const htmlContent = pug.renderFile('src/pdf/' + modelName + '.pug', {
+      const htmlContent = pug.renderFile(path.join(__dirname, '../../pdf', modelName + '.pug'), {
         model: result,
         settings,
         translate,
@@ -124,7 +124,7 @@ exports.generatePdf = async (
         const timer = setTimeout(() => {
           try {
             child.kill('SIGKILL');
-          } catch (killError) {
+          } catch (killError: any) {
             // ignore
           }
           resolve();
@@ -146,13 +146,13 @@ exports.generatePdf = async (
 
       try {
         fs.unlinkSync(absoluteHtml);
-      } catch (cleanupError) {
+      } catch (cleanupError: any) {
         // ignore cleanup errors
       }
 
       if (callback) callback();
     }
-  } catch (error) {
+  } catch (error: any) {
     throw new Error(error);
   }
 };

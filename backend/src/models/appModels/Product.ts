@@ -77,7 +77,7 @@ const productSchema = new mongoose.Schema({
 });
 
 // availableQuantity = stockQuantity - reservedQuantity (what can be sold)
-productSchema.virtual('availableQuantity').get(function () {
+productSchema.virtual('availableQuantity').get(function (this: any) {
   return (this.stockQuantity || 0) - (this.reservedQuantity || 0);
 });
 

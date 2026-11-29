@@ -52,7 +52,7 @@ const setupStatus = async (req: any, res: any) => {
     // Try to connect once so status reflects reality.
     try {
       await connectDatabase();
-    } catch (error) {
+    } catch (error: any) {
       return res.status(503).json({
         success: false,
         result: {
@@ -161,7 +161,7 @@ const runSetup = async (req: any, res: any) => {
   if (!isConnected()) {
     try {
       await connectDatabase();
-    } catch (dbError) {
+    } catch (dbError: any) {
       return res.status(503).json({
         success: false,
         result: null,
@@ -185,7 +185,7 @@ const runSetup = async (req: any, res: any) => {
       },
       message: 'Successfully IDURAR App Setup',
     });
-  } catch (err) {
+  } catch (err: any) {
     if (err instanceof SetupError) {
       return res.status(statusByCode[err.code] || 500).json({
         success: false,

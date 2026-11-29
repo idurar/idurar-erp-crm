@@ -37,7 +37,7 @@ router.route('/:subPath/:directory/:file').get(function (req: any, res: any) {
         });
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     return res.status(503).json({
       success: false,
       result: null,

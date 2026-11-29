@@ -21,8 +21,8 @@ const resolveControllerEntry = (controllerName: any) => {
 };
 
 const appControllers = () => {
-  const controllers = {};
-  const hasCustomControllers = [];
+  const controllers: Record<string, any> = {};
+  const hasCustomControllers: string[] = [];
 
   controllerDirectories.forEach((controllerName: any) => {
     try {
@@ -32,7 +32,7 @@ const appControllers = () => {
         hasCustomControllers.push(controllerName);
         controllers[controllerName] = customController;
       }
-    } catch (err) {
+    } catch (err: any) {
       throw new Error(err.message);
     }
   });

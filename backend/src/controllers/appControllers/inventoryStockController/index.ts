@@ -36,7 +36,7 @@ function modelController() {
         result,
         message: 'Inventory stock adjusted successfully',
       });
-    } catch (error) {
+    } catch (error: any) {
       if (error.code === 'INSUFFICIENT_STOCK') {
         return res.status(400).json({
           success: false,
@@ -188,7 +188,7 @@ function modelController() {
 
     // Regular find (no product name search needed)
     const fieldsArray = req.query.fields ? req.query.fields.split(',') : [];
-    let fields;
+    let fields: any;
     fields = fieldsArray.length === 0 ? {} : { $or: [] };
 
     for (const field of fieldsArray) {
@@ -289,7 +289,7 @@ function modelController() {
     }
 
     // Direct field search
-    const fields = { $or: [] };
+    const fields: { $or: any[] } = { $or: [] };
     for (const field of fieldsArray) {
       fields.$or.push({ [field]: { $regex: new RegExp(q, 'i') } });
     }

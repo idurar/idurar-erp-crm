@@ -11,7 +11,7 @@ const paginatedList = async (req: any, res: any) => {
 
   const fieldsArray = req.query.fields ? req.query.fields.split(',') : [];
 
-  let fields;
+  let fields: any;
 
   fields = fieldsArray.length === 0 ? {} : { $or: [] };
 

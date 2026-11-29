@@ -56,7 +56,7 @@ const isValidAuthToken = async (req: any, res: any, next: any, { userModel, jwtS
       req[reqUserName] = user;
       next();
     }
-  } catch (error) {
+  } catch (error: any) {
     return res.status(500).json({
       success: false,
       result: null,

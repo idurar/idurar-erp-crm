@@ -53,7 +53,7 @@ const remove = async (req: any, res: any) => {
             createdBy: req.admin._id,
           });
         }
-      } catch (error) {
+      } catch (error: any) {
         // Stock reversal failures should not block invoice deletion; record and continue.
         console.error('Stock reversal failed on invoice delete:', error.message);
       }

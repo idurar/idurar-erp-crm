@@ -1,7 +1,10 @@
-require('dotenv').config({ path: '.env' });
-require('dotenv').config({ path: '.env.local' });
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env.local') });
 
 const mongoose = require('mongoose');
+
+require('../registerAliases');
 
 async function deleteData() {
   if (!process.env.DATABASE) {
@@ -22,7 +25,7 @@ async function deleteData() {
     console.log('👍 Admin and Settings deleted. To set up again, run\n\n\t npm run setup\n');
     await mongoose.disconnect();
     process.exit(0);
-  } catch (error) {
+  } catch (error: any) {
     const isConnectionError =
       error.name === 'MongoServerSelectionError' ||
       error.message.includes('ECONNREFUSED') ||

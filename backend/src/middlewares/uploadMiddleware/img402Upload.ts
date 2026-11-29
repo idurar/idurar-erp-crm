@@ -45,7 +45,7 @@ const img402Upload = ({ fileType = 'image', fieldName = 'settingValue' } = {}) =
         req.body = req.body || {};
         req.body[fieldName] = data.url;
         return next();
-      } catch (error) {
+      } catch (error: any) {
         return next(error);
       }
     });

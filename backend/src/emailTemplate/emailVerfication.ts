@@ -1,4 +1,4 @@
-exports.passwordVerfication = ({
+module.exports.passwordVerfication = ({
   title = 'Reset your Password',
   name = '',
   link = '',

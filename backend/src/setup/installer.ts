@@ -23,7 +23,7 @@ class SetupError extends Error {
 
 const isInstalled = async () => (await Admin.countDocuments({})) > 0;
 
-function loadDefaultSettings(overrides = {}) {
+function loadDefaultSettings(overrides: Record<string, any> = {}) {
   const files = globSync('**/*.json', { cwd: SETTINGS_DIR, absolute: true });
   if (files.length === 0) {
     throw new SetupError('SETTINGS_DIR_MISSING', `No default settings files found in ${SETTINGS_DIR}.`);
@@ -35,7 +35,7 @@ function loadDefaultSettings(overrides = {}) {
     let content;
     try {
       content = JSON.parse(fs.readFileSync(file, 'utf-8'));
-    } catch (error) {
+    } catch (error: any) {
       throw new SetupError('SETTINGS_UNREADABLE', `Cannot read ${path.basename(file)}: ${error.message}`);
     }
     const items = Array.isArray(content) ? content : [];
@@ -64,7 +64,7 @@ async function acquireLock() {
 
   try {
     await attempt();
-  } catch (error) {
+  } catch (error: any) {
     if (error.code !== 11000) throw error;
     const stale = await locks.deleteOne({
       _id: 'install',
@@ -107,7 +107,7 @@ async function install({
   });
 
   const release = await acquireLock();
-  const created = { admin: null, password: null, settings: [] };
+  const created: any = { admin: null, password: null, settings: [] };
 
   try {
     if (await isInstalled()) {
@@ -127,11 +127,11 @@ async function install({
     created.settings = await Setting.insertMany(settingData);
 
     return { adminId: created.admin._id, settingsCount: created.settings.length };
-  } catch (error) {
+  } catch (error: any) {
     // Undo partial writes so a retry starts from a clean database.
     await Promise.allSettled([
       created.settings.length &&
-        Setting.deleteMany({ _id: { $in: created.settings.map((s) => s._id) } }),
+        Setting.deleteMany({ _id: { $in: created.settings.map((s: any) => s._id) } }),
       created.password && AdminPassword.deleteOne({ _id: created.password._id }),
       created.admin && Admin.deleteOne({ _id: created.admin._id }),
     ]);
