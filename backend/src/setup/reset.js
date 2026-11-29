@@ -23,7 +23,20 @@ async function deleteData() {
     await mongoose.disconnect();
     process.exit(0);
   } catch (error) {
-    console.error('🚫 Reset failed:', error.message);
+    const isConnectionError =
+      error.name === 'MongoServerSelectionError' ||
+      error.message.includes('ECONNREFUSED') ||
+      error.message.includes('failed to connect');
+
+    if (isConnectionError) {
+      console.error(
+        '🚫 Reset failed: cannot connect to MongoDB. Make sure MongoDB is running and your DATABASE url in backend/.env is correct.',
+      );
+      console.error(`   DATABASE = ${process.env.DATABASE}`);
+      console.error(`   Original error: ${error.message}`);
+    } else {
+      console.error('🚫 Reset failed:', error.message);
+    }
     process.exit(1);
   }
 }

@@ -1,13 +1,27 @@
 import { useEffect, useState } from 'react';
 
 import { useNavigate } from 'react-router-dom';
-import { Form, Input, Button, Select, Steps, Alert, Typography, Space } from 'antd';
+import {
+  Form,
+  Input,
+  Button,
+  Select,
+  Alert,
+  Typography,
+  Space,
+  Spin,
+} from 'antd';
 import useLanguage from '@/locale/useLanguage';
 
 import AuthModule from '@/modules/AuthModule';
 import { request } from '@/request';
 
 const { Title, Text } = Typography;
+
+const STATUS_NOT_CONFIGURED = 'not_configured';
+const STATUS_NOT_CONNECTED = 'not_connected';
+const STATUS_INSTALLED = 'installed';
+const STATUS_READY = 'ready';
 
 export default function Setup() {
   const translate = useLanguage();
@@ -16,29 +30,60 @@ export default function Setup() {
   const [current, setCurrent] = useState(0);
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
-  const [installed, setInstalled] = useState(false);
-  const [needsDatabaseUrl, setNeedsDatabaseUrl] = useState(true);
+  const [status, setStatus] = useState(null);
+  const [connectionError, setConnectionError] = useState(null);
   const [error, setError] = useState(null);
+
+  const checkStatus = async () => {
+    setChecking(true);
+    setError(null);
+    try {
+      const res = await request.setupStatus();
+      if (res?.result) {
+        const { installed, configured, connected, connectionError } = res.result;
+        setConnectionError(connectionError || null);
+
+        if (installed) {
+          setStatus(STATUS_INSTALLED);
+          navigate('/login', { replace: true, state: { alreadyInstalled: true } });
+          return;
+        }
+        if (!configured) {
+          setStatus(STATUS_NOT_CONFIGURED);
+          return;
+        }
+        if (!connected) {
+          setStatus(STATUS_NOT_CONNECTED);
+          return;
+        }
+        setStatus(STATUS_READY);
+      } else {
+        setStatus(STATUS_NOT_CONFIGURED);
+        setConnectionError('Unable to reach the setup API. Is the backend server running?');
+      }
+    } catch (err) {
+      setStatus(STATUS_NOT_CONFIGURED);
+      setConnectionError('Unable to reach the setup API. Is the backend server running?');
+    } finally {
+      setChecking(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      const res = await request.setupStatus();
-      if (cancelled) return;
-      if (res?.result) setNeedsDatabaseUrl(!!res.result.needsDatabaseUrl);
-      if (res && res.result && res.result.installed) {
-        setInstalled(true);
-        navigate('/login', { replace: true, state: { alreadyInstalled: true } });
-      }
-      setChecking(false);
-    })();
+    if (!cancelled) {
+      checkStatus();
+    }
     return () => {
       cancelled = true;
     };
-  }, [navigate]);
+  }, []);
+
+  const retry = () => {
+    checkStatus();
+  };
 
   const onFinish = async () => {
-    // Fields from earlier steps are unmounted, so read the whole store.
     const values = form.getFieldsValue(true);
     setLoading(true);
     setError(null);
@@ -49,32 +94,95 @@ export default function Setup() {
       confirmPassword: values.confirmPassword,
       companyName: values.companyName,
       country: values.country,
-      databaseUrl: values.databaseUrl,
       timezone: values.timezone,
       language: values.language,
       currency: values.currency,
     };
-    const res = await request.setup({ jsonData });
-    setLoading(false);
-    if (res && res.success) {
-      navigate('/login', { replace: true, state: { setupComplete: true } });
-    } else {
-      setError((res && (res.errorMessage || res.message)) || 'Setup failed.');
+    try {
+      const res = await request.setup({ jsonData });
+      setLoading(false);
+      if (res && res.success) {
+        navigate('/login', { replace: true, state: { setupComplete: true } });
+      } else {
+        setError((res && (res.errorMessage || res.message)) || 'Setup failed.');
+      }
+    } catch (err) {
+      setLoading(false);
+      setError(err && err.message ? err.message : 'Setup failed.');
     }
   };
 
   if (checking) {
-    return <div style={{ padding: 40, textAlign: 'center' }}>Checking installation...</div>;
+    return (
+      <div style={{ padding: 40, textAlign: 'center' }}>
+        <Spin size="large" />
+        <p style={{ marginTop: 16 }}>Checking installation status…</p>
+      </div>
+    );
   }
 
-  if (installed) {
+  // Already installed → redirect handled above, but render nothing as fallback.
+  if (status === STATUS_INSTALLED) {
     return null;
   }
 
+  // Not configured → DATABASE env missing. Tell the developer what to do.
+  if (status === STATUS_NOT_CONFIGURED) {
+    return (
+      <div style={{ padding: 40, maxWidth: 560, margin: '0 auto' }}>
+        <Alert
+          type="error"
+          message="Database not configured"
+          description={
+            <>
+              <p>The <code>DATABASE</code> environment variable is not set.</p>
+              <p>Add it to <code>backend/.env</code> or the server environment, then restart the backend:</p>
+              <pre style={{ margin: '12px 0', padding: 12, background: '#f6f8fa', borderRadius: 4, overflow: 'auto' }}>
+                DATABASE = "mongodb://localhost:27017/idurar"
+              </pre>
+              <p>After setting it, restart the backend and click <strong>Retry</strong>.</p>
+            </>
+          }
+          showIcon
+        />
+        <Space style={{ marginTop: 24 }}>
+          <Button type="primary" onClick={retry}>
+            Retry
+          </Button>
+        </Space>
+      </div>
+    );
+  }
+
+  // Configured but not connected → MongoDB not reachable.
+  if (status === STATUS_NOT_CONNECTED) {
+    return (
+      <div style={{ padding: 40, maxWidth: 560, margin: '0 auto' }}>
+        <Alert
+          type="error"
+          message="Cannot connect to MongoDB"
+          description={
+            <>
+              <p>The <code>DATABASE</code> url is set, but the backend cannot connect to MongoDB.</p>
+              {connectionError && <p>{connectionError}</p>}
+              <p>Make sure MongoDB is running and the DATABASE url in <code>backend/.env</code> is correct.</p>
+            </>
+          }
+          showIcon
+        />
+        <Space style={{ marginTop: 24 }}>
+          <Button type="primary" onClick={retry}>
+            Retry
+          </Button>
+        </Space>
+      </div>
+    );
+  }
+
+  // Ready → show the 2-step setup form.
   const steps = [
     { title: translate('owner_account') },
     { title: translate('organization') },
-    { title: translate('review') },
   ];
 
   const FormContainer = () => (
@@ -83,19 +191,6 @@ export default function Setup() {
 
       {current === 0 && (
         <>
-          {needsDatabaseUrl && (
-            <Form.Item
-              name="databaseUrl"
-              label={translate('mongodb_url')}
-              rules={[
-                { required: true },
-                { pattern: /^mongodb(\+srv)?:\/\//, message: 'Invalid MongoDB URL format' },
-              ]}
-              extra="Not stored on disk. Also set it as the DATABASE environment variable."
-            >
-              <Input placeholder="mongodb+srv://user:pass@host/dbname" />
-            </Form.Item>
-          )}
           <Form.Item name="name" label={translate('full_name')} rules={[{ required: true }]}>
             <Input />
           </Form.Item>
@@ -162,13 +257,7 @@ export default function Setup() {
         </>
       )}
 
-      {current === 2 && (
-        <Space direction="vertical">
-          <Text>{translate('review')}</Text>
-        </Space>
-      )}
-
-      <Space style={{ marginTop: 16 }}>
+      <Space style={{ marginTop: 24 }}>
         {current > 0 && (
           <Button onClick={() => setCurrent(current - 1)}>{translate('back')}</Button>
         )}
@@ -178,7 +267,7 @@ export default function Setup() {
           </Button>
         )}
         {current === steps.length - 1 && (
-          <Button type="primary" htmlType="submit" loading={loading}>
+          <Button type="primary" htmlType="submit" loading={loading} disabled={loading}>
             {translate('initialize')}
           </Button>
         )}

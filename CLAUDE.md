@@ -12,7 +12,7 @@ This file is the project instruction set for AI assistants (Claude Code and simi
   - Backend: Node 20, Express 4, Mongoose 8, Joi, JWT + bcryptjs, Pug + `html-pdf`, multer/express-fileupload. `@` alias → `src`.
   - Frontend: React 18, Vite 5, Ant Design 5, Redux Toolkit, React Router 6, `react-quill`.
 - **Ports:** SPA `:3000`, API `:8888`.
-- **Default login (setup):** `admin@admin.com` / `admin123` — change immediately; demo guard blocks password change while email is the default.
+- **Default login (setup):** `admin@admin.com` / `admin123` (CLI setup) or the credentials you entered in the setup wizard — change immediately; demo guard blocks password change while email is the default. See `doc/00-first-time-setup.md`.
 - **Trust boundary:** only `/api/login`, `/api/forgetpassword`, `/api/resetpassword`, `/public/*`, `/download/*` are unauthenticated. Everything else under `/api` goes through `isValidAuthToken`.
 
 **Design rule:** never advertise multi-tenancy or role-based access. If the owner asks for staff/multi-business, implement it deliberately (see `doc/07-authentication-and-security.md` §6) — do not assume it exists.
@@ -27,8 +27,8 @@ cd backend
 npm install
 npm run dev        # nodemon, API :8888, ignores public/
 npm run start      # node src/server.js
-npm run setup      # creates owner + settings (see caveat)
-npm run reset      # destructive: deletes admin/password/settings
+npm run setup      # creates owner + settings (see `doc/00-first-time-setup.md`)
+npm run reset      # destructive: deletes admin/password/settings (see `doc/00-first-time-setup.md`)
 
 # Frontend
 cd frontend
@@ -38,7 +38,7 @@ npm run build
 npm run lint
 ```
 
-**Caveat:** `npm run setup`/`reset` require `PaymentMode` and `Taxes` models that are absent in this snapshot, and `npm run upgrade` points to a missing script. Test setup on a scratch DB first. See `doc/12-troubleshooting-and-known-gaps.md`.
+**Caveat:** `npm run setup`/`reset` require `PaymentMode` and `Taxes` models that are absent in this snapshot, and `npm run upgrade` points to a missing script. Test setup on a scratch DB first. See `doc/00-first-time-setup.md` for the full setup flow and `doc/12-troubleshooting-and-known-gaps.md` for known gaps.
 
 **Env precedence:** backend loads `.env` first, then `.env.local` (dotenv does not overwrite), so `.env` wins on duplicate keys; `.env.local` only fills missing keys. Frontend uses Vite build-time `VITE_*` vars.
 
@@ -368,14 +368,18 @@ const items = [
 ## 9. Solo-owner operations (daily/weekly/monthly)
 
 ### First-time setup
+
+See `doc/00-first-time-setup.md` for the complete flow. Summary:
+
 1. Create MongoDB DB/cluster, note URI, whitelist IP (Atlas).
-2. Set `DATABASE` in `backend/.env` (or `.env.local`) and strong `JWT_SECRET`.
-3. Install + init:
-   ```bash
-   cd backend && npm install && npm run setup && npm run dev
-   cd frontend && npm install && npm run dev
-   ```
-4. Default login `admin@admin.com` / `admin123`. Change immediately. Password changes rejected while email is default; first change email in profile, use `/api/resetpassword`, or edit `AdminPassword`, then remove demo guard. Clear `loggedSessions` or rotate `JWT_SECRET` to invalidate old tokens. Remove hard-coded demo values from `frontend/src/pages/Login.jsx` and placeholders in `frontend/src/forms/LoginForm.jsx`.
+2. Set `DATABASE` in `backend/.env` (or server env) and strong `JWT_SECRET`. `DATABASE` is **required** — the backend returns `503` on API calls until it is set and MongoDB is reachable.
+3. Start the backend (`cd backend && npm run dev`).
+4. Open the frontend (`http://localhost:3000`). If no owner exists, the setup wizard appears (2 steps: owner account → organization). The wizard does **not** ask for a MongoDB URL — that comes from `DATABASE` env only.
+5. Log in with the credentials you entered (wizard) or `admin@admin.com` / `admin123` (CLI setup). Change immediately.
+
+Alternatively, run headless CLI setup: `cd backend && npm run setup`.
+
+Default login `admin@admin.com` / `admin123`. Change immediately. Password changes rejected while email is default; first change email in profile, use `/api/resetpassword`, or edit `AdminPassword`, then remove demo guard. Clear `loggedSessions` or rotate `JWT_SECRET` to invalidate old tokens. Remove hard-coded demo values from `frontend/src/pages/Login.jsx` and placeholders in `frontend/src/forms/LoginForm.jsx`.
 
 ### Daily workflow
 | Task | UI path | Underneath |
@@ -533,7 +537,7 @@ When you change a convention, update the matching doc in the same commit:
 | `router/routes.jsx`, `CrudModule`, `DynamicForm`, Redux slices | `04`, `05`, `08` |
 | Mongoose schemas, default settings JSON | `06` |
 | Auth/session/token handling | `07` |
-| Setup/reset/env/deploy scripts | `10`, `11`, `12` |
+| Setup/reset/env/deploy scripts | `00`, `10`, `11`, `12` |
 
 ---
 

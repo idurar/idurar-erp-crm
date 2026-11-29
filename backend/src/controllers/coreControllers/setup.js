@@ -5,34 +5,66 @@ const {
   isConfigured,
   isConfiguredByEnv,
   isValidDatabaseUrl,
+  getLastConnectionError,
   connectDatabase,
 } = require('@/config/database');
 
 const appInfo = { name: 'IDURAR', version: '4.1.0' };
 
+const errorFor = (error) => {
+  if (!error) return 'Unknown error.';
+  if (error.name === 'MongoServerSelectionError') {
+    return 'Cannot connect to MongoDB. Make sure MongoDB is running and your DATABASE url in backend/.env is correct.';
+  }
+  if (error.message && error.message.includes('ECONNREFUSED')) {
+    return 'Connection refused. Make sure MongoDB is running and reachable at the configured DATABASE url.';
+  }
+  if (error.message && error.message.includes('failed to connect')) {
+    return 'Failed to connect to MongoDB. Check your DATABASE url and network.';
+  }
+  if (error.message && error.message.includes('Invalid DATABASE')) {
+    return 'Invalid DATABASE url. Use mongodb:// or mongodb+srv://.';
+  }
+  return error.message || 'Unexpected error.';
+};
+
 const setupStatus = async (req, res) => {
-  if (!isConfigured()) {
+  const configured = isConfigured();
+
+  if (!configured) {
     return res.status(200).json({
       success: true,
       result: {
         installed: false,
         configured: false,
-        needsDatabaseUrl: true,
         connected: false,
+        needsDatabaseUrl: true,
+        connectionError: 'DATABASE environment variable is not set.',
         app: appInfo,
       },
       message: 'MongoDB URL required',
     });
   }
 
+  const lastError = getLastConnectionError();
+
   if (!isConnected()) {
+    // Try to connect once so status reflects reality.
     try {
       await connectDatabase();
     } catch (error) {
       return res.status(503).json({
         success: false,
-        result: { installed: false, configured: true, connected: false, app: appInfo },
-        message: `Cannot connect to MongoDB: ${error.message}`,
+        result: {
+          installed: false,
+          configured: true,
+          connected: false,
+          needsDatabaseUrl: false,
+          connectionError: errorFor(error),
+          databaseUrl: getDatabaseUrlSafe(),
+          app: appInfo,
+        },
+        message: 'Cannot connect to MongoDB',
       });
     }
   }
@@ -40,14 +72,34 @@ const setupStatus = async (req, res) => {
   const installed = await isInstalled();
   return res.status(200).json({
     success: true,
-    result: { installed, configured: true, connected: true, app: appInfo },
+    result: {
+      installed,
+      configured: true,
+      connected: isConnected(),
+      needsDatabaseUrl: false,
+      connectionError: null,
+      app: appInfo,
+    },
     message: 'Setup status',
   });
 };
 
+const getDatabaseUrlSafe = () => {
+  const url = String(process.env.DATABASE || '').trim();
+  if (!url) return '';
+  // Mask credentials in logs/responses: mongodb+srv://user:PASS@host/db
+  return url.replace(/:\/\/([^:]+):([^@]+)@/, '://$1:****@');
+};
+
 const schema = Joi.object({
-  name: Joi.string().trim().min(1).max(120).required(),
-  email: Joi.string().email({ tlds: { allow: true } }).lowercase().trim().required(),
+  name: Joi.string().trim().min(1).max(120).required().messages({
+    'string.empty': 'Full name is required.',
+    'any.required': 'Full name is required.',
+  }),
+  email: Joi.string().email({ tlds: { allow: true } }).lowercase().trim().required().messages({
+    'string.email': 'Please enter a valid email address.',
+    'any.required': 'Email is required.',
+  }),
   password: Joi.string()
     .min(8)
     .max(128)
@@ -57,16 +109,17 @@ const schema = Joi.object({
     .messages({
       'string.pattern.name': 'Password must contain at least one {#name} character.',
       'string.min': 'Password must be at least 8 characters.',
+      'any.required': 'Password is required.',
     }),
   confirmPassword: Joi.string().valid(Joi.ref('password')).required().messages({
     'any.only': 'Passwords do not match.',
+    'any.required': 'Please confirm your password.',
   }),
   companyName: Joi.string().trim().max(160).allow(''),
   country: Joi.string().trim().max(80).allow(''),
   timezone: Joi.string().trim().max(80).allow(''),
   language: Joi.string().trim().max(20).allow(''),
   currency: Joi.string().trim().max(10).allow(''),
-  databaseUrl: Joi.string().trim().allow(''),
 });
 
 const statusByCode = { ALREADY_INSTALLED: 409, IN_PROGRESS: 409 };
@@ -82,33 +135,40 @@ const runSetup = async (req, res) => {
     });
   }
 
-  const { databaseUrl, ...installData } = value;
-  // An env DATABASE always wins; the wizard URL is only for servers without one.
-  const urlToUse = isConfiguredByEnv() ? '' : databaseUrl;
+  const installData = value;
 
-  if (!isConfigured() && !urlToUse) {
-    return res.status(400).json({
+  if (!isConfigured()) {
+    return res.status(503).json({
       success: false,
       result: null,
-      message: 'MongoDB URL is required.',
+      configured: false,
+      message:
+        'DATABASE environment variable is not set. Add it to backend/.env or the server environment, then restart the server.',
     });
   }
-  if (urlToUse && !isValidDatabaseUrl(urlToUse)) {
-    return res.status(400).json({
+
+  // Validate DATABASE url format before attempting to connect.
+  const databaseUrl = String(process.env.DATABASE || '').trim();
+  if (!isValidDatabaseUrl(databaseUrl)) {
+    return res.status(503).json({
       success: false,
       result: null,
-      message: 'Invalid MongoDB URL. Use mongodb:// or mongodb+srv://.',
+      configured: true,
+      message: 'Invalid DATABASE url. Use mongodb:// or mongodb+srv:// (e.g. mongodb://localhost:27017/idurar).',
     });
   }
 
   if (!isConnected()) {
     try {
-      await connectDatabase(urlToUse);
+      await connectDatabase();
     } catch (dbError) {
       return res.status(503).json({
         success: false,
         result: null,
-        message: `Cannot connect to MongoDB: ${dbError.message}`,
+        configured: true,
+        connected: false,
+        connectionError: errorFor(dbError),
+        message: 'Cannot connect to MongoDB. Make sure MongoDB is running and your DATABASE url is correct.',
       });
     }
   }
@@ -119,9 +179,9 @@ const runSetup = async (req, res) => {
       success: true,
       result: {
         installed: true,
-        warnings: isConfiguredByEnv()
-          ? []
-          : ['Set the DATABASE environment variable, or the app cannot reconnect after a restart.'],
+        configured: true,
+        connected: true,
+        warnings: [],
       },
       message: 'Successfully IDURAR App Setup',
     });

@@ -7,7 +7,7 @@ import { AppContextProvider } from '@/context/appContext';
 import PageLoader from '@/components/PageLoader';
 import AuthRouter from '@/router/AuthRouter';
 import Localization from '@/locale/Localization';
-import { notification } from 'antd';
+import { Alert, Button } from 'antd';
 import { request } from '@/request';
 
 const ErpApp = lazy(() => import('./ErpApp'));
@@ -26,15 +26,61 @@ export default function IdurarOs() {
   const { isLoggedIn } = useSelector(selectAuth);
   const navigate = useNavigate();
   const [installChecked, setInstallChecked] = useState(false);
+  const [setupError, setSetupError] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const res = await request.setupStatus();
-      if (cancelled) return;
-      const isInstalled = !!(res && res.result && res.result.installed);
-      setInstallChecked(true);
-      if (!isInstalled) navigate('/setup', { replace: true });
+      try {
+        const res = await request.setupStatus();
+        if (cancelled) return;
+
+        // errorHandler returns { success: false, result: null, message } on network/server errors.
+        if (!res || !res.success) {
+          setInstallChecked(true);
+          setSetupError({
+            type: 'unreachable',
+            message: res?.message || 'Unable to reach the backend setup API. Make sure the backend server is running.',
+          });
+          return;
+        }
+
+        const result = res.result || {};
+        const installed = !!result.installed;
+        const configured = result.configured;
+        const connected = result.connected;
+
+        setInstallChecked(true);
+
+        if (installed) {
+          return;
+        }
+
+        if (!configured) {
+          setSetupError({
+            type: 'not_configured',
+            message: result.connectionError || 'DATABASE environment variable is not set.',
+          });
+          return;
+        }
+
+        if (!connected) {
+          setSetupError({
+            type: 'not_connected',
+            message: result.connectionError || 'Cannot connect to MongoDB.',
+          });
+          return;
+        }
+
+        navigate('/setup', { replace: true });
+      } catch (err) {
+        if (cancelled) return;
+        setInstallChecked(true);
+        setSetupError({
+          type: 'unreachable',
+          message: 'Unable to reach the backend setup API. Make sure the backend server is running.',
+        });
+      }
     })();
     return () => {
       cancelled = true;
@@ -42,45 +88,29 @@ export default function IdurarOs() {
   }, [navigate]);
 
   console.log(
-    '🚀 Welcome to IDURAR ERP CRM! Did you know that we also offer commercial customization services? Contact us at hello@idurarapp.com for more information.'
+    '🚀 Welcome to IDURAR ERP CRM! Did you know that we also offer commercial customization services? Contact us at hello@idurarapp.com for more information.',
   );
-
-  // // Online state
-  // const [isOnline, setIsOnline] = useState(navigator.onLine);
-
-  // useEffect(() => {
-  //   // Update network status
-  //   const handleStatusChange = () => {
-  //     setIsOnline(navigator.onLine);
-  //     if (!isOnline) {
-  //       console.log('🚀 ~ useEffect ~ navigator.onLine:', navigator.onLine);
-  //       notification.config({
-  //         duration: 20,
-  //         maxCount: 1,
-  //       });
-  //       // Code to execute when there is internet connection
-  //       notification.error({
-  //         message: 'No internet connection',
-  //         description: 'Cannot connect to the Internet, Check your internet network',
-  //       });
-  //     }
-  //   };
-
-  //   // Listen to the online status
-  //   window.addEventListener('online', handleStatusChange);
-
-  //   // Listen to the offline status
-  //   window.addEventListener('offline', handleStatusChange);
-
-  //   // Specify how to clean up after this effect for performance improvment
-  //   return () => {
-  //     window.removeEventListener('online', handleStatusChange);
-  //     window.removeEventListener('offline', handleStatusChange);
-  //   };
-  // }, [navigator.onLine]);
 
   if (!installChecked) {
     return <PageLoader />;
+  }
+
+  if (setupError) {
+    return (
+      <div style={{ padding: 40, maxWidth: 560, margin: '0 auto', textAlign: 'center' }}>
+        <Alert
+          type="error"
+          message={setupError.type === 'unreachable' ? 'Backend unreachable' : 'Setup not ready'}
+          description={setupError.message}
+          showIcon
+        />
+        {(setupError.type === 'not_configured' || setupError.type === 'not_connected') && (
+          <Button type="primary" onClick={() => window.location.reload()} style={{ marginTop: 16 }}>
+            Retry
+          </Button>
+        )}
+      </div>
+    );
   }
 
   if (!isLoggedIn)

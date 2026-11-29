@@ -19,18 +19,6 @@
   },
   {
     "setupCategory": "setup_config",
-    "setupKey": "DATABASE",
-    "setupValue": "",
-    "valueType": "string"
-  },
-  {
-    "setupCategory": "setup_config",
-    "setupKey": "JWT_SECRET",
-    "setupValue": "your_jwt_secret",
-    "valueType": "string"
-  },
-  {
-    "setupCategory": "setup_config",
     "setupKey": "idurar_app_domain",
     "setupValue": "",
     "valueType": "string"

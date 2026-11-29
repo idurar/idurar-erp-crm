@@ -3,31 +3,42 @@ const mongoose = require('mongoose');
 const MONGO_URI_PATTERN = /^mongodb(\+srv)?:\/\//;
 
 let activeConnectionPromise = null;
-let runtimeUrl = '';
+let lastConnectionError = null;
 
-// DATABASE should come from the environment. App Platform wipes the local
-// filesystem on every deploy, so a URL entered in the setup wizard is kept in
-// memory only and must be copied into the DATABASE env var.
-const getDatabaseUrl = () => String(process.env.DATABASE || runtimeUrl || '').trim();
+// DATABASE must always come from the environment (.env or server env). It is
+// never accepted from the setup wizard and never stored in the database.
+const getDatabaseUrl = () => String(process.env.DATABASE || '').trim();
 const isConfiguredByEnv = () => Boolean(String(process.env.DATABASE || '').trim());
-const isConfigured = () => Boolean(getDatabaseUrl());
+const isConfigured = isConfiguredByEnv;
 const isConnected = () => mongoose.connection.readyState === 1;
+const getLastConnectionError = () => lastConnectionError;
 
 const isValidDatabaseUrl = (uri) => MONGO_URI_PATTERN.test(String(uri || '').trim());
 
 async function connectDatabase(override) {
   const uri = String(override || getDatabaseUrl()).trim();
-  if (!uri) throw new Error('DATABASE environment variable is missing.');
-  if (!isValidDatabaseUrl(uri)) {
-    throw new Error('Invalid DATABASE. Use mongodb:// or mongodb+srv://.');
+  if (!uri) {
+    lastConnectionError = new Error('DATABASE environment variable is missing. Add it to backend/.env or the server environment.');
+    throw lastConnectionError;
   }
-  if (isConnected()) return mongoose.connection;
+  if (!isValidDatabaseUrl(uri)) {
+    lastConnectionError = new Error('Invalid DATABASE. Use mongodb:// or mongodb+srv://.');
+    throw lastConnectionError;
+  }
+  if (isConnected()) {
+    lastConnectionError = null;
+    return mongoose.connection;
+  }
 
   if (!activeConnectionPromise) {
     activeConnectionPromise = mongoose
       .connect(uri, { serverSelectionTimeoutMS: 10000 })
       .then(() => {
-        runtimeUrl = uri;
+        lastConnectionError = null;
+      })
+      .catch((error) => {
+        lastConnectionError = error;
+        throw error;
       })
       .finally(() => {
         activeConnectionPromise = null;
@@ -45,8 +56,10 @@ const requireDatabase = (req, res, next) => {
     result: null,
     message: configured
       ? 'Database is not connected yet. Please retry shortly.'
-      : 'DATABASE environment variable is not set.',
+      : 'DATABASE environment variable is not set. Add it to backend/.env or the server environment.',
     setupRequired: !configured,
+    connected: false,
+    configured,
   });
 };
 
@@ -55,6 +68,7 @@ module.exports = {
   isConfiguredByEnv,
   isValidDatabaseUrl,
   isConnected,
+  getLastConnectionError,
   connectDatabase,
   requireDatabase,
 };

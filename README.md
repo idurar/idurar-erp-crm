@@ -83,6 +83,7 @@ Advanced, implementation-level documentation for developers who need to **extend
 
 | If you want to… | Read |
 | --- | --- |
+| **First-time setup (DATABASE env, wizard, CLI, reset)** | [00-first-time-setup.md](./doc/00-first-time-setup.md) |
 | Understand the whole system in 20 minutes | [01-architecture.md](./doc/01-architecture.md) |
 | Change or add backend behaviour | [02-backend-development.md](./doc/02-backend-development.md) |
 | Know the exact HTTP API | [03-backend-api-reference.md](./doc/03-backend-api-reference.md) |

@@ -24,6 +24,10 @@ const isInstalled = async () => (await Admin.countDocuments({})) > 0;
 
 function loadDefaultSettings(overrides = {}) {
   const files = globSync('**/*.json', { cwd: SETTINGS_DIR, absolute: true });
+  if (files.length === 0) {
+    throw new SetupError('SETTINGS_DIR_MISSING', `No default settings files found in ${SETTINGS_DIR}.`);
+  }
+
   const settings = [];
 
   for (const file of files) {
@@ -33,7 +37,14 @@ function loadDefaultSettings(overrides = {}) {
     } catch (error) {
       throw new SetupError('SETTINGS_UNREADABLE', `Cannot read ${path.basename(file)}: ${error.message}`);
     }
-    for (const item of Array.isArray(content) ? content : []) {
+    const items = Array.isArray(content) ? content : [];
+    if (items.length === 0) {
+      throw new SetupError('SETTINGS_EMPTY', `${path.basename(file)} contains no settings to seed.`);
+    }
+    for (const item of items) {
+      if (!item || !item.settingKey) {
+        throw new SetupError('SETTINGS_INVALID_KEY', `${path.basename(file)} has an item without settingKey.`);
+      }
       const value = overrides[item.settingKey];
       settings.push(value ? { ...item, settingValue: value } : { ...item });
     }
