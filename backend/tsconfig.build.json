@@ -2,5 +2,5 @@
   "extends": "./tsconfig.json",
   "compilerOptions": { "sourceMap": false },
   "include": ["src/**/*.ts", "src/**/*.js", "../shared/types/**/*.d.ts"],
-  "exclude": ["node_modules", "dist", "src/public", "src/**/*.test.ts", "test-chrome.js"]
+  "exclude": ["node_modules", "dist", "src/public", "src/**/*.test.ts", "test-chrome.ts"]
 }

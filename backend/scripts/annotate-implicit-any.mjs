@@ -17,7 +17,6 @@ const parseLine = (line) => {
     line: Number(match[2]),
     column: Number(match[3]),
     code: Number(match[4]),
-    message: match[5],
   };
 };
 
@@ -54,9 +53,8 @@ const scanIdentifier = (source, index) => {
   return length;
 };
 
-// Binding element diagnostics point at a name inside a destructuring pattern.
-// Annotate the whole pattern (`({ a, b }: any)`), not the individual element.
-const enclosingPatternEnd = (source, absolute) => {
+// Find the nearest enclosing `{...}` / `[...]` and its closing position.
+const enclosingPattern = (source, absolute) => {
   let depth = 0;
   for (let cursor = absolute; cursor >= 0; cursor -= 1) {
     const char = source[cursor];
@@ -69,7 +67,7 @@ const enclosingPatternEnd = (source, absolute) => {
         if (source[forward] === opening) inner += 1;
         if (source[forward] === closing) {
           inner -= 1;
-          if (inner === 0) return forward + 1;
+          if (inner === 0) return { start: cursor, end: forward + 1 };
         }
       }
       return null;
@@ -79,7 +77,15 @@ const enclosingPatternEnd = (source, absolute) => {
   return null;
 };
 
-const insertionPoint = (source, absolute) => {
+// A destructured function parameter is followed by `,`, `)`, `?` or `=`.
+const isParameterPattern = (source, end) => /^\s*(?:,|\)|\?|=)/.test(source.slice(end));
+
+const insertionPoint = (source, absolute, code) => {
+  const pattern = enclosingPattern(source, absolute);
+  if (code === 7031 && pattern && isParameterPattern(source, pattern.end)) {
+    return { index: pattern.end, suffix: 'any' };
+  }
+
   const lineStart = lineStartOffsets(source).findLast((offset) => offset <= absolute) ?? 0;
   const lineEnd = source.indexOf('\n', absolute);
   const line = source.slice(lineStart, lineEnd === -1 ? source.length : lineEnd);
@@ -92,15 +98,12 @@ const insertionPoint = (source, absolute) => {
     return { index: lineStart + index + scanIdentifier(source, lineStart + index), suffix: 'any[]' };
   }
 
-  if (line[index] === '{' || line[index] === '[') {
-    const end = enclosingPatternEnd(source, absolute);
-    return end === null ? null : { index: end, suffix: 'any' };
-  }
-
   return { index: absolute + scanIdentifier(source, absolute), suffix: 'any' };
 };
 
-const handledCodes = new Set([7005, 7006, 7031, 7034, 7041, 7042, 7044, 7045]);
+// Only missing-parameter diagnostics: 7006 is a plain parameter, 7031 a
+// destructuring binding element. Other codes point at usages, not declarations.
+const handledCodes = new Set([7006, 7031]);
 
 let totalInserted = 0;
 for (let pass = 0; pass < maxPasses; pass += 1) {
@@ -118,10 +121,9 @@ for (let pass = 0; pass < maxPasses; pass += 1) {
     const edits = [];
     for (const item of items) {
       const absolute = (offsets[item.line - 1] || 0) + item.column - 1;
-      const point = insertionPoint(source, absolute);
+      const point = insertionPoint(source, absolute, item.code);
       if (!point) continue;
-      const after = source.slice(point.index);
-      if (/^\s*[:?]/.test(after)) continue;
+      if (/^\s*[:?]/.test(source.slice(point.index))) continue;
       edits.push({ absolute: point.index, text: `: ${point.suffix}` });
     }
 

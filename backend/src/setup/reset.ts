@@ -1,0 +1,46 @@
+require('dotenv').config({ path: '.env' });
+require('dotenv').config({ path: '.env.local' });
+
+const mongoose = require('mongoose');
+
+async function deleteData() {
+  if (!process.env.DATABASE) {
+    console.error('🚫 DATABASE is not set. Add it to backend/.env or the environment.');
+    process.exit(1);
+  }
+  try {
+    await mongoose.connect(process.env.DATABASE, { serverSelectionTimeoutMS: 10000 });
+
+    const Admin = require('../models/coreModels/Admin');
+    const AdminPassword = require('../models/coreModels/AdminPassword');
+    const Setting = require('../models/coreModels/Setting');
+
+    await Admin.deleteMany();
+    await AdminPassword.deleteMany();
+    await Setting.deleteMany();
+    await mongoose.connection.collection('setup_lock').deleteMany({});
+    console.log('👍 Admin and Settings deleted. To set up again, run\n\n\t npm run setup\n');
+    await mongoose.disconnect();
+    process.exit(0);
+  } catch (error) {
+    const isConnectionError =
+      error.name === 'MongoServerSelectionError' ||
+      error.message.includes('ECONNREFUSED') ||
+      error.message.includes('failed to connect');
+
+    if (isConnectionError) {
+      console.error(
+        '🚫 Reset failed: cannot connect to MongoDB. Make sure MongoDB is running and your DATABASE url in backend/.env is correct.',
+      );
+      console.error(`   DATABASE = ${process.env.DATABASE}`);
+      console.error(`   Original error: ${error.message}`);
+    } else {
+      console.error('🚫 Reset failed:', error.message);
+    }
+    process.exit(1);
+  }
+}
+
+deleteData();
+
+export {};
