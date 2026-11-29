@@ -58,4 +58,7 @@ inventoryStockSchema.index({ product: 1, created: -1 });
 inventoryStockSchema.index({ referenceModel: 1, reference: 1 });
 
 inventoryStockSchema.plugin(require('mongoose-autopopulate'));
-module.exports = mongoose.model('InventoryStock', inventoryStockSchema);
+const InventoryStock: any = mongoose.model('InventoryStock', inventoryStockSchema);
+module.exports = InventoryStock;
+
+export {};

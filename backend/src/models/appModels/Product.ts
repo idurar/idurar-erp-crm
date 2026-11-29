@@ -86,4 +86,7 @@ productSchema.set('toJSON', { virtuals: true });
 productSchema.set('toObject', { virtuals: true });
 
 productSchema.plugin(require('mongoose-autopopulate'));
-module.exports = mongoose.model('Product', productSchema);
+const Product: any = mongoose.model('Product', productSchema);
+module.exports = Product;
+
+export {};

@@ -32,4 +32,7 @@ const schema = new mongoose.Schema({
 
 schema.plugin(require('mongoose-autopopulate'));
 
-module.exports = mongoose.model('Client', schema);
+const Client: any = mongoose.model('Client', schema);
+module.exports = Client;
+
+export {};

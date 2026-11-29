@@ -70,4 +70,7 @@ const uploadSchema = new mongoose.Schema({
   },
 });
 
-module.exports = mongoose.model('Upload ', uploadSchema);
+const Upload: any = mongoose.model('Upload ', uploadSchema);
+module.exports = Upload;
+
+export {};

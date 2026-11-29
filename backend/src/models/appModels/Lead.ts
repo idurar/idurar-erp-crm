@@ -44,4 +44,7 @@ const schema = new mongoose.Schema({
 
 schema.plugin(require('mongoose-autopopulate'));
 
-module.exports = mongoose.model('Lead', schema);
+const Lead: any = mongoose.model('Lead', schema);
+module.exports = Lead;
+
+export {};

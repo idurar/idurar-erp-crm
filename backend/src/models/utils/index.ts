@@ -12,8 +12,8 @@ const allModelFiles = globSync('**/*.{js,ts}', {
   ignore: ['utils/**'],
 });
 
-const modelNames = new Set();
-const seenByBasename = new Map();
+const modelNames = new Set<string>();
+const seenByBasename = new Map<string, string>();
 for (const filePath of allModelFiles) {
   const name = basename(filePath, extname(filePath));
   const previous = seenByBasename.get(name);
@@ -29,8 +29,8 @@ const appModelFiles = globSync('*.{js,ts}', {
   absolute: true,
 });
 
-const appModelNames = new Set(
-  appModelFiles.map((filePath) => basename(filePath, extname(filePath)))
+const appModelNames = new Set<string>(
+  appModelFiles.map((filePath: any) => String(basename(filePath, extname(filePath))))
 );
 // Preserve the previous glob order (reverse alphabetical) in the route table.
 const appModelNamesSorted = [...appModelNames].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
@@ -63,3 +63,5 @@ for (const fileNameWithoutExtension of appModelNamesSorted) {
 }
 
 module.exports = { constrollersList, appModelsList, modelsFiles, entityList, routesList };
+
+export {};

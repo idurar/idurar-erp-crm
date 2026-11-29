@@ -30,4 +30,7 @@ const productCategorySchema = new mongoose.Schema({
 });
 
 productCategorySchema.plugin(require('mongoose-autopopulate'));
-module.exports = mongoose.model('ProductCategory', productCategorySchema);
+const ProductCategory: any = mongoose.model('ProductCategory', productCategorySchema);
+module.exports = ProductCategory;
+
+export {};

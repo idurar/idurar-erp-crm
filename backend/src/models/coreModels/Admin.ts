@@ -34,4 +34,7 @@ const adminSchema = new Schema({
   },
 });
 
-module.exports = mongoose.model('Admin', adminSchema);
+const Admin: any = mongoose.model('Admin', adminSchema);
+module.exports = Admin;
+
+export {};

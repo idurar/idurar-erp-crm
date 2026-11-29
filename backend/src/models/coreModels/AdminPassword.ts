@@ -35,13 +35,16 @@ const AdminPasswordSchema = new Schema({
 
 // AdminPasswordSchema.index({ user: 1 });
 // generating a hash
-AdminPasswordSchema.methods.generateHash = function (salt, password) {
+AdminPasswordSchema.methods.generateHash = function (salt: any, password: any) {
   return bcrypt.hashSync(salt + password);
 };
 
 // checking if password is valid
-AdminPasswordSchema.methods.validPassword = function (salt, userpassword) {
+AdminPasswordSchema.methods.validPassword = function (salt: any, userpassword: any) {
   return bcrypt.compareSync(salt + userpassword, this.password);
 };
 
-module.exports = mongoose.model('AdminPassword', AdminPasswordSchema);
+const AdminPassword: any = mongoose.model('AdminPassword', AdminPasswordSchema);
+module.exports = AdminPassword;
+
+export {};

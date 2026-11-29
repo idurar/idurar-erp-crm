@@ -180,4 +180,7 @@ const invoiceSchema = new mongoose.Schema({
 });
 
 invoiceSchema.plugin(require('mongoose-autopopulate'));
-module.exports = mongoose.model('Invoice', invoiceSchema);
+const Invoice: any = mongoose.model('Invoice', invoiceSchema);
+module.exports = Invoice;
+
+export {};

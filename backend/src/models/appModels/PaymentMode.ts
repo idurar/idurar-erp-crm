@@ -31,4 +31,7 @@ const paymentModeSchema = new mongoose.Schema({
   },
 });
 
-module.exports = mongoose.model('PaymentMode', paymentModeSchema);
+const PaymentMode: any = mongoose.model('PaymentMode', paymentModeSchema);
+module.exports = PaymentMode;
+
+export {};

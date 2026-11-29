@@ -28,4 +28,7 @@ const schema = new mongoose.Schema({
   },
 });
 
-module.exports = mongoose.model('Taxes', schema);
+const Taxes: any = mongoose.model('Taxes', schema);
+module.exports = Taxes;
+
+export {};

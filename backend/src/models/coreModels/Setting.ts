@@ -37,4 +37,7 @@ const settingSchema = new mongoose.Schema({
   },
 });
 
-module.exports = mongoose.model('Setting', settingSchema);
+const Setting: any = mongoose.model('Setting', settingSchema);
+module.exports = Setting;
+
+export {};

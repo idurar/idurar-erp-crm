@@ -54,4 +54,7 @@ const paymentSchema = new mongoose.Schema({
   },
 });
 paymentSchema.plugin(require('mongoose-autopopulate'));
-module.exports = mongoose.model('Payment', paymentSchema);
+const Payment: any = mongoose.model('Payment', paymentSchema);
+module.exports = Payment;
+
+export {};
