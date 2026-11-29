@@ -295,4 +295,4 @@ Update these files in the same commit:
 - `Doc/06-data-model-and-settings.md` — schema table and settings keys.
 - `Doc/08-extend-entity-playbook.md` — if you established a new pattern.
 - `Doc/05-frontend-component-playbook.md` — if you added a new field type or module pattern.
-- `Doc/README.md` — if you added a new doc or major capability.
+- `README.md` (Documentation section) — if you added a new doc or major capability.

@@ -2,7 +2,7 @@
 
 This document records defects and boundary conditions in this repository snapshot (`4.1.0`, HEAD `e935dec1`). It is intentionally blunt: several checked-in paths do not work until you patch them. Deployment steps are in [11-deployment-operations.md](./11-deployment-operations.md); architecture boundaries are in [01-architecture.md](./01-architecture.md).
 
-> Rule: when a fix changes a convention or endpoint, update the matching doc in this set in the same commit (see [README.md](./README.md)).
+> Rule: when a fix changes a convention or endpoint, update the matching doc in this set in the same commit (see the Documentation section in [../README.md](../README.md)).
 
 ---
 
