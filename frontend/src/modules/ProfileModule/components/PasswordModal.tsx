@@ -15,9 +15,9 @@ const PasswordModal = () => {
 
   const [passForm] = Form.useForm();
 
-  const { onFetch } = useOnFetch();
+  const { onFetch }: any = useOnFetch();
 
-  const handelSubmit = (fieldsValue) => {
+  const handelSubmit = (fieldsValue: any) => {
     const entity = 'admin/profile/password/';
     const updateFn = async () => {
       return await request.patch({ entity, jsonData: fieldsValue });
@@ -59,8 +59,8 @@ const PasswordModal = () => {
             {
               required: true,
             },
-            ({ getFieldValue }) => ({
-              validator(_, value) {
+            ({ getFieldValue }: any) => ({
+              validator(_: any, value: any) {
                 if (!value || getFieldValue('password') === value) {
                   return Promise.resolve();
                 }

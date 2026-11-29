@@ -10,7 +10,7 @@ import { valueByString } from '@/utils/helpers';
 
 import useLanguage from '@/locale/useLanguage';
 
-export default function DeleteModal({ config }) {
+export default function DeleteModal({ config }: any) {
   const translate = useLanguage();
   let {
     entity,
@@ -18,15 +18,15 @@ export default function DeleteModal({ config }) {
     deleteMessage = translate('are_you_sure_you_want_to_delete'),
     modalTitle = translate('delete_confirmation'),
   } = config;
-  const dispatch = useDispatch();
-  const { current, isLoading, isSuccess } = useSelector(selectDeletedItem);
+  const dispatch: any = useDispatch();
+  const { current, isLoading, isSuccess }: any = useSelector(selectDeletedItem);
   const { state, crudContextAction } = useCrudContext();
   const { appContextAction } = useAppContext();
   const { panel, readBox } = crudContextAction;
   const { navMenu } = appContextAction;
   const { isModalOpen } = state;
   const { modal } = crudContextAction;
-  const [displayItem, setDisplayItem] = useState('');
+  const [displayItem, setDisplayItem]: any = useState('');
 
   useEffect(() => {
     if (isSuccess) {
@@ -36,7 +36,7 @@ export default function DeleteModal({ config }) {
       // dispatch(crud.resetAction({actionType:"delete"})); // check here maybe it wrong
     }
     if (current) {
-      let labels = deleteModalLabels.map((x) => valueByString(current, x)).join(' ');
+      let labels = deleteModalLabels.map((x: any) => valueByString(current, x)).join(' ');
 
       setDisplayItem(labels);
     }

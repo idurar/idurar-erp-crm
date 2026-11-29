@@ -3,7 +3,7 @@ import UpdateSettingModule from '../components/UpdateSettingModule';
 import SettingsForm from './SettingsForm';
 import useLanguage from '@/locale/useLanguage';
 
-export default function CompanySettingsModule({ config }) {
+export default function CompanySettingsModule({ config }: any) {
   const translate = useLanguage();
   return (
     <UpdateSettingModule config={config}>

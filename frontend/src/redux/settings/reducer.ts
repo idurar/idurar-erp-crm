@@ -1,6 +1,6 @@
 import * as actionTypes from './types';
 
-const INITIAL_SETTINGS_STATE = {
+const INITIAL_SETTINGS_STATE: Record<string, any> = {
   crm_settings: {},
   finance_settings: {},
   company_settings: {},
@@ -8,13 +8,13 @@ const INITIAL_SETTINGS_STATE = {
   money_format_settings: {},
 };
 
-const INITIAL_STATE = {
+const INITIAL_STATE: Record<string, any> = {
   result: INITIAL_SETTINGS_STATE,
   isLoading: false,
   isSuccess: false,
 };
 
-const settingsReducer = (state = INITIAL_STATE, action) => {
+const settingsReducer = (state: any = INITIAL_STATE, action: any): Record<string, any> => {
   const { payload = null } = action;
   switch (action.type) {
     case actionTypes.RESET_STATE:

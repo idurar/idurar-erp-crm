@@ -4,7 +4,7 @@ import useLanguage from '@/locale/useLanguage';
 
 // import photo from '@/style/images/photo.png';
 
-const beforeUpload = (file) => {
+const beforeUpload = (file: any) => {
   const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
   if (!isJpgOrPng) {
     message.error('You can only upload JPG/PNG file!');
@@ -22,7 +22,7 @@ export default function UploadImg() {
       name="file"
       label={translate('Upload Image')}
       valuePropName="fileList"
-      getValueFromEvent={(e) => e.fileList}
+      getValueFromEvent={(e: any) => e.fileList}
     >
       <Upload beforeUpload={beforeUpload}>
         <Button icon={<UploadOutlined />}>Click to Upload</Button>

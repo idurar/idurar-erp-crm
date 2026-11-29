@@ -23,10 +23,10 @@ const DefaultApp = () => (
 );
 
 export default function IdurarOs() {
-  const { isLoggedIn } = useSelector(selectAuth);
+  const { isLoggedIn }: any = useSelector(selectAuth);
   const navigate = useNavigate();
-  const [installChecked, setInstallChecked] = useState(false);
-  const [setupError, setSetupError] = useState(null);
+  const [installChecked, setInstallChecked]: any = useState(false);
+  const [setupError, setSetupError]: any = useState(null);
 
   useEffect(() => {
     let cancelled = false;

@@ -1,0 +1,100 @@
+taxes | Taxes | taxesController
+  POST /api/taxes/create
+  GET /api/taxes/read/:id
+  PATCH /api/taxes/update/:id
+  DELETE /api/taxes/delete/:id
+  GET /api/taxes/search
+  GET /api/taxes/list
+  GET /api/taxes/listAll
+  GET /api/taxes/filter
+  GET /api/taxes/summary
+quote | Quote | quoteController
+  POST /api/quote/create
+  GET /api/quote/read/:id
+  PATCH /api/quote/update/:id
+  DELETE /api/quote/delete/:id
+  GET /api/quote/search
+  GET /api/quote/list
+  GET /api/quote/listAll
+  GET /api/quote/filter
+  GET /api/quote/summary
+productcategory | ProductCategory | productCategoryController
+  POST /api/productcategory/create
+  GET /api/productcategory/read/:id
+  PATCH /api/productcategory/update/:id
+  DELETE /api/productcategory/delete/:id
+  GET /api/productcategory/search
+  GET /api/productcategory/list
+  GET /api/productcategory/listAll
+  GET /api/productcategory/filter
+  GET /api/productcategory/summary
+product | Product | productController
+  POST /api/product/create
+  GET /api/product/read/:id
+  PATCH /api/product/update/:id
+  DELETE /api/product/delete/:id
+  GET /api/product/search
+  GET /api/product/list
+  GET /api/product/listAll
+  GET /api/product/filter
+  GET /api/product/summary
+paymentmode | PaymentMode | paymentModeController
+  POST /api/paymentmode/create
+  GET /api/paymentmode/read/:id
+  PATCH /api/paymentmode/update/:id
+  DELETE /api/paymentmode/delete/:id
+  GET /api/paymentmode/search
+  GET /api/paymentmode/list
+  GET /api/paymentmode/listAll
+  GET /api/paymentmode/filter
+  GET /api/paymentmode/summary
+payment | Payment | paymentController
+  POST /api/payment/create
+  GET /api/payment/read/:id
+  PATCH /api/payment/update/:id
+  DELETE /api/payment/delete/:id
+  GET /api/payment/search
+  GET /api/payment/list
+  GET /api/payment/listAll
+  GET /api/payment/filter
+  GET /api/payment/summary
+lead | Lead | leadController
+  POST /api/lead/create
+  GET /api/lead/read/:id
+  PATCH /api/lead/update/:id
+  DELETE /api/lead/delete/:id
+  GET /api/lead/search
+  GET /api/lead/list
+  GET /api/lead/listAll
+  GET /api/lead/filter
+  GET /api/lead/summary
+invoice | Invoice | invoiceController
+  POST /api/invoice/create
+  GET /api/invoice/read/:id
+  PATCH /api/invoice/update/:id
+  DELETE /api/invoice/delete/:id
+  GET /api/invoice/search
+  GET /api/invoice/list
+  GET /api/invoice/listAll
+  GET /api/invoice/filter
+  GET /api/invoice/summary
+inventorystock | InventoryStock | inventoryStockController
+  POST /api/inventorystock/create
+  GET /api/inventorystock/read/:id
+  PATCH /api/inventorystock/update/:id
+  DELETE /api/inventorystock/delete/:id
+  GET /api/inventorystock/search
+  GET /api/inventorystock/list
+  GET /api/inventorystock/listAll
+  GET /api/inventorystock/filter
+  GET /api/inventorystock/summary
+client | Client | clientController
+  POST /api/client/create
+  GET /api/client/read/:id
+  PATCH /api/client/update/:id
+  DELETE /api/client/delete/:id
+  GET /api/client/search
+  GET /api/client/list
+  GET /api/client/listAll
+  GET /api/client/filter
+  GET /api/client/summary

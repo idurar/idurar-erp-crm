@@ -9,17 +9,17 @@ import { useAppContext } from '@/context/appContext';
 
 const { Content } = Layout;
 
-const ContentBox = ({ children }) => {
+const ContentBox = ({ children }: any) => {
   const { state: stateCrud, crudContextAction } = useCrudContext();
   const { state: stateApp } = useAppContext();
   const { isPanelClose } = stateCrud;
   // const { isNavMenuClose } = stateApp;
   const { panel } = crudContextAction;
 
-  const [isSidePanelClose, setSidePanel] = useState(isPanelClose);
+  const [isSidePanelClose, setSidePanel]: any = useState(isPanelClose);
 
   useEffect(() => {
-    let timer = [];
+    let timer: any = [];
     if (isPanelClose) {
       timer = setTimeout(() => {
         setSidePanel(isPanelClose);
@@ -57,7 +57,7 @@ export default function CrudLayout({
   sidePanelTopContent,
   sidePanelBottomContent,
   fixHeaderPanel,
-}) {
+}: any) {
   return (
     <>
       <DefaultLayout>

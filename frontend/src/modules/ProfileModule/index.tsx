@@ -3,7 +3,7 @@ import ProfileLayout from '@/layout/ProfileLayout';
 import { Layout } from 'antd';
 import { Content } from 'antd/lib/layout/layout';
 
-export default function ProfileModule({ config }) {
+export default function ProfileModule({ config }: any) {
   return (
     <ProfileLayout>
       <Layout className="site-layout">

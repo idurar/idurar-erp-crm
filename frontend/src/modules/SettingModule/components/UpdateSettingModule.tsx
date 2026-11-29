@@ -9,7 +9,7 @@ export default function UpdateSettingModule({
   children,
   withUpload = false,
   uploadSettingKey = null,
-}) {
+}: any) {
   return (
     <>
       <PageHeader

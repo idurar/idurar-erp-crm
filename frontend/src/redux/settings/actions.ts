@@ -1,10 +1,10 @@
 import * as actionTypes from './types';
 import { request } from '@/request';
 
-const dispatchSettingsData = (datas) => {
-  const settingsCategory = {};
+const dispatchSettingsData = (datas: any) => {
+  const settingsCategory: Record<string, any> = {};
 
-  datas.map((data) => {
+  datas.map((data: any) => {
     settingsCategory[data.settingCategory] = {
       ...settingsCategory[data.settingCategory],
       [data.settingKey]: data.settingValue,
@@ -15,22 +15,22 @@ const dispatchSettingsData = (datas) => {
 };
 
 export const settingsAction = {
-  resetState: () => (dispatch) => {
+  resetState: () => (dispatch: any) => {
     dispatch({
       type: actionTypes.RESET_STATE,
     });
   },
   updateCurrency:
-    ({ data }) =>
-    async (dispatch) => {
+    ({ data }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.UPDATE_CURRENCY,
         payload: data,
       });
     },
   update:
-    ({ entity, settingKey, jsonData }) =>
-    async (dispatch) => {
+    ({ entity, settingKey, jsonData }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
       });
@@ -69,8 +69,8 @@ export const settingsAction = {
       }
     },
   updateMany:
-    ({ entity, jsonData }) =>
-    async (dispatch) => {
+    ({ entity, jsonData }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
       });
@@ -109,8 +109,8 @@ export const settingsAction = {
       }
     },
   list:
-    ({ entity }) =>
-    async (dispatch) => {
+    ({ entity }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
       });
@@ -132,8 +132,8 @@ export const settingsAction = {
       }
     },
   upload:
-    ({ entity, settingKey, jsonData }) =>
-    async (dispatch) => {
+    ({ entity, settingKey, jsonData }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
       });

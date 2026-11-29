@@ -6,13 +6,13 @@ import storePersist from '@/redux/storePersist';
 import { selectMoneyFormat } from '@/redux/settings/selectors';
 
 const useMoney = () => {
-  const money_format_settings = useSelector(selectMoneyFormat);
+  const money_format_settings: any = useSelector(selectMoneyFormat);
 
   const money_format_state = money_format_settings
     ? money_format_settings
     : storePersist.get('settings')?.money_format_settings;
 
-  function currencyFormat({ amount, currency_code = money_format_state?.currency_code }) {
+  function currencyFormat({ amount, currency_code = money_format_state?.currency_code }: any) {
     return currency(amount).dollars() > 0 || !money_format_state?.zero_format
       ? currency(amount, {
           separator: money_format_state?.thousand_sep,
@@ -29,17 +29,17 @@ const useMoney = () => {
           }).format();
   }
 
-  function moneyFormatter({ amount = 0, currency_code = money_format_state?.currency_code }) {
+  function moneyFormatter({ amount = 0, currency_code = money_format_state?.currency_code }: any) {
     return money_format_state?.currency_position === 'before'
       ? money_format_state?.currency_symbol + ' ' + currencyFormat({ amount, currency_code })
       : currencyFormat({ amount, currency_code }) + ' ' + money_format_state?.currency_symbol;
   }
 
-  function amountFormatter({ amount = 0, currency_code = money_format_state?.currency_code }) {
+  function amountFormatter({ amount = 0, currency_code = money_format_state?.currency_code }: any) {
     return currencyFormat({ amount: amount, currency_code });
   }
 
-  function moneyRowFormatter({ amount = 0, currency_code = money_format_state?.currency_code }) {
+  function moneyRowFormatter({ amount = 0, currency_code = money_format_state?.currency_code }: any) {
     return {
       props: {
         style: {

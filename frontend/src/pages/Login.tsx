@@ -15,13 +15,13 @@ import AuthModule from '@/modules/AuthModule';
 
 const LoginPage = () => {
   const translate = useLanguage();
-  const { isLoading, isSuccess } = useSelector(selectAuth);
+  const { isLoading, isSuccess }: any = useSelector(selectAuth);
   const navigate = useNavigate();
   const location = useLocation();
   // const size = useSize();
 
-  const dispatch = useDispatch();
-  const onFinish = (values) => {
+  const dispatch: any = useDispatch();
+  const onFinish = (values: any) => {
     dispatch(login({ loginData: values }));
   };
 

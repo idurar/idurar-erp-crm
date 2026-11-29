@@ -3,9 +3,9 @@ import { useMoney } from '@/settings';
 import { selectMoneyFormat } from '@/redux/settings/selectors';
 import { useSelector } from 'react-redux';
 
-export default function AnalyticSummaryCard({ title, tagColor, data, prefix, isLoading = false }) {
+export default function AnalyticSummaryCard({ title, tagColor, data, prefix, isLoading = false }: any) {
   const { moneyFormatter } = useMoney();
-  const money_format_settings = useSelector(selectMoneyFormat);
+  const money_format_settings: any = useSelector(selectMoneyFormat);
   return (
     <Col
       className="gutter-row"

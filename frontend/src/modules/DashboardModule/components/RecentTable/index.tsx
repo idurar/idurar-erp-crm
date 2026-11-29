@@ -10,7 +10,7 @@ import useLanguage from '@/locale/useLanguage';
 import { useNavigate } from 'react-router-dom';
 import { DOWNLOAD_BASE_URL } from '@/config/serverApiConfig';
 
-export default function RecentTable({ ...props }) {
+export default function RecentTable({ ...props }: any) {
   const translate = useLanguage();
   let { entity, dataTableColumns } = props;
 
@@ -33,17 +33,17 @@ export default function RecentTable({ ...props }) {
   ];
 
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const dispatch: any = useDispatch();
 
-  const handleRead = (record) => {
+  const handleRead = (record: any) => {
     dispatch(erp.currentItem({ data: record }));
     navigate(`/${entity}/read/${record._id}`);
   };
-  const handleEdit = (record) => {
+  const handleEdit = (record: any) => {
     dispatch(erp.currentAction({ actionType: 'update', data: record }));
     navigate(`/${entity}/update/${record._id}`);
   };
-  const handleDownload = (record) => {
+  const handleDownload = (record: any) => {
     window.open(`${DOWNLOAD_BASE_URL}${entity}/${entity}-${record._id}.pdf`, '_blank');
   };
 
@@ -52,11 +52,11 @@ export default function RecentTable({ ...props }) {
     {
       title: '',
       key: 'action',
-      render: (_, record) => (
+      render: (_: any, record: any) => (
         <Dropdown
           menu={{
             items,
-            onClick: ({ key }) => {
+            onClick: ({ key }: any) => {
               switch (key) {
                 case 'read':
                   handleRead(record);
@@ -77,7 +77,7 @@ export default function RecentTable({ ...props }) {
         >
           <EllipsisOutlined
             style={{ cursor: 'pointer', fontSize: '24px' }}
-            onClick={(e) => e.preventDefault()}
+            onClick={(e: any) => e.preventDefault()}
           />
         </Dropdown>
       ),
@@ -87,7 +87,7 @@ export default function RecentTable({ ...props }) {
   const asyncList = () => {
     return request.list({ entity });
   };
-  const { result, isLoading, isSuccess } = useFetch(asyncList);
+  const { result, isLoading, isSuccess }: any = useFetch(asyncList);
   const firstFiveItems = () => {
     if (isSuccess && result) return result.slice(0, 5);
     return [];
@@ -96,7 +96,7 @@ export default function RecentTable({ ...props }) {
   return (
     <Table
       columns={dataTableColumns}
-      rowKey={(item) => item._id}
+      rowKey={(item: any) => item._id}
       dataSource={isSuccess && firstFiveItems()}
       pagination={false}
       loading={isLoading}

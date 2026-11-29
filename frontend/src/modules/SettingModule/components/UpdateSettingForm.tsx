@@ -9,14 +9,14 @@ import Loading from '@/components/Loading';
 import useLanguage from '@/locale/useLanguage';
 import { notification } from 'antd';
 
-export default function UpdateSettingForm({ config, children, withUpload, uploadSettingKey }) {
+export default function UpdateSettingForm({ config, children, withUpload, uploadSettingKey }: any) {
   let { entity, settingsCategory } = config;
-  const dispatch = useDispatch();
-  const { result, isLoading } = useSelector(selectSettings);
+  const dispatch: any = useDispatch();
+  const { result, isLoading }: any = useSelector(selectSettings);
   const translate = useLanguage();
   const [form] = Form.useForm();
 
-  const onSubmit = (fieldsValue) => {
+  const onSubmit = (fieldsValue: any) => {
     console.log('🚀 ~ onSubmit ~ fieldsValue:', fieldsValue);
     if (withUpload) {
       if (fieldsValue.file) {
@@ -31,7 +31,7 @@ export default function UpdateSettingForm({ config, children, withUpload, upload
         settingsAction.upload({ entity, settingKey: uploadSettingKey, jsonData: fieldsValue })
       );
     } else {
-      const settings = [];
+      const settings: any[] = [];
 
       for (const [key, value] of Object.entries(fieldsValue)) {
         settings.push({ settingKey: key, settingValue: value });

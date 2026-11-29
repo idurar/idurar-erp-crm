@@ -24,7 +24,7 @@ import {
 
 import { useNavigate } from 'react-router-dom';
 
-function SaveForm({ form }) {
+function SaveForm({ form }: any) {
   const translate = useLanguage();
   const handelClick = () => {
     form.submit();
@@ -37,9 +37,9 @@ function SaveForm({ form }) {
   );
 }
 
-export default function CreateItem({ config, CreateForm }) {
+export default function CreateItem({ config, CreateForm }: any) {
   const translate = useLanguage();
-  const dispatch = useDispatch();
+  const dispatch: any = useDispatch();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -47,17 +47,17 @@ export default function CreateItem({ config, CreateForm }) {
   }, []);
   let { entity } = config;
 
-  const { isLoading, isSuccess, result } = useSelector(selectCreatedItem);
+  const { isLoading, isSuccess, result }: any = useSelector(selectCreatedItem);
   const [form] = Form.useForm();
-  const [subTotal, setSubTotal] = useState(0);
-  const [offerSubTotal, setOfferSubTotal] = useState(0);
-  const handelValuesChange = (changedValues, values) => {
+  const [subTotal, setSubTotal]: any = useState(0);
+  const [offerSubTotal, setOfferSubTotal]: any = useState(0);
+  const handelValuesChange = (changedValues: any, values: any) => {
     const items = values['items'];
     let subTotal = 0;
     let subOfferTotal = 0;
 
     if (items) {
-      items.map((item) => {
+      items.map((item: any) => {
         if (item) {
           if (item.offerPrice && item.quantity) {
             let offerTotal = calculate.multiply(item['quantity'], item['offerPrice']);
@@ -86,12 +86,12 @@ export default function CreateItem({ config, CreateForm }) {
     return () => {};
   }, [isSuccess]);
 
-  const onSubmit = (fieldsValue) => {
+  const onSubmit = (fieldsValue: any) => {
     console.log('🚀 ~ onSubmit ~ fieldsValue:', fieldsValue);
     if (fieldsValue) {
       if (fieldsValue.items) {
         let newList = [...fieldsValue.items];
-        newList.map((item) => {
+        newList.map((item: any) => {
           item.total = calculate.multiply(item.quantity, item.price);
         });
         fieldsValue = {

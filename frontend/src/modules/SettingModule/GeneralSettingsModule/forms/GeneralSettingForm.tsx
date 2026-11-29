@@ -6,7 +6,7 @@ import useLanguage from '@/locale/useLanguage';
 
 export default function GeneralSettingForm() {
   const translate = useLanguage();
-  const dispatch = useDispatch();
+  const dispatch: any = useDispatch();
 
   return (
     <div>

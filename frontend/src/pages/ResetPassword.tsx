@@ -17,12 +17,12 @@ import AuthModule from '@/modules/AuthModule';
 
 const ResetPassword = () => {
   const translate = useLanguage();
-  const { isLoading, isSuccess } = useSelector(selectAuth);
+  const { isLoading, isSuccess }: any = useSelector(selectAuth);
   const navigate = useNavigate();
   const { userId, resetToken } = useParams();
 
-  const dispatch = useDispatch();
-  const onFinish = (values) => {
+  const dispatch: any = useDispatch();
+  const onFinish = (values: any) => {
     dispatch(
       resetPassword({
         resetPasswordData: {

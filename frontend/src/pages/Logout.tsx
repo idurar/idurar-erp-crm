@@ -7,7 +7,7 @@ import { erp } from '@/redux/erp/actions';
 import PageLoader from '@/components/PageLoader';
 
 const Logout = () => {
-  const dispatch = useDispatch();
+  const dispatch: any = useDispatch();
   const navigate = useNavigate();
   function asyncLogout() {
     dispatch(logoutAction());

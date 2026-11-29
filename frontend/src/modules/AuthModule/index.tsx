@@ -10,7 +10,7 @@ import logo from '@/style/images/idurar-crm-erp.svg';
 const { Content } = Layout;
 const { Title } = Typography;
 
-const AuthModule = ({ authContent, AUTH_TITLE, isForRegistre = false }) => {
+const AuthModule = ({ authContent, AUTH_TITLE, isForRegistre = false }: any) => {
   const translate = useLanguage();
   return (
     <AuthLayout sideContent={<SideContent />}>

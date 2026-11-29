@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-export default function useTimeoutFn(fn, ms = 0) {
-  const ready = useRef(false);
-  const timeout = useRef();
-  const callback = useRef(fn);
+export default function useTimeoutFn(fn: any, ms: any = 0) {
+  const ready: any = useRef(false);
+  const timeout: any = useRef();
+  const callback: any = useRef(fn);
 
   const isReady = useCallback(() => ready.current, []);
 

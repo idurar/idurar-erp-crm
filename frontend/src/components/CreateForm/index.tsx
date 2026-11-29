@@ -10,15 +10,15 @@ import useLanguage from '@/locale/useLanguage';
 import { Button, Form } from 'antd';
 import Loading from '@/components/Loading';
 
-export default function CreateForm({ config, formElements, withUpload = false }) {
+export default function CreateForm({ config, formElements, withUpload = false }: any) {
   let { entity } = config;
-  const dispatch = useDispatch();
-  const { isLoading, isSuccess } = useSelector(selectCreatedItem);
+  const dispatch: any = useDispatch();
+  const { isLoading, isSuccess }: any = useSelector(selectCreatedItem);
   const { crudContextAction } = useCrudContext();
   const { panel, collapsedBox, readBox } = crudContextAction;
   const [form] = Form.useForm();
   const translate = useLanguage();
-  const onSubmit = (fieldsValue) => {
+  const onSubmit = (fieldsValue: any) => {
     // Manually trim values before submission
 
     if (fieldsValue.file && withUpload) {

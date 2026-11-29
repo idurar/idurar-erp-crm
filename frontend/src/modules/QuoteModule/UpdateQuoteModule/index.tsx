@@ -13,8 +13,8 @@ import { useLayoutEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams, useNavigate } from 'react-router-dom';
 
-export default function UpdateQuoteModule({ config }) {
-  const dispatch = useDispatch();
+export default function UpdateQuoteModule({ config }: any) {
+  const dispatch: any = useDispatch();
 
   const { id } = useParams();
   const navigate = useNavigate();
@@ -23,7 +23,7 @@ export default function UpdateQuoteModule({ config }) {
     dispatch(erp.read({ entity: config.entity, id }));
   }, [id]);
 
-  const { result: currentResult, isSuccess, isLoading = true } = useSelector(selectReadItem);
+  const { result: currentResult, isSuccess, isLoading = true }: any = useSelector(selectReadItem);
 
   useLayoutEffect(() => {
     if (currentResult) {

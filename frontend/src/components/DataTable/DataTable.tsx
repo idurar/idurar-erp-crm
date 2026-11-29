@@ -23,7 +23,7 @@ import { generate as uniqueId } from 'shortid';
 
 import { useCrudContext } from '@/context/crud';
 
-function AddNewItem({ config }) {
+function AddNewItem({ config }: any) {
   const { crudContextAction } = useCrudContext();
   const { collapsedBox, panel } = crudContextAction;
   const { ADD_NEW_ENTITY } = config;
@@ -39,7 +39,7 @@ function AddNewItem({ config }) {
     </Button>
   );
 }
-export default function DataTable({ config, extra = [] }) {
+export default function DataTable({ config, extra = [] }: any) {
   let { entity, dataTableColumns, DATATABLE_TITLE, fields, searchConfig } = config;
   const { crudContextAction } = useCrudContext();
   const { panel, collapsedBox, modal, readBox, editBox, advancedBox } = crudContextAction;
@@ -70,25 +70,25 @@ export default function DataTable({ config, extra = [] }) {
     },
   ];
 
-  const handleRead = (record) => {
+  const handleRead = (record: any) => {
     dispatch(crud.currentItem({ data: record }));
     panel.open();
     collapsedBox.open();
     readBox.open();
   };
-  function handleEdit(record) {
+  function handleEdit(record: any) {
     dispatch(crud.currentItem({ data: record }));
     dispatch(crud.currentAction({ actionType: 'update', data: record }));
     editBox.open();
     panel.open();
     collapsedBox.open();
   }
-  function handleDelete(record) {
+  function handleDelete(record: any) {
     dispatch(crud.currentAction({ actionType: 'delete', data: record }));
     modal.open();
   }
 
-  function handleUpdatePassword(record) {
+  function handleUpdatePassword(record: any) {
     dispatch(crud.currentItem({ data: record }));
     dispatch(crud.currentAction({ actionType: 'update', data: record }));
     advancedBox.open();
@@ -96,7 +96,7 @@ export default function DataTable({ config, extra = [] }) {
     collapsedBox.open();
   }
 
-  let dispatchColumns = [];
+  let dispatchColumns: any[] = [];
   if (fields) {
     dispatchColumns = [...dataForTable({ fields, translate, moneyFormatter, dateFormat })];
   } else {
@@ -109,11 +109,11 @@ export default function DataTable({ config, extra = [] }) {
       title: '',
       key: 'action',
       fixed: 'right',
-      render: (_, record) => (
+      render: (_: any, record: any) => (
         <Dropdown
           menu={{
             items,
-            onClick: ({ key }) => {
+            onClick: ({ key }: any) => {
               switch (key) {
                 case 'read':
                   handleRead(record);
@@ -139,25 +139,25 @@ export default function DataTable({ config, extra = [] }) {
         >
           <EllipsisOutlined
             style={{ cursor: 'pointer', fontSize: '24px' }}
-            onClick={(e) => e.preventDefault()}
+            onClick={(e: any) => e.preventDefault()}
           />
         </Dropdown>
       ),
     },
   ];
 
-  const { result: listResult, isLoading: listIsLoading } = useSelector(selectListItems);
+  const { result: listResult, isLoading: listIsLoading }: any = useSelector(selectListItems);
 
   const { pagination, items: dataSource } = listResult;
 
-  const dispatch = useDispatch();
+  const dispatch: any = useDispatch();
 
-  const handelDataTableLoad = useCallback((pagination) => {
+  const handelDataTableLoad = useCallback((pagination: any) => {
     const options = { page: pagination.current || 1, items: pagination.pageSize || 10 };
     dispatch(crud.list({ entity, options }));
   }, []);
 
-  const filterTable = (e) => {
+  const filterTable = (e: any) => {
     const value = e.target.value;
     const options = { q: value, fields: searchConfig?.searchFields || '' };
     dispatch(crud.list({ entity, options }));
@@ -202,7 +202,7 @@ export default function DataTable({ config, extra = [] }) {
 
       <Table
         columns={dataTableColumns}
-        rowKey={(item) => item._id}
+        rowKey={(item: any) => item._id}
         dataSource={dataSource}
         pagination={pagination}
         loading={listIsLoading}

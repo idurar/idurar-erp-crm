@@ -13,13 +13,13 @@ import { selectCurrentAdmin } from '@/redux/auth/selectors';
 import useLanguage from '@/locale/useLanguage';
 import { FILE_BASE_URL } from '@/config/serverApiConfig';
 
-const AdminInfo = ({ config }) => {
+const AdminInfo = ({ config }: any) => {
   const translate = useLanguage();
   const navigate = useNavigate();
   const { profileContextAction } = useProfileContext();
   const { modal, updatePanel } = profileContextAction;
   const { ENTITY_NAME } = config;
-  const currentAdmin = useSelector(selectCurrentAdmin);
+  const currentAdmin: any = useSelector(selectCurrentAdmin);
 
   return (
     <>

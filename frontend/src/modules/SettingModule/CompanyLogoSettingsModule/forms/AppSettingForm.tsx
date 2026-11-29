@@ -17,7 +17,7 @@ export default function AppSettingForm() {
       : FILE_BASE_URL + logoUrl
     : null;
 
-  const beforeUpload = (file) => {
+  const beforeUpload = (file: any) => {
     const isSupported =
       file.type === 'image/jpeg' ||
       file.type === 'image/png' ||
@@ -47,7 +47,7 @@ export default function AppSettingForm() {
         name="file"
         label="Logo"
         valuePropName="fileList"
-        getValueFromEvent={(e) => e.fileList}
+        getValueFromEvent={(e: any) => e.fileList}
       >
         <Upload
           beforeUpload={beforeUpload}

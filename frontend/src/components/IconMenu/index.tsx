@@ -11,8 +11,8 @@ import {
   BankOutlined,
 } from '@ant-design/icons';
 
-export const IconMenu = ({ name }) => {
-  const elements = {
+export const IconMenu = ({ name }: any) => {
+  const elements: Record<string, any> = {
     DesktopOutlined: DesktopOutlined,
     SettingOutlined: SettingOutlined,
     CustomerServiceOutlined: CustomerServiceOutlined,

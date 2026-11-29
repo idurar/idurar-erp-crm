@@ -19,7 +19,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { settingsAction } from '@/redux/settings/actions';
 // import { StatusTag } from '@/components/Tag';
 
-function SaveForm({ form, translate }) {
+function SaveForm({ form, translate }: any) {
   const handelClick = () => {
     form.submit();
   };
@@ -31,15 +31,15 @@ function SaveForm({ form, translate }) {
   );
 }
 
-export default function UpdateItem({ config, UpdateForm }) {
+export default function UpdateItem({ config, UpdateForm }: any) {
   const translate = useLanguage();
   let { entity } = config;
 
-  const dispatch = useDispatch();
+  const dispatch: any = useDispatch();
   const navigate = useNavigate();
-  const { current, isLoading, isSuccess } = useSelector(selectUpdatedItem);
+  const { current, isLoading, isSuccess }: any = useSelector(selectUpdatedItem);
   const [form] = Form.useForm();
-  const [subTotal, setSubTotal] = useState(0);
+  const [subTotal, setSubTotal]: any = useState(0);
 
   const resetErp = {
     status: '',
@@ -58,16 +58,16 @@ export default function UpdateItem({ config, UpdateForm }) {
     year: 0,
   };
 
-  const [currentErp, setCurrentErp] = useState(current ?? resetErp);
+  const [currentErp, setCurrentErp]: any = useState(current ?? resetErp);
 
   const { id } = useParams();
 
-  const handelValuesChange = (changedValues, values) => {
+  const handelValuesChange = (changedValues: any, values: any) => {
     const items = values['items'];
     let subTotal = 0;
 
     if (items) {
-      items.map((item) => {
+      items.map((item: any) => {
         if (item) {
           if (item.quantity && item.price) {
             let total = calculate.multiply(item['quantity'], item['price']);
@@ -80,7 +80,7 @@ export default function UpdateItem({ config, UpdateForm }) {
     }
   };
 
-  const onSubmit = (fieldsValue) => {
+  const onSubmit = (fieldsValue: any) => {
     let dataToUpdate = { ...fieldsValue };
     if (fieldsValue) {
       if (fieldsValue.date || fieldsValue.expiredDate) {
@@ -90,8 +90,8 @@ export default function UpdateItem({ config, UpdateForm }) {
         );
       }
       if (fieldsValue.items) {
-        let newList = [];
-        fieldsValue.items.map((item) => {
+        let newList: any[] = [];
+        fieldsValue.items.map((item: any) => {
           const { quantity, price, itemName, description, product } = item;
           const total = item.quantity * item.price;
           newList.push({ total, quantity, price, itemName, description, product });

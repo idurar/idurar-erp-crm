@@ -12,18 +12,18 @@ import PaymentForm from '@/forms/PaymentForm';
 import { useNavigate } from 'react-router-dom';
 import calculate from '@/utils/calculate';
 
-export default function RecordPayment({ config }) {
+export default function RecordPayment({ config }: any) {
   const navigate = useNavigate();
   const translate = useLanguage();
   let { entity } = config;
 
-  const dispatch = useDispatch();
+  const dispatch: any = useDispatch();
 
-  const { isLoading, isSuccess, current: currentInvoice } = useSelector(selectRecordPaymentItem);
+  const { isLoading, isSuccess, current: currentInvoice }: any = useSelector(selectRecordPaymentItem);
 
   const [form] = Form.useForm();
 
-  const [maxAmount, setMaxAmount] = useState(0);
+  const [maxAmount, setMaxAmount]: any = useState(0);
   useEffect(() => {
     if (currentInvoice) {
       const { credit, total, discount } = currentInvoice;
@@ -39,7 +39,7 @@ export default function RecordPayment({ config }) {
     }
   }, [isSuccess]);
 
-  const onSubmit = (fieldsValue) => {
+  const onSubmit = (fieldsValue: any) => {
     if (currentInvoice) {
       const { _id: invoice } = currentInvoice;
       const client = currentInvoice.client && currentInvoice.client._id;

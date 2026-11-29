@@ -1,13 +1,13 @@
 import * as actionTypes from './types';
 
-const INITIAL_KEY_STATE = {
+const INITIAL_KEY_STATE: Record<string, any> = {
   result: null,
   current: null,
   isLoading: false,
   isSuccess: false,
 };
 
-const INITIAL_STATE = {
+const INITIAL_STATE: Record<string, any> = {
   current: {
     result: null,
   },
@@ -31,7 +31,7 @@ const INITIAL_STATE = {
   search: { ...INITIAL_KEY_STATE, result: [] },
 };
 
-const crudReducer = (state = INITIAL_STATE, action) => {
+const crudReducer = (state: any = INITIAL_STATE, action: any): Record<string, any> => {
   const { payload, keyState } = action;
   switch (action.type) {
     case actionTypes.RESET_STATE:

@@ -8,11 +8,11 @@ import { selectDeletedItem } from '@/redux/crud/selectors';
 
 import useLanguage from '@/locale/useLanguage';
 
-export default function DeleteModal({ config, children }) {
+export default function DeleteModal({ config, children }: any) {
   const translate = useLanguage();
   let { entity, modalTitle = translate('delete_confirmation') } = config;
-  const dispatch = useDispatch();
-  const { current, isLoading, isSuccess } = useSelector(selectDeletedItem);
+  const dispatch: any = useDispatch();
+  const { current, isLoading, isSuccess }: any = useSelector(selectDeletedItem);
   const { state, crudContextAction } = useCrudContext();
   const { isModalOpen } = state;
   const { modal } = crudContextAction;

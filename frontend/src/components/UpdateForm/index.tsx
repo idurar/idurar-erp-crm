@@ -11,11 +11,11 @@ import useLanguage from '@/locale/useLanguage';
 import { Button, Form } from 'antd';
 import Loading from '@/components/Loading';
 
-export default function UpdateForm({ config, formElements, withUpload = false }) {
+export default function UpdateForm({ config, formElements, withUpload = false }: any) {
   let { entity } = config;
   const translate = useLanguage();
-  const dispatch = useDispatch();
-  const { current, isLoading, isSuccess } = useSelector(selectUpdatedItem);
+  const dispatch: any = useDispatch();
+  const { current, isLoading, isSuccess }: any = useSelector(selectUpdatedItem);
 
   const { state, crudContextAction } = useCrudContext();
 
@@ -30,7 +30,7 @@ export default function UpdateForm({ config, formElements, withUpload = false })
   /////
   const [form] = Form.useForm();
 
-  const onSubmit = (fieldsValue) => {
+  const onSubmit = (fieldsValue: any) => {
     const id = current._id;
 
     if (fieldsValue.file && withUpload) {

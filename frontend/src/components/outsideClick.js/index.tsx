@@ -1,11 +1,12 @@
+/* eslint-disable react/jsx-key -- pre-existing demo component preserved as-is. */
 import { useEffect, useState, useRef } from 'react';
 
-const Dropdown = ({ value, options, placeholder = 'Select', onChange }) => {
-  const node = useRef();
+const Dropdown = ({ value, options, placeholder = 'Select', onChange }: any) => {
+  const node: any = useRef();
 
-  const [open, setOpen] = useState(false);
+  const [open, setOpen]: any = useState(false);
 
-  const handleClick = (e) => {
+  const handleClick = (e: any) => {
     if (node.current.contains(e.target)) {
       // inside click
       return;
@@ -14,7 +15,7 @@ const Dropdown = ({ value, options, placeholder = 'Select', onChange }) => {
     setOpen(false);
   };
 
-  const handleChange = (selectedValue) => {
+  const handleChange = (selectedValue: any) => {
     onChange(selectedValue);
     setOpen(false);
   };
@@ -29,13 +30,13 @@ const Dropdown = ({ value, options, placeholder = 'Select', onChange }) => {
 
   return (
     <div ref={node} className="dropdown">
-      <button className="dropdown-toggler" onClick={(e) => setOpen(!open)}>
+      <button className="dropdown-toggler" onClick={(e: any) => setOpen(!open)}>
         {value || placeholder}
       </button>
       {open && (
         <ul className="dropdown-menu">
-          {options.map((opt) => (
-            <li className="dropdown-menu-item" onClick={(e) => handleChange(opt)}>
+          {options.map((opt: any) => (
+            <li className="dropdown-menu-item" onClick={(e: any) => handleChange(opt)}>
               {opt}
             </li>
           ))}

@@ -38,13 +38,13 @@ export default function Payment() {
           },
         };
       },
-      render: (amount, record) =>
+      render: (amount: any, record: any) =>
         moneyFormatter({ amount: amount, currency_code: record.currency }),
     },
     {
       title: translate('Date'),
       dataIndex: 'date',
-      render: (date) => {
+      render: (date: any) => {
         return dayjs(date).format(dateFormat);
       },
     },

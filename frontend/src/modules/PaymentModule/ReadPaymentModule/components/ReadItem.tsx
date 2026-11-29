@@ -24,16 +24,16 @@ import { useMoney } from '@/settings';
 import useMail from '@/hooks/useMail';
 import { useNavigate } from 'react-router-dom';
 
-export default function ReadItem({ config, selectedItem }) {
+export default function ReadItem({ config, selectedItem }: any) {
   const translate = useLanguage();
   const { entity, ENTITY_NAME } = config;
-  const dispatch = useDispatch();
+  const dispatch: any = useDispatch();
 
   const { moneyFormatter } = useMoney();
-  const { send, isLoading: mailInProgress } = useMail({ entity });
+  const { send, isLoading: mailInProgress }: any = useMail({ entity });
   const navigate = useNavigate();
 
-  const { result: currentResult } = useSelector(selectCurrentItem);
+  const { result: currentResult }: any = useSelector(selectCurrentItem);
 
   const resetErp = {
     status: '',
@@ -52,8 +52,8 @@ export default function ReadItem({ config, selectedItem }) {
     year: 0,
   };
 
-  const [currentErp, setCurrentErp] = useState(selectedItem ?? resetErp);
-  const [client, setClient] = useState({});
+  const [currentErp, setCurrentErp]: any = useState(selectedItem ?? resetErp);
+  const [client, setClient]: any = useState({});
 
   useEffect(() => {
     const controller = new AbortController();

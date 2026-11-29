@@ -3,8 +3,8 @@ import * as authService from '@/auth';
 import { request } from '@/request';
 
 export const login =
-  ({ loginData }) =>
-  async (dispatch) => {
+  ({ loginData }: any) =>
+  async (dispatch: any) => {
     dispatch({
       type: actionTypes.REQUEST_LOADING,
     });
@@ -31,8 +31,8 @@ export const login =
   };
 
 export const register =
-  ({ registerData }) =>
-  async (dispatch) => {
+  ({ registerData }: any) =>
+  async (dispatch: any) => {
     dispatch({
       type: actionTypes.REQUEST_LOADING,
     });
@@ -50,8 +50,8 @@ export const register =
   };
 
 export const verify =
-  ({ userId, emailToken }) =>
-  async (dispatch) => {
+  ({ userId, emailToken }: any) =>
+  async (dispatch: any) => {
     dispatch({
       type: actionTypes.REQUEST_LOADING,
     });
@@ -78,8 +78,8 @@ export const verify =
   };
 
 export const resetPassword =
-  ({ resetPasswordData }) =>
-  async (dispatch) => {
+  ({ resetPasswordData }: any) =>
+  async (dispatch: any) => {
     dispatch({
       type: actionTypes.REQUEST_LOADING,
     });
@@ -105,7 +105,7 @@ export const resetPassword =
     }
   };
 
-export const logout = () => async (dispatch) => {
+export const logout = () => async (dispatch: any) => {
   dispatch({
     type: actionTypes.LOGOUT_SUCCESS,
   });
@@ -137,8 +137,8 @@ export const logout = () => async (dispatch) => {
 };
 
 export const updateProfile =
-  ({ entity, jsonData }) =>
-  async (dispatch) => {
+  ({ entity, jsonData }: any) =>
+  async (dispatch: any) => {
     let data = await request.updateAndUpload({ entity, id: '', jsonData });
 
     if (data.success === true) {

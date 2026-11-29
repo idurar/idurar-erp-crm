@@ -9,15 +9,15 @@ import { useParams } from 'react-router-dom';
 import Payment from './components/Payment';
 import { selectReadItem } from '@/redux/erp/selectors';
 
-export default function UpdatePaymentModule({ config }) {
-  const dispatch = useDispatch();
+export default function UpdatePaymentModule({ config }: any) {
+  const dispatch: any = useDispatch();
   const { id } = useParams();
 
   useLayoutEffect(() => {
     dispatch(erp.read({ entity: config.entity, id }));
   }, [id]);
 
-  const { result: currentResult, isSuccess, isLoading = true } = useSelector(selectReadItem);
+  const { result: currentResult, isSuccess, isLoading = true }: any = useSelector(selectReadItem);
 
   useLayoutEffect(() => {
     if (currentResult) {

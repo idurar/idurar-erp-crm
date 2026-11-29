@@ -49,7 +49,7 @@ export default function PaymentMode() {
       title: translate('Default'),
       dataIndex: 'isDefault',
       key: 'isDefault',
-      onCell: (record, rowIndex) => {
+      onCell: (record: any, rowIndex: any) => {
         return {
           props: {
             style: {
@@ -58,7 +58,7 @@ export default function PaymentMode() {
           },
         };
       },
-      render: (_, record) => {
+      render: (_: any, record: any) => {
         return (
           <Switch
             checked={record.isDefault}
@@ -72,7 +72,7 @@ export default function PaymentMode() {
       title: translate('enabled'),
       dataIndex: 'enabled',
       key: 'enabled',
-      onCell: (record, rowIndex) => {
+      onCell: (record: any, rowIndex: any) => {
         return {
           props: {
             style: {
@@ -81,7 +81,7 @@ export default function PaymentMode() {
           },
         };
       },
-      render: (_, record) => {
+      render: (_: any, record: any) => {
         return (
           <Switch
             checked={record.enabled}

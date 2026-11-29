@@ -19,8 +19,8 @@ import calculate from '@/utils/calculate';
 import { useSelector } from 'react-redux';
 import SelectAsync from '@/components/SelectAsync';
 
-export default function QuoteForm({ subTotal = 0, current = null, form }) {
-  const { last_quote_number } = useSelector(selectFinanceSettings);
+export default function QuoteForm({ subTotal = 0, current = null, form }: any) {
+  const { last_quote_number }: any = useSelector(selectFinanceSettings);
 
   if (last_quote_number === undefined) {
     return <></>;
@@ -29,17 +29,17 @@ export default function QuoteForm({ subTotal = 0, current = null, form }) {
   return <LoadQuoteForm subTotal={subTotal} current={current} form={form} />;
 }
 
-function LoadQuoteForm({ subTotal = 0, current = null, form }) {
+function LoadQuoteForm({ subTotal = 0, current = null, form }: any) {
   const translate = useLanguage();
   const { dateFormat } = useDate();
-  const { last_quote_number } = useSelector(selectFinanceSettings);
-  const [lastNumber, setLastNumber] = useState(() => last_quote_number + 1);
+  const { last_quote_number }: any = useSelector(selectFinanceSettings);
+  const [lastNumber, setLastNumber]: any = useState(() => last_quote_number + 1);
 
-  const [total, setTotal] = useState(0);
-  const [taxRate, setTaxRate] = useState(0);
-  const [taxTotal, setTaxTotal] = useState(0);
-  const [currentYear, setCurrentYear] = useState(() => new Date().getFullYear());
-  const handelTaxChange = (value) => {
+  const [total, setTotal]: any = useState(0);
+  const [taxRate, setTaxRate]: any = useState(0);
+  const [taxTotal, setTaxTotal]: any = useState(0);
+  const [currentYear, setCurrentYear]: any = useState(() => new Date().getFullYear());
+  const handelTaxChange = (value: any) => {
     setTaxRate(value / 100);
   };
 
@@ -53,11 +53,11 @@ function LoadQuoteForm({ subTotal = 0, current = null, form }) {
   }, [current]);
   useEffect(() => {
     const currentTotal = calculate.add(calculate.multiply(subTotal, taxRate), subTotal);
-    setTaxTotal(Number.parseFloat(calculate.multiply(subTotal, taxRate)));
-    setTotal(Number.parseFloat(currentTotal));
+    setTaxTotal(Number.parseFloat(calculate.multiply(subTotal, taxRate) as any));
+    setTotal(Number.parseFloat(currentTotal as any));
   }, [subTotal, taxRate]);
 
-  const addField = useRef(false);
+  const addField: any = useRef(false);
 
   useEffect(() => {
     addField.current.click();
@@ -193,9 +193,9 @@ function LoadQuoteForm({ subTotal = 0, current = null, form }) {
         </Col>
       </Row>
       <Form.List name="items">
-        {(fields, { add, remove }) => (
+        {(fields: any, { add, remove }: any) => (
           <>
-            {fields.map((field) => (
+            {fields.map((field: any) => (
               <ItemRow key={field.key} remove={remove} field={field} current={current} form={form}></ItemRow>
             ))}
             <Form.Item>

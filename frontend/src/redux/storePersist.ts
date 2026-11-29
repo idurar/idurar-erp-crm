@@ -1,4 +1,4 @@
-function isJsonString(str) {
+function isJsonString(str: any) {
   try {
     JSON.parse(str);
   } catch (e) {
@@ -28,10 +28,10 @@ export const localStorageHealthCheck = async () => {
 };
 
 export const storePersist = {
-  set: (key, state) => {
+  set: (key: any, state: any) => {
     window.localStorage.setItem(key, JSON.stringify(state));
   },
-  get: (key) => {
+  get: (key: any) => {
     const result = window.localStorage.getItem(key);
     if (!result) {
       return false;
@@ -42,7 +42,7 @@ export const storePersist = {
       } else return JSON.parse(result);
     }
   },
-  remove: (key) => {
+  remove: (key: any) => {
     window.localStorage.removeItem(key);
   },
   getAll: () => {

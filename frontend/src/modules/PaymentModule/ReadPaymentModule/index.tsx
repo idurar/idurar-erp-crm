@@ -8,11 +8,11 @@ import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 
-export default function ReadPaymentModule({ config }) {
-  const dispatch = useDispatch();
+export default function ReadPaymentModule({ config }: any) {
+  const dispatch: any = useDispatch();
 
   const { id } = useParams();
-  let item = useSelector(selectItemById(id));
+  let item: any = useSelector(selectItemById(id));
 
   useEffect(() => {
     if (item) {
@@ -22,7 +22,7 @@ export default function ReadPaymentModule({ config }) {
     }
   }, [item]);
 
-  const { result: currentResult } = useSelector(selectCurrentItem);
+  const { result: currentResult }: any = useSelector(selectCurrentItem);
 
   item = currentResult;
   return (

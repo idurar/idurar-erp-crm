@@ -10,12 +10,12 @@ import { generate as uniqueId } from 'shortid';
 
 import { countryList } from '@/utils/countryList';
 
-export default function DynamicForm({ fields, isUpdateForm = false }) {
-  const [feedback, setFeedback] = useState();
+export default function DynamicForm({ fields, isUpdateForm = false }: any) {
+  const [feedback, setFeedback]: any = useState();
 
   return (
     <div>
-      {Object.keys(fields).map((key) => {
+      {Object.keys(fields).map((key: any) => {
         let field = fields[key];
 
         if ((isUpdateForm && !field.disableForUpdate) || !field.disableForForm) {
@@ -36,7 +36,7 @@ export default function DynamicForm({ fields, isUpdateForm = false }) {
   );
 }
 
-function FormElement({ field, feedback, setFeedback }) {
+function FormElement({ field, feedback, setFeedback }: any) {
   const translate = useLanguage();
   const money = useMoney();
   const { dateFormat } = useDate();
@@ -61,7 +61,7 @@ function FormElement({ field, feedback, setFeedback }) {
           width: '100%',
         }}
       >
-        {field.options?.map((option) => {
+        {field.options?.map((option: any) => {
           return (
             <Select.Option key={`${uniqueId()}`} value={option.value}>
               {option.label}
@@ -89,7 +89,7 @@ function FormElement({ field, feedback, setFeedback }) {
           width: '100%',
         }}
       >
-        {field.options?.map((option) => {
+        {field.options?.map((option: any) => {
           return (
             <Select.Option key={`${uniqueId()}`} value={option.value}>
               <Tag bordered={false} color={option.color}>
@@ -101,7 +101,7 @@ function FormElement({ field, feedback, setFeedback }) {
       </Select>
     </Form.Item>
   );
-  const SelectWithFeedbackComponent = ({ feedbackValue, lanchFeedback }) => (
+  const SelectWithFeedbackComponent = ({ feedbackValue, lanchFeedback }: any) => (
     <Form.Item
       label={translate(field.label)}
       name={field.name}
@@ -113,13 +113,13 @@ function FormElement({ field, feedback, setFeedback }) {
       ]}
     >
       <Select
-        onSelect={(value) => lanchFeedback(value)}
+        onSelect={(value: any) => lanchFeedback(value)}
         value={feedbackValue}
         style={{
           width: '100%',
         }}
       >
-        {field.options?.map((option) => (
+        {field.options?.map((option: any) => (
           <Select.Option key={`${uniqueId()}`} value={option.value}>
             {translate(option.label)}
           </Select.Option>
@@ -141,17 +141,17 @@ function FormElement({ field, feedback, setFeedback }) {
       <Select
         showSearch
         defaultValue={field.defaultValue}
-        filterOption={(input, option) =>
+        filterOption={(input: any, option: any) =>
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
         }
-        filterSort={(optionA, optionB) =>
+        filterSort={(optionA: any, optionB: any) =>
           (optionA?.label ?? '').toLowerCase().startsWith((optionB?.label ?? '').toLowerCase())
         }
         style={{
           width: '100%',
         }}
       >
-        {field.options?.map((option) => {
+        {field.options?.map((option: any) => {
           return (
             <Select.Option key={`${uniqueId()}`} value={option.value} label={option.label}>
               <Tag bordered={false} color={option.color}>
@@ -180,7 +180,7 @@ function FormElement({ field, feedback, setFeedback }) {
           width: '100%',
         }}
       >
-        {field.options?.map((option) => (
+        {field.options?.map((option: any) => (
           <Select.Option key={`${uniqueId()}`} value={option.value}>
             <Tag bordered={false} color={option.color}>
               {translate(option.label)}
@@ -208,7 +208,7 @@ function FormElement({ field, feedback, setFeedback }) {
           width: '100%',
         }}
       >
-        {field.options?.map((option) => (
+        {field.options?.map((option: any) => (
           <Select.Option key={`${uniqueId()}`} value={option.value}>
             {option.label}
           </Select.Option>
@@ -231,17 +231,17 @@ function FormElement({ field, feedback, setFeedback }) {
         showSearch
         defaultValue={field.defaultValue}
         optionFilterProp="children"
-        filterOption={(input, option) =>
+        filterOption={(input: any, option: any) =>
           (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
         }
-        filterSort={(optionA, optionB) =>
+        filterSort={(optionA: any, optionB: any) =>
           (optionA?.label ?? '').toLowerCase().startsWith((optionB?.label ?? '').toLowerCase())
         }
         style={{
           width: '100%',
         }}
       >
-        {countryList.map((language) => (
+        {countryList.map((language: any) => (
           <Select.Option
             key={language.value}
             value={language.value}
@@ -280,7 +280,7 @@ function FormElement({ field, feedback, setFeedback }) {
     );
   };
 
-  const formItemComponent = {
+  const formItemComponent: Record<string, any> = {
     select: <SelectComponent />,
     selectWithTranslation: <SelectWithTranslationComponent />,
     selectWithFeedback: (
@@ -294,7 +294,7 @@ function FormElement({ field, feedback, setFeedback }) {
     search: <SearchComponent />,
   };
 
-  const compunedComponent = {
+  const compunedComponent: Record<string, any> = {
     string: (
       <Input autoComplete="off" maxLength={field.maxLength} defaultValue={field.defaultValue} />
     ),
@@ -340,7 +340,7 @@ function FormElement({ field, feedback, setFeedback }) {
     ),
   };
 
-  const filedType = {
+  const filedType: Record<string, any> = {
     string: 'string',
     textarea: 'string',
     number: 'number',

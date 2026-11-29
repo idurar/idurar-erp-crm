@@ -17,23 +17,23 @@ const SelectAsync = ({
   placeholder = 'select',
   value,
   onChange,
-}) => {
+}: any) => {
   const translate = useLanguage();
-  const [selectOptions, setOptions] = useState([]);
-  const [currentValue, setCurrentValue] = useState(undefined);
+  const [selectOptions, setOptions]: any = useState([]);
+  const [currentValue, setCurrentValue]: any = useState(undefined);
 
   const navigate = useNavigate();
 
   const asyncList = () => {
     return request.list({ entity });
   };
-  const { result, isLoading: fetchIsLoading, isSuccess } = useFetch(asyncList);
+  const { result, isLoading: fetchIsLoading, isSuccess }: any = useFetch(asyncList);
   useEffect(() => {
     isSuccess && setOptions(result);
   }, [isSuccess]);
 
-  const labels = (optionField) => {
-    return displayLabels.map((x) => optionField[x]).join(' ');
+  const labels = (optionField: any) => {
+    return displayLabels.map((x: any) => optionField[x]).join(' ');
   };
   useEffect(() => {
     if (value !== undefined) {
@@ -43,7 +43,7 @@ const SelectAsync = ({
     }
   }, [value]);
 
-  const handleSelectChange = (newValue) => {
+  const handleSelectChange = (newValue: any) => {
     if (newValue === 'redirectURL') {
       navigate(urlToRedirect);
     } else {
@@ -54,18 +54,18 @@ const SelectAsync = ({
   };
 
   const optionsList = () => {
-    const list = [];
+    const list: any[] = [];
 
     // if (selectOptions.length === 0 && withRedirect) {
     //   const value = 'redirectURL';
     //   const label = `+ ${translate(redirectLabel)}`;
     //   list.push({ value, label });
     // }
-    selectOptions.map((optionField) => {
+    selectOptions.map((optionField: any) => {
       const value = optionField[outputValue] ?? optionField;
       const label = labels(optionField);
       const currentColor = optionField[outputValue]?.color ?? optionField?.color;
-      const labelColor = color.find((x) => x.color === currentColor);
+      const labelColor = color.find((x: any) => x.color === currentColor);
       list.push({ value, label, color: labelColor?.color });
     });
 
@@ -80,7 +80,7 @@ const SelectAsync = ({
       onChange={handleSelectChange}
       placeholder={placeholder}
     >
-      {optionsList()?.map((option) => {
+      {optionsList()?.map((option: any) => {
         return (
           <Select.Option key={`${uniqueId()}`} value={option.value}>
             <Tag bordered={false} color={option.color}>

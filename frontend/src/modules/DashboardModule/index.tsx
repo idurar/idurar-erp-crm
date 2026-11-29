@@ -21,9 +21,9 @@ import { useSelector } from 'react-redux';
 export default function DashboardModule() {
   const translate = useLanguage();
   const { moneyFormatter } = useMoney();
-  const money_format_settings = useSelector(selectMoneyFormat);
+  const money_format_settings: any = useSelector(selectMoneyFormat);
 
-  const getStatsData = async ({ entity, currency }) => {
+  const getStatsData = async ({ entity, currency }: any) => {
     return await request.summary({
       entity,
       options: { currency },
@@ -34,17 +34,17 @@ export default function DashboardModule() {
     result: invoiceResult,
     isLoading: invoiceLoading,
     onFetch: fetchInvoicesStats,
-  } = useOnFetch();
+  }: any = useOnFetch();
 
-  const { result: quoteResult, isLoading: quoteLoading, onFetch: fetchQuotesStats } = useOnFetch();
+  const { result: quoteResult, isLoading: quoteLoading, onFetch: fetchQuotesStats }: any = useOnFetch();
 
   const {
     result: paymentResult,
     isLoading: paymentLoading,
     onFetch: fetchPayemntsStats,
-  } = useOnFetch();
+  }: any = useOnFetch();
 
-  const { result: clientResult, isLoading: clientLoading } = useFetch(() =>
+  const { result: clientResult, isLoading: clientLoading }: any = useFetch(() =>
     request.summary({ entity: 'client' })
   );
 
@@ -80,7 +80,7 @@ export default function DashboardModule() {
           },
         };
       },
-      render: (total, record) => moneyFormatter({ amount: total, currency_code: record.currency }),
+      render: (total: any, record: any) => moneyFormatter({ amount: total, currency_code: record.currency }),
     },
     {
       title: translate('Status'),
@@ -103,7 +103,7 @@ export default function DashboardModule() {
     },
   ];
 
-  const statisticCards = entityData.map((data, index) => {
+  const statisticCards = entityData.map((data: any, index: any) => {
     const { result, entity, isLoading, title } = data;
 
     return (
@@ -114,7 +114,7 @@ export default function DashboardModule() {
         entity={entity}
         statistics={
           !isLoading &&
-          result?.performance?.map((item) => ({
+          result?.performance?.map((item: any) => ({
             tag: item?.status,
             color: 'blue',
             value: item?.percentage,

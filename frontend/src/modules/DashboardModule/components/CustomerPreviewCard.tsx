@@ -6,7 +6,7 @@ export default function CustomerPreviewCard({
   isLoading = false,
   activeCustomer = 0,
   newCustomer = 0,
-}) {
+}: any) {
   const translate = useLanguage();
   return (
     <Row className="gutter-row">

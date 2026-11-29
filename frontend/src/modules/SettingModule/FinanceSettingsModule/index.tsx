@@ -3,7 +3,7 @@ import UpdateSettingModule from '../components/UpdateSettingModule';
 import MoneyFormSettingForm from './SettingsForm';
 import useLanguage from '@/locale/useLanguage';
 
-export default function MoneyFormatSettingsModule({ config }) {
+export default function MoneyFormatSettingsModule({ config }: any) {
   const translate = useLanguage();
   return (
     <UpdateSettingModule config={config}>

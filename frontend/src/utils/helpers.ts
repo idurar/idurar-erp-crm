@@ -1,10 +1,12 @@
-export function get(obj, key) {
-  return key.split('.').reduce(function (o, x) {
+declare const dayjs: any;
+
+export function get(obj: any, key: any) {
+  return key.split('.').reduce(function (o: any, x: any) {
     return o === undefined || o === null ? o : o[x];
   }, obj);
 }
 
-Object.byString = function (o, s) {
+(Object as any).byString = function (o: any, s: any) {
   s = s.replace(/\[(\w+)\]/g, '.$1'); // convert indexes to properties
   s = s.replace(/^\./, ''); // strip a leading dot
   let a = s.split('.');
@@ -26,8 +28,8 @@ Object.byString = function (o, s) {
 /* 
  To check only if a property exists, without getting its value. It similar get function.
 */
-export function has(obj, key) {
-  return key.split('.').every(function (x) {
+export function has(obj: any, key: any) {
+  return key.split('.').every(function (x: any) {
     if (typeof obj !== 'object' || obj === null || x in obj === false)
       /// !x in obj or  x in obj === true *** if you find any bug
       return false;
@@ -39,13 +41,13 @@ export function has(obj, key) {
 /* 
  convert indexes to properties
 */
-export function valueByString(obj, string, devider) {
+export function valueByString(obj: any, string: any, devider?: any) {
   if (devider === undefined) {
     devider = '|';
   }
   return string
     .split(devider)
-    .map(function (key) {
+    .map(function (key: any) {
       return get(obj, key);
     })
     .join(' ');
@@ -54,9 +56,9 @@ export function valueByString(obj, string, devider) {
 /*
  Submit multi-part form using ajax.
 */
-export function toFormData(form) {
+export function toFormData(form: any) {
   let formData = new FormData();
-  const elements = form.querySelectorAll('input, select, textarea');
+  const elements: Record<string, any> = form.querySelectorAll('input, select, textarea');
   for (let i = 0; i < elements.length; ++i) {
     const element = elements[i];
     const name = element.name;
@@ -80,7 +82,7 @@ export function toFormData(form) {
 /*
  Format Date to display admin
 */
-export function formatDate(param) {
+export function formatDate(param: any) {
   const date = new Date(param);
   let day = date.getDate().toString();
   let month = (date.getMonth() + 1).toString();
@@ -91,7 +93,7 @@ export function formatDate(param) {
   return fullDate;
 }
 
-export const isDate = function ({ date, format = 'YYYY-MM-DD' }) {
+export const isDate = function ({ date, format = 'YYYY-MM-DD' }: any) {
   if (typeof date == 'boolean') return false;
   if (typeof date == 'number') return false;
   if (dayjs(date, format).isValid()) return true;
@@ -100,7 +102,7 @@ export const isDate = function ({ date, format = 'YYYY-MM-DD' }) {
 /*
  Format Datetime to display admin
 */
-export function formatDatetime(param) {
+export function formatDatetime(param: any) {
   let time = new Date(param).toLocaleTimeString();
   return formatDate(param) + ' ' + time;
 }

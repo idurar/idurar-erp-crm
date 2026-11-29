@@ -1,7 +1,7 @@
 import { Tag } from 'antd';
 import useLanguage from '@/locale/useLanguage';
 
-export function StatusTag({ status = 'draft' }) {
+export function StatusTag({ status = 'draft' }: any) {
   const translate = useLanguage();
   let color = () => {
     return status === 'draft'

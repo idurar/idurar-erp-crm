@@ -1,44 +1,44 @@
 import { createSelector } from 'reselect';
 
-const selectAdavancedCrud = (state) => state.adavancedCrud;
+const selectAdavancedCrud = (state: any) => state.adavancedCrud;
 
 export const selectCurrentItem = createSelector(
   [selectAdavancedCrud],
-  (adavancedCrud) => adavancedCrud.current
+  (adavancedCrud: any) => adavancedCrud.current
 );
 
 export const selectListItems = createSelector(
   [selectAdavancedCrud],
-  (adavancedCrud) => adavancedCrud.list
+  (adavancedCrud: any) => adavancedCrud.list
 );
-export const selectItemById = (itemId) =>
-  createSelector(selectListItems, (list) => list.result.items.find((item) => item._id === itemId));
+export const selectItemById = (itemId: any) =>
+  createSelector(selectListItems, (list: any) => list.result.items.find((item: any) => item._id === itemId));
 
 export const selectCreatedItem = createSelector(
   [selectAdavancedCrud],
-  (adavancedCrud) => adavancedCrud.create
+  (adavancedCrud: any) => adavancedCrud.create
 );
 
 export const selectUpdatedItem = createSelector(
   [selectAdavancedCrud],
-  (adavancedCrud) => adavancedCrud.update
+  (adavancedCrud: any) => adavancedCrud.update
 );
 
 export const selectReadItem = createSelector(
   [selectAdavancedCrud],
-  (adavancedCrud) => adavancedCrud.read
+  (adavancedCrud: any) => adavancedCrud.read
 );
 
 export const selectDeletedItem = createSelector(
   [selectAdavancedCrud],
-  (adavancedCrud) => adavancedCrud.delete
+  (adavancedCrud: any) => adavancedCrud.delete
 );
 
 export const selectSearchedItems = createSelector(
   [selectAdavancedCrud],
-  (adavancedCrud) => adavancedCrud.search
+  (adavancedCrud: any) => adavancedCrud.search
 );
 export const selectMailItem = createSelector(
   [selectAdavancedCrud],
-  (adavancedCrud) => adavancedCrud.mail
+  (adavancedCrud: any) => adavancedCrud.mail
 );

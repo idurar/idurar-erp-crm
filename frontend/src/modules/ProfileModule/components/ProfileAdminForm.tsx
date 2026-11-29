@@ -4,7 +4,7 @@ import { message, Upload, Button, Switch } from 'antd';
 
 import useLanguage from '@/locale/useLanguage';
 
-const beforeUpload = (file) => {
+const beforeUpload = (file: any) => {
   const isSupported =
     file.type === 'image/jpeg' ||
     file.type === 'image/png' ||
@@ -20,7 +20,7 @@ const beforeUpload = (file) => {
   return false;
 };
 
-export default function AdminForm({ isUpdateForm = false }) {
+export default function AdminForm({ isUpdateForm = false }: any) {
   const translate = useLanguage();
   return (
     <>
@@ -65,7 +65,7 @@ export default function AdminForm({ isUpdateForm = false }) {
         name="file"
         label={translate('Photo')}
         valuePropName="fileList"
-        getValueFromEvent={(e) => e.fileList}
+        getValueFromEvent={(e: any) => e.fileList}
       >
         <Upload
           beforeUpload={beforeUpload}

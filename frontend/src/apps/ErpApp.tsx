@@ -29,9 +29,9 @@ export default function ErpCrmApp() {
   // // const { app } = appContextAction;
   // const { isNavMenuClose, currentApp } = stateApp;
 
-  const { isMobile } = useResponsive();
+  const { isMobile }: any = useResponsive();
 
-  const dispatch = useDispatch();
+  const dispatch: any = useDispatch();
 
   useLayoutEffect(() => {
     dispatch(settingsAction.list({ entity: 'setting' }));
@@ -39,7 +39,7 @@ export default function ErpCrmApp() {
 
   // const appSettings = useSelector(selectAppSettings);
 
-  const { isSuccess: settingIsloaded } = useSelector(selectSettings);
+  const { isSuccess: settingIsloaded }: any = useSelector(selectSettings);
 
   // useEffect(() => {
   //   const { loadDefaultLang } = storePersist.get('firstVisit');

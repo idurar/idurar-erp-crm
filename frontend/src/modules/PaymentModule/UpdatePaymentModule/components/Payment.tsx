@@ -10,14 +10,14 @@ import useLanguage from '@/locale/useLanguage';
 import UpdatePayment from './UpdatePayment';
 import { tagColor } from '@/utils/statusTagColor';
 
-export default function Payment({ config, currentItem }) {
+export default function Payment({ config, currentItem }: any) {
   const translate = useLanguage();
   const { entity, ENTITY_NAME } = config;
 
   const money = useMoney();
   const navigate = useNavigate();
 
-  const [currentErp, setCurrentErp] = useState(currentItem);
+  const [currentErp, setCurrentErp]: any = useState(currentItem);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -28,7 +28,7 @@ export default function Payment({ config, currentItem }) {
     return () => controller.abort();
   }, [currentItem]);
 
-  const [client, setClient] = useState({});
+  const [client, setClient]: any = useState({});
 
   useEffect(() => {
     if (currentErp?.client) {

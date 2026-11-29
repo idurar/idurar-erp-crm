@@ -4,7 +4,7 @@ import { message, Upload, Button, Switch } from 'antd';
 
 import useLanguage from '@/locale/useLanguage';
 
-const beforeUpload = (file) => {
+const beforeUpload = (file: any) => {
   const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
   if (!isJpgOrPng) {
     message.error('You can only upload JPG/PNG file!');
@@ -16,7 +16,7 @@ const beforeUpload = (file) => {
   return isJpgOrPng && isLt2M;
 };
 
-export default function AdminForm({ isUpdateForm = false, isForAdminOwner = false }) {
+export default function AdminForm({ isUpdateForm = false, isForAdminOwner = false }: any) {
   const translate = useLanguage();
   return (
     <>

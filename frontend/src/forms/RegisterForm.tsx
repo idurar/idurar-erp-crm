@@ -5,7 +5,7 @@ import { UserOutlined, LockOutlined, MailOutlined } from '@ant-design/icons';
 import useLanguage from '@/locale/useLanguage';
 import { countryList } from '@/utils/countryList';
 
-export default function RegisterForm({ userLocation }) {
+export default function RegisterForm({ userLocation }: any) {
   const translate = useLanguage();
 
   return (
@@ -84,10 +84,10 @@ export default function RegisterForm({ userLocation }) {
           showSearch
           defaultOpen={false}
           optionFilterProp="children"
-          filterOption={(input, option) =>
+          filterOption={(input: any, option: any) =>
             (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
           }
-          filterSort={(optionA, optionB) =>
+          filterSort={(optionA: any, optionB: any) =>
             (optionA?.label ?? '').toLowerCase().startsWith((optionB?.label ?? '').toLowerCase())
           }
           style={{
@@ -95,7 +95,7 @@ export default function RegisterForm({ userLocation }) {
           }}
           size="large"
         >
-          {countryList.map((language) => (
+          {countryList.map((language: any) => (
             <Select.Option
               key={language.value}
               value={language.value}

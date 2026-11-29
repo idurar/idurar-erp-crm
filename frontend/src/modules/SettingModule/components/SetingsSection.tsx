@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 
 const { Title, Text } = Typography;
 
-export default function SetingsSection({ title, description, children }) {
+export default function SetingsSection({ title, description, children }: any) {
   return (
     <Row gutter={[24, 24]}>
       <Col span={24}>

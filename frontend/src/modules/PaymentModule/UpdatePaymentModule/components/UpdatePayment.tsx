@@ -13,24 +13,24 @@ import calculate from '@/utils/calculate';
 import PaymentForm from '@/forms/PaymentForm';
 import { useNavigate } from 'react-router-dom';
 
-export default function UpdatePayment({ config, currentInvoice }) {
+export default function UpdatePayment({ config, currentInvoice }: any) {
   const translate = useLanguage();
   const navigate = useNavigate();
   let { entity } = config;
-  const dispatch = useDispatch();
+  const dispatch: any = useDispatch();
 
-  const { isLoading, isSuccess } = useSelector(selectUpdatedItem);
+  const { isLoading, isSuccess }: any = useSelector(selectUpdatedItem);
 
   const [form] = Form.useForm();
 
-  const [maxAmount, setMaxAmount] = useState(0);
+  const [maxAmount, setMaxAmount]: any = useState(0);
 
   useEffect(() => {
     if (currentInvoice) {
       const { credit, total, discount, amount } = currentInvoice;
 
       setMaxAmount(
-        calculate.sub(calculate.sub(total, discount), calculate.sub(calculate.sub(credit, amount)))
+        calculate.sub(calculate.sub(total, discount), (calculate.sub as any)((calculate.sub as any)(credit, amount)))
       );
       const newInvoiceValues = { ...currentInvoice };
       if (newInvoiceValues.date) {
@@ -49,7 +49,7 @@ export default function UpdatePayment({ config, currentInvoice }) {
     }
   }, [isSuccess]);
 
-  const onSubmit = (fieldsValue) => {
+  const onSubmit = (fieldsValue: any) => {
     if (currentInvoice) {
       const { _id: invoice } = currentInvoice;
       const client = currentInvoice.client && currentInvoice.client._id;

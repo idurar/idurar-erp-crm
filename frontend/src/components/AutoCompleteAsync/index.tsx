@@ -18,25 +18,25 @@ export default function AutoCompleteAsync({
   urlToRedirect = '/',
   value, /// this is for update
   onChange, /// this is for update
-}) {
+}: any) {
   const translate = useLanguage();
 
   const addNewValue = { value: 'redirectURL', label: `+ ${translate(redirectLabel)}` };
 
-  const [selectOptions, setOptions] = useState([]);
-  const [currentValue, setCurrentValue] = useState(undefined);
+  const [selectOptions, setOptions]: any = useState([]);
+  const [currentValue, setCurrentValue]: any = useState(undefined);
 
-  const isUpdating = useRef(true);
-  const isSearching = useRef(false);
+  const isUpdating: any = useRef(true);
+  const isSearching: any = useRef(false);
 
-  const [searching, setSearching] = useState(false);
+  const [searching, setSearching]: any = useState(false);
 
-  const [valToSearch, setValToSearch] = useState('');
-  const [debouncedValue, setDebouncedValue] = useState('');
+  const [valToSearch, setValToSearch]: any = useState('');
+  const [debouncedValue, setDebouncedValue]: any = useState('');
 
   const navigate = useNavigate();
 
-  const handleSelectChange = (newValue) => {
+  const handleSelectChange = (newValue: any) => {
     isUpdating.current = false;
     // setCurrentValue(value[outputValue] || value); // set nested value or value
     // onChange(newValue[outputValue] || newValue);
@@ -48,11 +48,11 @@ export default function AutoCompleteAsync({
     }
   };
 
-  const handleOnSelect = (value) => {
+  const handleOnSelect = (value: any) => {
     setCurrentValue(value[outputValue] || value); // set nested value or value
   };
 
-  const [, cancel] = useDebounce(
+  const [, cancel]: any = useDebounce(
     () => {
       //  setState("Typing stopped");
       setDebouncedValue(valToSearch);
@@ -61,14 +61,14 @@ export default function AutoCompleteAsync({
     [valToSearch]
   );
 
-  const asyncSearch = async (options) => {
+  const asyncSearch = async (options: any) => {
     return await request.search({ entity, options });
   };
 
-  let { onFetch, result, isSuccess, isLoading } = useOnFetch();
+  let { onFetch, result, isSuccess, isLoading }: any = useOnFetch();
 
-  const labels = (optionField) => {
-    return displayLabels.map((x) => optionField[x]).join(' ');
+  const labels = (optionField: any) => {
+    return displayLabels.map((x: any) => optionField[x]).join(' ');
   };
 
   useEffect(() => {
@@ -84,7 +84,7 @@ export default function AutoCompleteAsync({
     };
   }, [debouncedValue]);
 
-  const onSearch = (searchText) => {
+  const onSearch = (searchText: any) => {
     isSearching.current = true;
     setSearching(true);
     // setOptions([]);
@@ -131,7 +131,7 @@ export default function AutoCompleteAsync({
       style={{ minWidth: '220px' }}
       // onSelect={handleOnSelect}
     >
-      {selectOptions.map((optionField) => (
+      {selectOptions.map((optionField: any) => (
         <Select.Option
           key={optionField[outputValue] || optionField}
           value={optionField[outputValue] || optionField}

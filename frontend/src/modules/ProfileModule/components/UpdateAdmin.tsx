@@ -13,15 +13,15 @@ import { selectCurrentAdmin } from '@/redux/auth/selectors';
 
 import useLanguage from '@/locale/useLanguage';
 
-const UpdateAdmin = ({ config }) => {
+const UpdateAdmin = ({ config }: any) => {
   const translate = useLanguage();
 
   const { profileContextAction } = useProfileContext();
   const { updatePanel } = profileContextAction;
-  const dispatch = useDispatch();
+  const dispatch: any = useDispatch();
   const { ENTITY_NAME } = config;
 
-  const currentAdmin = useSelector(selectCurrentAdmin);
+  const currentAdmin: any = useSelector(selectCurrentAdmin);
   const [form] = Form.useForm();
 
   useEffect(() => {
@@ -32,7 +32,7 @@ const UpdateAdmin = ({ config }) => {
     form.submit();
   };
 
-  const onSubmit = (fieldsValue) => {
+  const onSubmit = (fieldsValue: any) => {
     if (fieldsValue.file) {
       fieldsValue.file = fieldsValue.file[0].originFileObj;
     }
@@ -71,7 +71,7 @@ const UpdateAdmin = ({ config }) => {
           padding: '20px 0px',
         }}
       ></PageHeader>
-      <Row align="start">
+      <Row align={'start' as any}>
         <Col xs={{ span: 24 }} sm={{ span: 6 }} md={{ span: 4 }}></Col>
         <Col xs={{ span: 16 }}>
           <Form

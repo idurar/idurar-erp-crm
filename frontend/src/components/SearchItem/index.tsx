@@ -11,27 +11,27 @@ import { crud } from '@/redux/crud/actions';
 import { useCrudContext } from '@/context/crud';
 import { selectSearchedItems } from '@/redux/crud/selectors';
 
-function SearchItemComponent({ config, onRerender }) {
+function SearchItemComponent({ config, onRerender }: any) {
   let { entity, searchConfig } = config;
 
   const { displayLabels, searchFields, outputValue = '_id' } = searchConfig;
 
-  const dispatch = useDispatch();
+  const dispatch: any = useDispatch();
   const { crudContextAction } = useCrudContext();
   const { panel, collapsedBox, readBox } = crudContextAction;
-  const { result, isLoading, isSuccess } = useSelector(selectSearchedItems);
+  const { result, isLoading, isSuccess }: any = useSelector(selectSearchedItems);
 
-  const [selectOptions, setOptions] = useState([]);
-  const [currentValue, setCurrentValue] = useState(undefined);
+  const [selectOptions, setOptions]: any = useState([]);
+  const [currentValue, setCurrentValue]: any = useState(undefined);
 
-  const isSearching = useRef(false);
+  const isSearching: any = useRef(false);
 
-  const [searching, setSearching] = useState(false);
+  const [searching, setSearching]: any = useState(false);
 
-  const [valToSearch, setValToSearch] = useState('');
-  const [debouncedValue, setDebouncedValue] = useState('');
+  const [valToSearch, setValToSearch]: any = useState('');
+  const [debouncedValue, setDebouncedValue]: any = useState('');
 
-  const [, cancel] = useDebounce(
+  const [, cancel]: any = useDebounce(
     () => {
       setDebouncedValue(valToSearch);
     },
@@ -39,8 +39,8 @@ function SearchItemComponent({ config, onRerender }) {
     [valToSearch]
   );
 
-  const labels = (optionField) => {
-    return displayLabels.map((x) => optionField[x]).join(' ');
+  const labels = (optionField: any) => {
+    return displayLabels.map((x: any) => optionField[x]).join(' ');
   };
 
   useEffect(() => {
@@ -56,7 +56,7 @@ function SearchItemComponent({ config, onRerender }) {
     };
   }, [debouncedValue]);
 
-  const onSearch = (searchText) => {
+  const onSearch = (searchText: any) => {
     if (searchText && searchText != '') {
       isSearching.current = true;
       setSearching(true);
@@ -66,8 +66,8 @@ function SearchItemComponent({ config, onRerender }) {
     }
   };
 
-  const onSelect = (data) => {
-    const currentItem = result.find((item) => {
+  const onSelect = (data: any) => {
+    const currentItem = result.find((item: any) => {
       return item[outputValue] === data;
     });
 
@@ -104,7 +104,7 @@ function SearchItemComponent({ config, onRerender }) {
       style={{ width: '100%' }}
       onSelect={onSelect}
     >
-      {selectOptions.map((optionField) => (
+      {selectOptions.map((optionField: any) => (
         <Select.Option key={optionField[outputValue]} value={optionField[outputValue]}>
           {labels(optionField)}
         </Select.Option>
@@ -113,14 +113,14 @@ function SearchItemComponent({ config, onRerender }) {
   );
 }
 
-export default function SearchItem({ config }) {
-  const [state, setState] = useState([0]);
+export default function SearchItem({ config }: any) {
+  const [state, setState]: any = useState([0]);
 
   const onRerender = () => {
     setState([state + 1]);
   };
 
-  return state.map((comp) => (
+  return state.map((comp: any) => (
     <SearchItemComponent key={comp} config={config} onRerender={onRerender} />
   ));
 }

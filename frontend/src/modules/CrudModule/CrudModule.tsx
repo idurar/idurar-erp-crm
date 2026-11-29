@@ -18,20 +18,20 @@ import { useCrudContext } from '@/context/crud';
 
 import { CrudLayout } from '@/layout';
 
-function SidePanelTopContent({ config, formElements, withUpload }) {
+function SidePanelTopContent({ config, formElements, withUpload }: any) {
   const translate = useLanguage();
   const { crudContextAction, state } = useCrudContext();
   const { deleteModalLabels } = config;
   const { modal, editBox } = crudContextAction;
 
   const { isReadBoxOpen, isEditBoxOpen } = state;
-  const { result: currentItem } = useSelector(selectCurrentItem);
-  const dispatch = useDispatch();
+  const { result: currentItem }: any = useSelector(selectCurrentItem);
+  const dispatch: any = useDispatch();
 
-  const [labels, setLabels] = useState('');
+  const [labels, setLabels]: any = useState('');
   useEffect(() => {
     if (currentItem) {
-      const currentlabels = deleteModalLabels.map((x) => currentItem[x]).join(' ');
+      const currentlabels = deleteModalLabels.map((x: any) => currentItem[x]).join(' ');
 
       setLabels(currentlabels);
     }
@@ -49,7 +49,7 @@ function SidePanelTopContent({ config, formElements, withUpload }) {
   const show = isReadBoxOpen || isEditBoxOpen ? { opacity: 1 } : { opacity: 0 };
   return (
     <>
-      <Row style={show} gutter={(24, 24)}>
+      <Row style={show} gutter={24}>
         <Col span={10}>
           <p style={{ marginBottom: '10px' }}>{labels}</p>
         </Col>
@@ -85,7 +85,7 @@ function SidePanelTopContent({ config, formElements, withUpload }) {
   );
 }
 
-function FixHeaderPanel({ config }) {
+function FixHeaderPanel({ config }: any) {
   const { crudContextAction } = useCrudContext();
 
   const { collapsedBox } = crudContextAction;
@@ -106,8 +106,8 @@ function FixHeaderPanel({ config }) {
   );
 }
 
-function CrudModule({ config, createForm, updateForm, withUpload = false }) {
-  const dispatch = useDispatch();
+function CrudModule({ config, createForm, updateForm, withUpload = false }: any) {
+  const dispatch: any = useDispatch();
 
   useLayoutEffect(() => {
     dispatch(crud.resetState());

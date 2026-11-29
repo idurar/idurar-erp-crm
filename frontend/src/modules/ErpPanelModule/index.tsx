@@ -9,8 +9,8 @@ import { erp } from '@/redux/erp/actions';
 
 import { useErpContext } from '@/context/erp';
 
-export default function ErpPanel({ config, extra }) {
-  const dispatch = useDispatch();
+export default function ErpPanel({ config, extra }: any) {
+  const dispatch: any = useDispatch();
   const { state } = useErpContext();
   const { deleteModal } = state;
 

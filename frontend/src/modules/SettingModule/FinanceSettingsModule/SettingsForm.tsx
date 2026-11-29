@@ -25,7 +25,7 @@ export default function SettingForm() {
 
   return (
     <div>
-      {formItems.map((item) => {
+      {formItems.map((item: any) => {
         return (
           <Form.Item
             key={item.settingKey}

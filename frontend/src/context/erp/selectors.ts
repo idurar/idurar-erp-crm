@@ -1,4 +1,4 @@
-const contextSelectors = (state) => {
+const contextSelectors = (state: any) => {
   return {
     isModalOpen: () => {
       return state.isModalOpen;

@@ -15,8 +15,8 @@ import { useParams } from 'react-router-dom';
 
 import { settingsAction } from '@/redux/settings/actions';
 
-export default function UpdateInvoiceModule({ config }) {
-  const dispatch = useDispatch();
+export default function UpdateInvoiceModule({ config }: any) {
+  const dispatch: any = useDispatch();
 
   const { id } = useParams();
 
@@ -24,7 +24,7 @@ export default function UpdateInvoiceModule({ config }) {
     dispatch(erp.read({ entity: config.entity, id }));
   }, [id]);
 
-  const { result: currentResult, isSuccess, isLoading = true } = useSelector(selectReadItem);
+  const { result: currentResult, isSuccess, isLoading = true }: any = useSelector(selectReadItem);
 
   useLayoutEffect(() => {
     if (currentResult) {

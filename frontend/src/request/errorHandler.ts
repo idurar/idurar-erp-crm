@@ -1,7 +1,7 @@
 import { notification } from 'antd';
 import codeMessage from './codeMessage';
 
-const errorHandler = (error, options = {}) => {
+const errorHandler = (error: any, options: any = {}) => {
   const { notifyOnFailed = true } = options;
 
   if (!navigator.onLine) {

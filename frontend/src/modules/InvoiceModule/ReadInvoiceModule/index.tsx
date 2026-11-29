@@ -10,15 +10,15 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { useParams } from 'react-router-dom';
 
-export default function ReadInvoiceModule({ config }) {
-  const dispatch = useDispatch();
+export default function ReadInvoiceModule({ config }: any) {
+  const dispatch: any = useDispatch();
   const { id } = useParams();
 
   useLayoutEffect(() => {
     dispatch(erp.read({ entity: config.entity, id }));
   }, [id]);
 
-  const { result: currentResult, isSuccess, isLoading = true } = useSelector(selectReadItem);
+  const { result: currentResult, isSuccess, isLoading = true }: any = useSelector(selectReadItem);
 
   if (isLoading) {
     return (

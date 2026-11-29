@@ -1,6 +1,6 @@
 import * as actionTypes from './types';
 
-const contextActions = (dispatch) => {
+const contextActions = (dispatch: any) => {
   return {
     modal: {
       open: () => {

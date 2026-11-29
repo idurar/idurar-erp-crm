@@ -71,7 +71,7 @@ const defaultInvoiceStatistics = [
   },
 ];
 
-const PreviewState = ({ tag, value }) => {
+const PreviewState = ({ tag, value }: any) => {
   const translate = useLanguage();
   return (
     <div style={{ color: '#595959', marginBottom: 5 }}>
@@ -94,26 +94,26 @@ export default function PreviewCard({
   statistics = defaultStatistics,
   isLoading = false,
   entity = 'invoice',
-}) {
-  const statisticsMap = useMemo(() => {
+}: any) {
+  const statisticsMap: any = useMemo(() => {
     if (entity === 'invoice') {
-      return defaultInvoiceStatistics.map((defaultStat) => {
+      return defaultInvoiceStatistics.map((defaultStat: any) => {
         const matchedStat = Array.isArray(statistics)
-          ? statistics.find((stat) => stat.tag === defaultStat.tag)
+          ? statistics.find((stat: any) => stat.tag === defaultStat.tag)
           : null;
         return matchedStat || defaultStat;
       });
     } else {
-      return defaultStatistics.map((defaultStat) => {
+      return defaultStatistics.map((defaultStat: any) => {
         const matchedStat = Array.isArray(statistics)
-          ? statistics.find((stat) => stat.tag === defaultStat.tag)
+          ? statistics.find((stat: any) => stat.tag === defaultStat.tag)
           : null;
         return matchedStat || defaultStat;
       });
     }
   }, [statistics, entity]);
 
-  const customSort = (a, b) => {
+  const customSort = (a: any, b: any) => {
     const colorOrder = Object.values(colours);
     const indexA = colorOrder.indexOf(a.props.color);
     const indexB = colorOrder.indexOf(b.props.color);
@@ -144,7 +144,7 @@ export default function PreviewCard({
           </div>
         ) : (
           statisticsMap
-            ?.map((status, index) => (
+            ?.map((status: any, index: any) => (
               <PreviewState key={index} tag={status.tag} value={status?.value} />
               // sort by colours
             ))

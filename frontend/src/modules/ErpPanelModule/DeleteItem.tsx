@@ -7,19 +7,19 @@ import { useErpContext } from '@/context/erp';
 import { selectDeletedItem } from '@/redux/erp/selectors';
 import { valueByString } from '@/utils/helpers';
 
-export default function Delete({ config }) {
+export default function Delete({ config }: any) {
   let {
     entity,
     deleteModalLabels,
     deleteMessage = 'Do you want delete : ',
     modalTitle = 'Remove Item',
   } = config;
-  const dispatch = useDispatch();
-  const { current, isLoading, isSuccess } = useSelector(selectDeletedItem);
+  const dispatch: any = useDispatch();
+  const { current, isLoading, isSuccess }: any = useSelector(selectDeletedItem);
   const { state, erpContextAction } = useErpContext();
   const { deleteModal } = state;
   const { modal } = erpContextAction;
-  const [displayItem, setDisplayItem] = useState('');
+  const [displayItem, setDisplayItem]: any = useState('');
 
   useEffect(() => {
     if (isSuccess) {
@@ -28,7 +28,7 @@ export default function Delete({ config }) {
       dispatch(erp.list({ entity, options }));
     }
     if (current) {
-      let labels = deleteModalLabels.map((x) => valueByString(current, x)).join(' ');
+      let labels = deleteModalLabels.map((x: any) => valueByString(current, x)).join(' ');
 
       setDisplayItem(labels);
     }

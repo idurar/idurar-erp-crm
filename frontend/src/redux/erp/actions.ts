@@ -2,14 +2,14 @@ import * as actionTypes from './types';
 import { request } from '@/request';
 
 export const erp = {
-  resetState: () => (dispatch) => {
+  resetState: () => (dispatch: any) => {
     dispatch({
       type: actionTypes.RESET_STATE,
     });
   },
   resetAction:
-    ({ actionType }) =>
-    (dispatch) => {
+    ({ actionType }: any) =>
+    (dispatch: any) => {
       dispatch({
         type: actionTypes.RESET_ACTION,
         keyState: actionType,
@@ -17,16 +17,16 @@ export const erp = {
       });
     },
   currentItem:
-    ({ data }) =>
-    (dispatch) => {
+    ({ data }: any) =>
+    (dispatch: any) => {
       dispatch({
         type: actionTypes.CURRENT_ITEM,
         payload: { ...data },
       });
     },
   currentAction:
-    ({ actionType, data }) =>
-    (dispatch) => {
+    ({ actionType, data }: any) =>
+    (dispatch: any) => {
       dispatch({
         type: actionTypes.CURRENT_ACTION,
         keyState: actionType,
@@ -34,8 +34,8 @@ export const erp = {
       });
     },
   list:
-    ({ entity, options = { page: 1, items: 10 } }) =>
-    async (dispatch) => {
+    ({ entity, options = { page: 1, items: 10 } }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
         keyState: 'list',
@@ -67,8 +67,8 @@ export const erp = {
       }
     },
   create:
-    ({ entity, jsonData }) =>
-    async (dispatch) => {
+    ({ entity, jsonData }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
         keyState: 'create',
@@ -96,8 +96,8 @@ export const erp = {
       }
     },
   recordPayment:
-    ({ entity, jsonData }) =>
-    async (dispatch) => {
+    ({ entity, jsonData }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
         keyState: 'recordPayment',
@@ -125,8 +125,8 @@ export const erp = {
       }
     },
   read:
-    ({ entity, id }) =>
-    async (dispatch) => {
+    ({ entity, id }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
         keyState: 'read',
@@ -154,8 +154,8 @@ export const erp = {
       }
     },
   update:
-    ({ entity, id, jsonData }) =>
-    async (dispatch) => {
+    ({ entity, id, jsonData }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
         keyState: 'update',
@@ -184,8 +184,8 @@ export const erp = {
     },
 
   delete:
-    ({ entity, id }) =>
-    async (dispatch) => {
+    ({ entity, id }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.RESET_ACTION,
         keyState: 'delete',
@@ -214,8 +214,8 @@ export const erp = {
     },
 
   search:
-    ({ entity, options }) =>
-    async (dispatch) => {
+    ({ entity, options }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
         keyState: 'search',
@@ -240,8 +240,8 @@ export const erp = {
     },
 
   summary:
-    ({ entity, options }) =>
-    async (dispatch) => {
+    ({ entity, options }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
         keyState: 'summary',
@@ -266,8 +266,8 @@ export const erp = {
     },
 
   mail:
-    ({ entity, jsonData }) =>
-    async (dispatch) => {
+    ({ entity, jsonData }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
         keyState: 'mail',
@@ -292,7 +292,7 @@ export const erp = {
     },
 
   convert:
-    ({ entity, id }) =>
+    ({ entity, id }: any) =>
     async () => {
       await request.convert({ entity, id });
     },

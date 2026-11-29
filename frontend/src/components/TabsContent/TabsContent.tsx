@@ -1,6 +1,6 @@
 import { Tabs, Row, Col } from 'antd';
 
-const SettingsLayout = ({ children }) => {
+const SettingsLayout = ({ children }: any) => {
   return (
     <Col className="gutter-row" order={0}>
       <div className="whiteBox shadow" style={{ minHeight: '480px' }}>
@@ -10,7 +10,7 @@ const SettingsLayout = ({ children }) => {
   );
 };
 
-const TopCard = ({ pageTitle }) => {
+const TopCard = ({ pageTitle }: any) => {
   return (
     <div
       className="whiteBox shadow"
@@ -29,7 +29,7 @@ const TopCard = ({ pageTitle }) => {
   );
 };
 
-const RightMenu = ({ children, pageTitle }) => {
+const RightMenu = ({ children, pageTitle }: any) => {
   return (
     <Col
       className="gutter-row"
@@ -49,8 +49,8 @@ const RightMenu = ({ children, pageTitle }) => {
   );
 };
 
-export default function TabsContent({ content, defaultActiveKey, pageTitle }) {
-  const items = content.map((item, index) => {
+export default function TabsContent({ content, defaultActiveKey, pageTitle }: any) {
+  const items = content.map((item: any, index: any) => {
     return {
       key: item.key ? item.key : index + '_' + item.label.replace(/ /g, '_'),
       label: (
@@ -62,7 +62,7 @@ export default function TabsContent({ content, defaultActiveKey, pageTitle }) {
     };
   });
 
-  const renderTabBar = (props, DefaultTabBar) => (
+  const renderTabBar = (props: any, DefaultTabBar: any) => (
     <RightMenu pageTitle={pageTitle}>
       <DefaultTabBar {...props} />
     </RightMenu>

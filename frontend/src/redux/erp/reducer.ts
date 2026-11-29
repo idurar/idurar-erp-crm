@@ -1,6 +1,6 @@
 import * as actionTypes from './types';
 
-const INITIAL_STATE = {
+const INITIAL_STATE: Record<string, any> = {
   current: {
     result: null,
   },
@@ -67,7 +67,7 @@ const INITIAL_STATE = {
   },
 };
 
-const erpReducer = (state = INITIAL_STATE, action) => {
+const erpReducer = (state: any = INITIAL_STATE, action: any): Record<string, any> => {
   const { payload, keyState } = action;
 
   switch (action.type) {

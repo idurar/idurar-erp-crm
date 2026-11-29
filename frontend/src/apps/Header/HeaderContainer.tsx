@@ -15,12 +15,12 @@ import useLanguage from '@/locale/useLanguage';
 import UpgradeButton from './UpgradeButton';
 
 export default function HeaderContent() {
-  const currentAdmin = useSelector(selectCurrentAdmin);
+  const currentAdmin: any = useSelector(selectCurrentAdmin);
   const { Header } = Layout;
 
   const translate = useLanguage();
 
-  const ProfileDropdown = () => {
+  const ProfileDropdown = (_props?: any) => {
     const navigate = useNavigate();
     return (
       <div className="profileDropdown" onClick={() => navigate('/profile')}>
@@ -52,7 +52,7 @@ export default function HeaderContent() {
     );
   };
 
-  const DropdownMenu = ({ text }) => {
+  const DropdownMenu = ({ text }: any) => {
     return <span style={{}}>{text}</span>;
   };
 
@@ -103,11 +103,11 @@ export default function HeaderContent() {
     >
       <Dropdown
         menu={{
-          items,
+          items: items as any,
         }}
         trigger={['click']}
         placement="bottomRight"
-        stye={{ width: '280px', float: 'right' }}
+        {...({ stye: { width: '280px', float: 'right' } } as any)}
       >
         {/* <Badge dot> */}
         <Avatar

@@ -3,9 +3,9 @@ import { validatePhoneNumber } from '@/utils/helpers';
 
 import useLanguage from '@/locale/useLanguage';
 
-export default function CustomerForm({ isUpdateForm = false }) {
+export default function CustomerForm({ isUpdateForm = false }: any) {
   const translate = useLanguage();
-  const validateEmptyString = (_, value) => {
+  const validateEmptyString = (_: any, value: any) => {
     if (value && value.trim() === '') {
       return Promise.reject(new Error('Field cannot be empty'));
     }

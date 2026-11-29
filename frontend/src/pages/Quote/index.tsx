@@ -30,14 +30,14 @@ export default function Quote() {
     {
       title: translate('Date'),
       dataIndex: 'date',
-      render: (date) => {
+      render: (date: any) => {
         return dayjs(date).format(dateFormat);
       },
     },
     {
       title: translate('expire_date'),
       dataIndex: 'expiredDate',
-      render: (date) => {
+      render: (date: any) => {
         return dayjs(date).format(dateFormat);
       },
     },
@@ -53,7 +53,7 @@ export default function Quote() {
           },
         };
       },
-      render: (total, record) => {
+      render: (total: any, record: any) => {
         return moneyFormatter({ amount: total, currency_code: record.currency });
       },
     },

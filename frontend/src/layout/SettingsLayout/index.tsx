@@ -5,7 +5,7 @@ import { Divider, Row, Col } from 'antd';
 
 const { Content } = Layout;
 
-const TopCard = ({ title, cardContent }) => {
+const TopCard = ({ title, cardContent }: any) => {
   return (
     <div
       className="whiteBox shadow"
@@ -33,7 +33,7 @@ export default function SettingsLayout({
   topCardTitle,
   topCardContent,
   bottomCardContent,
-}) {
+}: any) {
   return (
     <Layout className="site-layout">
       <Content

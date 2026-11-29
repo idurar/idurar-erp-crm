@@ -4,7 +4,7 @@ import { Layout } from 'antd';
 
 const { Content } = Layout;
 
-export default function DashboardLayout({ children }) {
+export default function DashboardLayout({ children }: any) {
   return (
     <div
       style={{

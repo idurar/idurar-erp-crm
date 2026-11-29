@@ -44,7 +44,7 @@ export default function Taxes() {
     {
       title: translate('Value'),
       dataIndex: 'taxValue',
-      render: (_, record) => {
+      render: (_: any, record: any) => {
         return <>{record.taxValue + '%'}</>;
       },
     },
@@ -52,7 +52,7 @@ export default function Taxes() {
       title: translate('Default'),
       dataIndex: 'isDefault',
       key: 'isDefault',
-      onCell: (record, rowIndex) => {
+      onCell: (record: any, rowIndex: any) => {
         return {
           props: {
             style: {
@@ -61,7 +61,7 @@ export default function Taxes() {
           },
         };
       },
-      render: (_, record) => {
+      render: (_: any, record: any) => {
         return (
           <Switch
             checked={record.isDefault}
@@ -75,7 +75,7 @@ export default function Taxes() {
       title: translate('enabled'),
       dataIndex: 'enabled',
       key: 'enabled',
-      onCell: (record, rowIndex) => {
+      onCell: (record: any, rowIndex: any) => {
         return {
           props: {
             style: {
@@ -84,7 +84,7 @@ export default function Taxes() {
           },
         };
       },
-      render: (_, record) => {
+      render: (_: any, record: any) => {
         return (
           <Switch
             checked={record.enabled}

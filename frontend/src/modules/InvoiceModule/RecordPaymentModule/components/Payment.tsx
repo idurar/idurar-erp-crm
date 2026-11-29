@@ -13,17 +13,17 @@ import useLanguage from '@/locale/useLanguage';
 
 import { useNavigate } from 'react-router-dom';
 
-export default function Payment({ config, currentItem }) {
+export default function Payment({ config, currentItem }: any) {
   const translate = useLanguage();
   const { entity, ENTITY_NAME } = config;
 
   const money = useMoney();
   const navigate = useNavigate();
 
-  const [itemslist, setItemsList] = useState([]);
-  const [currentErp, setCurrentErp] = useState(currentItem);
+  const [itemslist, setItemsList]: any = useState([]);
+  const [currentErp, setCurrentErp]: any = useState(currentItem);
 
-  const [client, setClient] = useState({});
+  const [client, setClient]: any = useState({});
   useEffect(() => {
     if (currentErp?.client) {
       setClient(currentErp.client);

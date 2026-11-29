@@ -161,7 +161,7 @@ const currencyFlag = [
 // };
 
 export const currencyOptions = () => {
-  return currencyFlag.map((x) => {
+  return currencyFlag.map((x: any) => {
     return {
       value: x.currency_code,
       label: x.flag + ' ' + x.currency_code,

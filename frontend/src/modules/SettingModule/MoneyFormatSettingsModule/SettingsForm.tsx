@@ -20,10 +20,10 @@ export default function SettingsForm() {
       >
         <Select
           showSearch
-          filterOption={(input, option) =>
+          filterOption={(input: any, option: any) =>
             (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
           }
-          filterSort={(optionA, optionB) =>
+          filterSort={(optionA: any, optionB: any) =>
             (optionA?.label ?? '').toLowerCase().startsWith((optionB?.label ?? '').toLowerCase())
           }
           options={currencyOptions()}

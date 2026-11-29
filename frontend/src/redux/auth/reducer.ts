@@ -1,13 +1,13 @@
 import * as actionTypes from './types';
 
-const INITIAL_STATE = {
+const INITIAL_STATE: Record<string, any> = {
   current: {},
   isLoggedIn: false,
   isLoading: false,
   isSuccess: false,
 };
 
-const authReducer = (state = INITIAL_STATE, action) => {
+const authReducer = (state: any = INITIAL_STATE, action: any): Record<string, any> => {
   switch (action.type) {
     case actionTypes.REQUEST_LOADING:
       return {

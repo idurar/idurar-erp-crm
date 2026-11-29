@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import isBrowser from '@/utils/isBrowser';
-const subscribers = new Set();
-let info;
-let responsiveConfig = {
+const subscribers: any = new Set();
+let info: any;
+let responsiveConfig: Record<string, any> = {
   xs: 0,
   sm: 576,
   isMobile: 768,
@@ -21,7 +21,7 @@ function handleResize() {
 let listening = false;
 function calculate() {
   const width = window.innerWidth;
-  const newInfo = {};
+  const newInfo: Record<string, any> = {};
   let shouldUpdate = false;
   for (const key of Object.keys(responsiveConfig)) {
     newInfo[key] = width >= responsiveConfig[key];
@@ -33,7 +33,7 @@ function calculate() {
     info = newInfo;
   }
 }
-export function configResponsive(config) {
+export function configResponsive(config: any) {
   responsiveConfig = config;
   if (info) calculate();
 }
@@ -44,7 +44,7 @@ export default function useResponsive() {
     window.addEventListener('resize', handleResize);
     listening = true;
   }
-  const [state, setState] = useState(info);
+  const [state, setState]: any = useState(info);
   useEffect(() => {
     if (!isBrowser) return;
     // In React 18's StrictMode, useEffect perform twice, resize listener is remove, so handleResize is never perform.

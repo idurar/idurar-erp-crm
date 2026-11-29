@@ -550,7 +550,7 @@ const color = [
 
 // console.log('🚀 ~ rendercolor();:', rendercolor());
 
-export const selectColor = {
+export const selectColor: Record<string, any> = {
   default: null,
   magenta: 'magenta',
   red: 'red',

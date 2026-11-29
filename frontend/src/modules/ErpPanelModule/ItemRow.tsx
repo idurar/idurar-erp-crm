@@ -10,26 +10,26 @@ import { request } from '@/request';
 
 import AutoCompleteAsync from '@/components/AutoCompleteAsync';
 
-export default function ItemRow({ field, remove, current = null, form }) {
+export default function ItemRow({ field, remove, current = null, form }: any) {
   const translate = useLanguage();
-  const [totalState, setTotal] = useState(undefined);
-  const [price, setPrice] = useState(0);
-  const [quantity, setQuantity] = useState(0);
+  const [totalState, setTotal]: any = useState(undefined);
+  const [price, setPrice]: any = useState(0);
+  const [quantity, setQuantity]: any = useState(0);
 
   // Auto-filled values when a product is selected
-  const [autoFill, setAutoFill] = useState({ itemName: '', description: '', price: '' });
-  const [productInfo, setProductInfo] = useState(null);
+  const [autoFill, setAutoFill]: any = useState({ itemName: '', description: '', price: '' });
+  const [productInfo, setProductInfo]: any = useState(null);
 
   // Local controlled state for auto-fillable fields (synced to form)
-  const [localItemName, setLocalItemName] = useState('');
-  const [localDescription, setLocalDescription] = useState('');
-  const [localPrice, setLocalPrice] = useState('');
+  const [localItemName, setLocalItemName]: any = useState('');
+  const [localDescription, setLocalDescription]: any = useState('');
+  const [localPrice, setLocalPrice]: any = useState('');
 
   const money = useMoney();
-  const updateQt = (value) => {
+  const updateQt = (value: any) => {
     setQuantity(value);
   };
-  const updatePrice = (value) => {
+  const updatePrice = (value: any) => {
     setPrice(value);
   };
 
@@ -78,7 +78,7 @@ export default function ItemRow({ field, remove, current = null, form }) {
   }, [autoFill]);
 
   // Form.List exposes `field.name` as the row index; form APIs need the full path.
-  const namePath = (key) => ['items', field.name, key];
+  const namePath = (key: any) => ['items', field.name, key];
 
   // Sync local state to the form so submitted values include auto-filled data
   useEffect(() => {
@@ -86,7 +86,6 @@ export default function ItemRow({ field, remove, current = null, form }) {
     form.setFieldValue(namePath('itemName'), localItemName || '');
     form.setFieldValue(namePath('description'), localDescription || '');
     form.setFieldValue(namePath('price'), localPrice === '' ? undefined : Number(localPrice));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localItemName, localDescription, localPrice, form, field.name]);
 
   useEffect(() => {
@@ -95,7 +94,7 @@ export default function ItemRow({ field, remove, current = null, form }) {
   }, [price, quantity]);
 
   // Resolve selected product details and auto-fill itemName / price / description
-  const handleProductChange = async (productId) => {
+  const handleProductChange = async (productId: any) => {
     if (!productId) {
       setAutoFill({ itemName: '', description: '', price: '' });
       setProductInfo(null);
@@ -185,7 +184,7 @@ export default function ItemRow({ field, remove, current = null, form }) {
           <Input
             placeholder="Item Name"
             value={localItemName}
-            onChange={(e) => setLocalItemName(e.target.value)}
+            onChange={(e: any) => setLocalItemName(e.target.value)}
           />
         </Form.Item>
       </Col>
@@ -194,7 +193,7 @@ export default function ItemRow({ field, remove, current = null, form }) {
           <Input
             placeholder="description Name"
             value={localDescription}
-            onChange={(e) => setLocalDescription(e.target.value)}
+            onChange={(e: any) => setLocalDescription(e.target.value)}
           />
         </Form.Item>
       </Col>
@@ -207,7 +206,7 @@ export default function ItemRow({ field, remove, current = null, form }) {
         <Form.Item name={[field.name, 'price']} rules={[{ required: true }]}>
           <InputNumber
             className="moneyInput"
-            onChange={(val) => {
+            onChange={(val: any) => {
               setPrice(val);
               setLocalPrice(val == null ? '' : String(val));
             }}
@@ -230,7 +229,7 @@ export default function ItemRow({ field, remove, current = null, form }) {
               controls={false}
               addonAfter={money.currency_position === 'after' ? money.currency_symbol : undefined}
               addonBefore={money.currency_position === 'before' ? money.currency_symbol : undefined}
-              formatter={(value) =>
+              formatter={(value: any) =>
                 money.amountFormatter({ amount: value, currency_code: money.currency_code })
               }
             />

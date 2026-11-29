@@ -5,9 +5,9 @@ import errorHandler from './errorHandler';
 import successHandler from './successHandler';
 import storePersist from '@/redux/storePersist';
 
-function findKeyByPrefix(object, prefix) {
+function findKeyByPrefix(object: any, prefix: any) {
   for (var property in object) {
-    if (object.hasOwnProperty(property) && property.toString().startsWith(prefix)) {
+    if (Object.prototype.hasOwnProperty.call(object, property) && property.toString().startsWith(prefix)) {
       return property;
     }
   }
@@ -25,7 +25,7 @@ function includeToken() {
 }
 
 const request = {
-  create: async ({ entity, jsonData }) => {
+  create: async ({ entity, jsonData }: any) => {
     try {
       includeToken();
       const response = await axios.post(entity + '/create', jsonData);
@@ -38,7 +38,7 @@ const request = {
       return errorHandler(error);
     }
   },
-  createAndUpload: async ({ entity, jsonData }) => {
+  createAndUpload: async ({ entity, jsonData }: any) => {
     try {
       includeToken();
       const response = await axios.post(entity + '/create', jsonData, {
@@ -55,7 +55,7 @@ const request = {
       return errorHandler(error);
     }
   },
-  read: async ({ entity, id }) => {
+  read: async ({ entity, id }: any) => {
     try {
       includeToken();
       const response = await axios.get(entity + '/read/' + id);
@@ -68,7 +68,7 @@ const request = {
       return errorHandler(error);
     }
   },
-  update: async ({ entity, id, jsonData }) => {
+  update: async ({ entity, id, jsonData }: any) => {
     try {
       includeToken();
       const response = await axios.patch(entity + '/update/' + id, jsonData);
@@ -81,7 +81,7 @@ const request = {
       return errorHandler(error);
     }
   },
-  updateAndUpload: async ({ entity, id, jsonData }) => {
+  updateAndUpload: async ({ entity, id, jsonData }: any) => {
     try {
       includeToken();
       const response = await axios.patch(entity + '/update/' + id, jsonData, {
@@ -99,7 +99,7 @@ const request = {
     }
   },
 
-  delete: async ({ entity, id }) => {
+  delete: async ({ entity, id }: any) => {
     try {
       includeToken();
       const response = await axios.delete(entity + '/delete/' + id);
@@ -113,7 +113,7 @@ const request = {
     }
   },
 
-  filter: async ({ entity, options = {} }) => {
+  filter: async ({ entity, options = {} }: any) => {
     try {
       includeToken();
       let filter = options.filter ? 'filter=' + options.filter : '';
@@ -131,7 +131,7 @@ const request = {
     }
   },
 
-  search: async ({ entity, options = {} }) => {
+  search: async ({ entity, options = {} }: any) => {
     try {
       includeToken();
       let query = '?';
@@ -152,7 +152,7 @@ const request = {
     }
   },
 
-  list: async ({ entity, options = {} }) => {
+  list: async ({ entity, options = {} }: any) => {
     try {
       includeToken();
       let query = '?';
@@ -172,7 +172,7 @@ const request = {
       return errorHandler(error);
     }
   },
-  listAll: async ({ entity, options = {} }) => {
+  listAll: async ({ entity, options = {} }: any) => {
     try {
       includeToken();
       let query = '?';
@@ -193,7 +193,7 @@ const request = {
     }
   },
 
-  post: async ({ entity, jsonData }) => {
+  post: async ({ entity, jsonData }: any) => {
     try {
       includeToken();
       const response = await axios.post(entity, jsonData);
@@ -203,7 +203,7 @@ const request = {
       return errorHandler(error);
     }
   },
-  get: async ({ entity }) => {
+  get: async ({ entity }: any) => {
     try {
       includeToken();
       const response = await axios.get(entity);
@@ -212,7 +212,7 @@ const request = {
       return errorHandler(error);
     }
   },
-  patch: async ({ entity, jsonData }) => {
+  patch: async ({ entity, jsonData }: any) => {
     try {
       includeToken();
       const response = await axios.patch(entity, jsonData);
@@ -226,7 +226,7 @@ const request = {
     }
   },
 
-  upload: async ({ entity, id, jsonData }) => {
+  upload: async ({ entity, id, jsonData }: any) => {
     try {
       includeToken();
       const response = await axios.patch(entity + '/upload/' + id, jsonData, {
@@ -250,7 +250,7 @@ const request = {
     return source;
   },
 
-  summary: async ({ entity, options = {} }) => {
+  summary: async ({ entity, options = {} }: any) => {
     try {
       includeToken();
       let query = '?';
@@ -281,7 +281,7 @@ const request = {
     }
   },
 
-  setup: async ({ jsonData }) => {
+  setup: async ({ jsonData }: any) => {
     try {
       const response = await axios.post(API_BASE_URL + 'setup', jsonData);
       successHandler(response, {
@@ -294,7 +294,7 @@ const request = {
     }
   },
 
-  mail: async ({ entity, jsonData }) => {
+  mail: async ({ entity, jsonData }: any) => {
     try {
       includeToken();
       const response = await axios.post(entity + '/mail/', jsonData);
@@ -308,7 +308,7 @@ const request = {
     }
   },
 
-  convert: async ({ entity, id }) => {
+  convert: async ({ entity, id }: any) => {
     try {
       includeToken();
       const response = await axios.get(`${entity}/convert/${id}`);

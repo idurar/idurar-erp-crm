@@ -4,7 +4,7 @@ import AppSettingForm from './forms/AppSettingForm';
 
 import useLanguage from '@/locale/useLanguage';
 
-export default function CompanyLogoSettingsModule({ config }) {
+export default function CompanyLogoSettingsModule({ config }: any) {
   const translate = useLanguage();
   return (
     <UpdateSettingModule config={config} uploadSettingKey="company_logo" withUpload>

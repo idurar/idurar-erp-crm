@@ -1,16 +1,16 @@
 import currency from 'currency.js';
 
 const calculate = {
-  add: (firstValue, secondValue) => {
+  add: (firstValue: any, secondValue: any) => {
     return currency(firstValue).add(secondValue).value;
   },
-  sub: (firstValue, secondValue) => {
+  sub: (firstValue: any, secondValue: any) => {
     return currency(firstValue).subtract(secondValue).value;
   },
-  multiply: (firstValue, secondValue) => {
+  multiply: (firstValue: any, secondValue: any) => {
     return currency(firstValue).multiply(secondValue).value;
   },
-  divide: (firstValue, secondValue) => {
+  divide: (firstValue: any, secondValue: any) => {
     return currency(firstValue).divide(secondValue).value;
   },
 };

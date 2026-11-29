@@ -10,33 +10,33 @@ import { selectSearchedItems } from '@/redux/erp/selectors';
 
 import { Empty } from 'antd';
 
-export default function Search({ config }) {
+export default function Search({ config }: any) {
   let { entity, searchConfig } = config;
 
   const { displayLabels, searchFields, outputValue = '_id' } = searchConfig;
-  const dispatch = useDispatch();
-  const [value, setValue] = useState('');
-  const [options, setOptions] = useState([]);
+  const dispatch: any = useDispatch();
+  const [value, setValue]: any = useState('');
+  const [options, setOptions]: any = useState([]);
 
-  const { erpContextAction } = useErpContext();
+  const { erpContextAction }: any = useErpContext();
   const { panel, collapsedBox, readBox } = erpContextAction;
 
-  const { result, isLoading, isSuccess } = useSelector(selectSearchedItems);
+  const { result, isLoading, isSuccess }: any = useSelector(selectSearchedItems);
 
-  const isTyping = useRef(false);
+  const isTyping: any = useRef(false);
 
-  let delayTimer = null;
+  let delayTimer: any = null;
   useEffect(() => {
     isLoading && setOptions([{ label: '... Searching' }]);
   }, [isLoading]);
-  const onSearch = (searchText) => {
+  const onSearch = (searchText: any) => {
     isTyping.current = true;
 
     clearTimeout(delayTimer);
     delayTimer = setTimeout(function () {
       if (isTyping.current && searchText !== '') {
         dispatch(
-          erp.search(entity, {
+          (erp.search as any)(entity, {
             question: searchText,
             fields: searchFields,
           })
@@ -46,8 +46,8 @@ export default function Search({ config }) {
     }, 500);
   };
 
-  const onSelect = (data) => {
-    const currentItem = result.find((item) => {
+  const onSelect = (data: any) => {
+    const currentItem = result.find((item: any) => {
       return item[outputValue] === data;
     });
 
@@ -57,8 +57,8 @@ export default function Search({ config }) {
     readBox.open();
   };
 
-  const onChange = (data) => {
-    const currentItem = options.find((item) => {
+  const onChange = (data: any) => {
+    const currentItem = options.find((item: any) => {
       return item.value === data;
     });
     const currentValue = currentItem ? currentItem.label : data;
@@ -66,10 +66,10 @@ export default function Search({ config }) {
   };
 
   useEffect(() => {
-    let optionResults = [];
+    let optionResults: any[] = [];
 
-    result.map((item) => {
-      const labels = displayLabels.map((x) => item[x]).join(' ');
+    result.map((item: any) => {
+      const labels = displayLabels.map((x: any) => item[x]).join(' ');
       optionResults.push({ label: labels, value: item[outputValue] });
     });
 

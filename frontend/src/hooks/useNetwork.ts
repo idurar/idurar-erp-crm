@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { isObject } from '@/utils/valueType';
-var NetworkEventType;
-(function (NetworkEventType) {
+var NetworkEventType: any;
+(function (NetworkEventType: any) {
   NetworkEventType['ONLINE'] = 'online';
   NetworkEventType['OFFLINE'] = 'offline';
   NetworkEventType['CHANGE'] = 'change';
 })(NetworkEventType || (NetworkEventType = {}));
 function getConnection() {
-  const nav = navigator;
+  const nav: any = navigator;
   if (!isObject(nav)) return null;
   return nav.connection || nav.mozConnection || nav.webkitConnection;
 }
@@ -24,7 +24,7 @@ function getConnectionProperty() {
   };
 }
 function useNetwork() {
-  const [state, setState] = useState(() => {
+  const [state, setState]: any = useState(() => {
     return Object.assign(
       {
         since: undefined,
@@ -35,17 +35,17 @@ function useNetwork() {
   });
   useEffect(() => {
     const onOnline = () => {
-      setState((prevState) =>
+      setState((prevState: any) =>
         Object.assign(Object.assign({}, prevState), { online: true, since: new Date() })
       );
     };
     const onOffline = () => {
-      setState((prevState) =>
+      setState((prevState: any) =>
         Object.assign(Object.assign({}, prevState), { online: false, since: new Date() })
       );
     };
     const onConnectionChange = () => {
-      setState((prevState) => Object.assign(Object.assign({}, prevState), getConnectionProperty()));
+      setState((prevState: any) => Object.assign(Object.assign({}, prevState), getConnectionProperty()));
     };
     window.addEventListener(NetworkEventType.ONLINE, onOnline);
     window.addEventListener(NetworkEventType.OFFLINE, onOffline);

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 
 export default function useOnFetch() {
-  const [result, setResult] = useState(null);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [result, setResult]: any = useState(null);
+  const [isSuccess, setIsSuccess]: any = useState(false);
+  const [isLoading, setIsLoading]: any = useState(false);
 
-  let onFetch = async (callback) => {
+  let onFetch = async (callback: any) => {
     setIsLoading(true);
 
     const data = await callback;

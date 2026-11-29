@@ -8,24 +8,24 @@ import CollapseBox from '../CollapseBox';
 const { useBreakpoint } = Grid;
 const { Sider } = Layout;
 
-export default function SidePanel({ config, topContent, bottomContent, fixHeaderPanel }) {
+export default function SidePanel({ config, topContent, bottomContent, fixHeaderPanel }: any) {
   const screens = useBreakpoint();
 
   const { ADD_NEW_ENTITY } = config;
   const { state, crudContextAction } = useCrudContext();
   const { isPanelClose, isBoxCollapsed } = state;
   const { panel, collapsedBox } = crudContextAction;
-  const [isSidePanelClose, setSidePanel] = useState(isPanelClose);
-  const [leftSider, setLeftSider] = useState('-1px');
-  const [opacitySider, setOpacitySider] = useState(0);
-  const [paddingTopSider, setPaddingTopSider] = useState('20px');
+  const [isSidePanelClose, setSidePanel]: any = useState(isPanelClose);
+  const [leftSider, setLeftSider]: any = useState('-1px');
+  const [opacitySider, setOpacitySider]: any = useState(0);
+  const [paddingTopSider, setPaddingTopSider]: any = useState('20px');
 
   // const { state: stateApp, appContextAction } = useAppContext();
   // const { isNavMenuClose } = stateApp;
   // const { navMenu } = appContextAction;
 
   useEffect(() => {
-    let timer = [];
+    let timer: any = [];
     if (isPanelClose) {
       setOpacitySider(0);
       setPaddingTopSider('20px');

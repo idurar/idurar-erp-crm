@@ -1,7 +1,7 @@
 import { ProfileContextProvider } from '@/context/profileContext';
 import React from 'react';
 
-const ProfileLayout = ({ children }) => {
+const ProfileLayout = ({ children }: any) => {
   return <ProfileContextProvider>{children}</ProfileContextProvider>;
 };
 

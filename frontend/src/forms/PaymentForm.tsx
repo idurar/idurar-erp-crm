@@ -7,7 +7,7 @@ import { useMoney, useDate } from '@/settings';
 
 import useLanguage from '@/locale/useLanguage';
 
-export default function PaymentForm({ maxAmount = null, isUpdateForm = false }) {
+export default function PaymentForm({ maxAmount = null, isUpdateForm = false }: any) {
   const translate = useLanguage();
   const { TextArea } = Input;
   const money = useMoney();

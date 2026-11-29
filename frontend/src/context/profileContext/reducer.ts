@@ -12,7 +12,7 @@ export const initialState = {
   },
 };
 
-export function contextReducer(state, action) {
+export function contextReducer(state: any, action: any) {
   const { keyState = null } = action;
   switch (action.type) {
     case actionTypes.OPEN_MODAL:

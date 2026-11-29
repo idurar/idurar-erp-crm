@@ -12,19 +12,19 @@ import { valueByString } from '@/utils/helpers';
 import useLanguage from '@/locale/useLanguage';
 import { useDate } from '@/settings';
 
-export default function ReadItem({ config }) {
+export default function ReadItem({ config }: any) {
   const { dateFormat } = useDate();
   let { readColumns, fields } = config;
   const translate = useLanguage();
-  const { result: currentResult } = useSelector(selectCurrentItem);
+  const { result: currentResult }: any = useSelector(selectCurrentItem);
   const { state } = useCrudContext();
   const { isReadBoxOpen } = state;
-  const [listState, setListState] = useState([]);
+  const [listState, setListState]: any = useState([]);
 
   if (fields) readColumns = [...dataForRead({ fields: fields, translate: translate })];
   useEffect(() => {
-    const list = [];
-    readColumns.map((props) => {
+    const list: any[] = [];
+    readColumns.map((props: any) => {
       const propsKey = props.dataIndex;
       const propsTitle = props.title;
       const isDate = props.isDate || false;
@@ -37,7 +37,7 @@ export default function ReadItem({ config }) {
 
   const show = isReadBoxOpen ? { display: 'block', opacity: 1 } : { display: 'none', opacity: 0 };
 
-  const itemsList = listState.map((item) => {
+  const itemsList = listState.map((item: any) => {
     return (
       <Row key={item.propsKey} gutter={12}>
         <Col className="gutter-row" span={8}>

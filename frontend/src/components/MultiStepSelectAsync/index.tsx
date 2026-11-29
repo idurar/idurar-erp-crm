@@ -5,11 +5,11 @@ import errorHandler from '@/request/errorHandler';
 
 const { Option } = Select;
 
-const asyncList = (entity) => {
+const asyncList = (entity: any) => {
   return request.list({ entity });
 };
 
-const asyncFilter = (entity, options) => {
+const asyncFilter = (entity: any, options: any) => {
   return request.filter({ entity, options });
 };
 
@@ -27,11 +27,11 @@ const MultiStepSelectAsync = ({
   value = {},
   onChange,
   style,
-}) => {
+}: any) => {
   const firstSelectedOption = value.firstSelectedOption;
-  const [firstSelectOptions, setFirstSelectOptions] = useState([]);
-  const [secondSelectOptions, setSecondSelectOptions] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [firstSelectOptions, setFirstSelectOptions]: any = useState([]);
+  const [secondSelectOptions, setSecondSelectOptions]: any = useState([]);
+  const [loading, setLoading]: any = useState(false);
 
   useEffect(() => {
     async function fetchData() {
@@ -64,17 +64,17 @@ const MultiStepSelectAsync = ({
         style={{ width: 200 }}
         {...firstSelectProps}
         loading={!firstSelectedOption ? loading : false}
-        onChange={(value) => {
+        onChange={(value: any) => {
           if (onChange) {
             onChange({
               firstSelectedOption: firstSelectOptions.find(
-                (option) => option[firstSelectValueKey] === value
+                (option: any) => option[firstSelectValueKey] === value
               ),
             });
           }
         }}
       >
-        {firstSelectOptions.map((option) => (
+        {firstSelectOptions.map((option: any) => (
           <Option key={option[firstSelectIdKey]} value={option[firstSelectValueKey]}>
             {option[firstSelectLabelKey]}
           </Option>
@@ -86,18 +86,18 @@ const MultiStepSelectAsync = ({
           loading={loading}
           style={{ width: 200 }}
           {...secondSelectProps}
-          onChange={(value) => {
+          onChange={(value: any) => {
             if (onChange) {
               onChange({
                 firstSelectedOption,
                 secondSelectedOption: secondSelectOptions.find(
-                  (option) => option[secondSelectValueKey] === value
+                  (option: any) => option[secondSelectValueKey] === value
                 ),
               });
             }
           }}
         >
-          {secondSelectOptions.map((option) => (
+          {secondSelectOptions.map((option: any) => (
             <Option key={option[secondSelectIdKey]} value={option[secondSelectValueKey]}>
               {option[secondSelectLabelKey]}
             </Option>

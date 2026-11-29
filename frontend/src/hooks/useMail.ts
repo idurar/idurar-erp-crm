@@ -4,11 +4,11 @@ import { useSelector, useDispatch } from 'react-redux';
 
 import { selectMailItem } from '@/redux/erp/selectors';
 
-export default function useMail({ entity }) {
-  const { isLoading } = useSelector(selectMailItem);
-  const dispatch = useDispatch();
+export default function useMail({ entity }: any) {
+  const { isLoading }: any = useSelector(selectMailItem);
+  const dispatch: any = useDispatch();
 
-  const send = (id) => {
+  const send = (id: any) => {
     const jsonData = { id };
     dispatch(erp.mail({ entity, jsonData }));
   };

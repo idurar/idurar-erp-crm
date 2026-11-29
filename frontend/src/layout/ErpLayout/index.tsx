@@ -5,7 +5,7 @@ import { useSelector } from 'react-redux';
 
 const { Content } = Layout;
 
-export default function ErpLayout({ children }) {
+export default function ErpLayout({ children }: any) {
   return (
     <ErpContextProvider>
       <Content

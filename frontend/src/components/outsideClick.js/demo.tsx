@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import ReactDOM from 'react-dom';
 
-import Dropdown from './Dropdown';
+import Dropdown from './index';
 import './styles.css';
 
 function App() {
-  const [vegetagle, setVegetable] = useState(undefined);
-  const [fruit, setFruit] = useState(undefined);
+  const [vegetagle, setVegetable]: any = useState(undefined);
+  const [fruit, setFruit]: any = useState(undefined);
 
   return (
     <div className="App">
@@ -15,13 +15,13 @@ function App() {
       <Dropdown
         placeholder="Select Vegetable"
         value={vegetagle}
-        onChange={(v) => setVegetable(v)}
+        onChange={(v: any) => setVegetable(v)}
         options={['Tomato', 'Cucumber', 'Potato']}
       />
       <Dropdown
         placeholder="Select Fruit"
         value={fruit}
-        onChange={(v) => setFruit(v)}
+        onChange={(v: any) => setFruit(v)}
         options={['Apple', 'Banana', 'Orange', 'Mango']}
       />
     </div>

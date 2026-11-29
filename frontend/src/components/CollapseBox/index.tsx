@@ -1,7 +1,7 @@
 import React from 'react';
 import { Row, Col } from 'antd';
 
-const CollapseBoxButton = ({ onChange, title }) => {
+const CollapseBoxButton = ({ onChange, title }: any) => {
   return (
     <div className="collapseBoxHeader" onClick={onChange}>
       {title}
@@ -9,7 +9,7 @@ const CollapseBoxButton = ({ onChange, title }) => {
   );
 };
 
-const TopCollapseBox = ({ isOpen, children }) => {
+const TopCollapseBox = ({ isOpen, children }: any) => {
   const show = isOpen ? { display: 'block', opacity: 1 } : { display: 'none', opacity: 0 };
   return (
     <div className="TopCollapseBox">
@@ -22,7 +22,7 @@ const TopCollapseBox = ({ isOpen, children }) => {
   );
 };
 
-const BottomCollapseBox = ({ isOpen, children }) => {
+const BottomCollapseBox = ({ isOpen, children }: any) => {
   const show = isOpen ? { display: 'none', opacity: 0 } : { display: 'block', opacity: 1 };
   return (
     <div className="BottomCollapseBox">
@@ -41,7 +41,7 @@ export default function CollapseBox({
   buttonTitle,
   isCollapsed,
   onCollapse,
-}) {
+}: any) {
   const collapsed = isCollapsed ? 'collapsed' : '';
   return (
     <>

@@ -11,9 +11,9 @@ export function SelectType() {
 
   return (
     <Form.List name="settingValue" initialValue={[{ Label: '', Value: '' }]}>
-      {(fields, { add, remove }) => (
+      {(fields: any, { add, remove }: any) => (
         <>
-          {fields.map((field) => (
+          {fields.map((field: any) => (
             <Space key={field.key} align="center">
               <Form.Item
                 {...field}
@@ -55,13 +55,13 @@ export function SelectType() {
   );
 }
 
-export default function AdvancedSettingsForm({ isUpdateForm = false }) {
+export default function AdvancedSettingsForm({ isUpdateForm = false }: any) {
   const translate = useLanguage();
-  const { result } = useSelector(selectCurrentItem);
-  const [type, setType] = useState(null);
+  const { result }: any = useSelector(selectCurrentItem);
+  const [type, setType]: any = useState(null);
   const options = ['number', 'text', 'date'];
 
-  const handleChange = (value) => {
+  const handleChange = (value: any) => {
     setType(value);
   };
   return (

@@ -10,7 +10,7 @@ import ResetPassword from '@/pages/ResetPassword';
 import { useDispatch } from 'react-redux';
 
 export default function AuthRouter() {
-  const dispatch = useDispatch();
+  const dispatch: any = useDispatch();
 
   return (
     <Routes>

@@ -27,8 +27,8 @@ export default function ResetPasswordForm() {
           {
             required: true,
           },
-          ({ getFieldValue }) => ({
-            validator(_, value) {
+          ({ getFieldValue }: any) => ({
+            validator(_: any, value: any) {
               if (!value || getFieldValue('password') === value) {
                 return Promise.resolve();
               }

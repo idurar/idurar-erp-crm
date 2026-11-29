@@ -2,8 +2,8 @@ import { lazy } from 'react';
 
 import { Navigate } from 'react-router-dom';
 
-const Logout = lazy(() => import('@/pages/Logout.jsx'));
-const NotFound = lazy(() => import('@/pages/NotFound.jsx'));
+const Logout = lazy(() => import('@/pages/Logout'));
+const NotFound = lazy(() => import('@/pages/NotFound'));
 
 
 const Customer = lazy(() => import('@/pages/Customer'));
@@ -38,7 +38,7 @@ const Profile = lazy(() => import('@/pages/Profile'));
 
 const About = lazy(() => import('@/pages/About'));
 
-let routes = {
+let routes: Record<string, any> = {
   expense: [],
   default: [
     {

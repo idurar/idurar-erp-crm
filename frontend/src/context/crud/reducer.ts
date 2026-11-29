@@ -9,7 +9,7 @@ export const initialState = {
   isEditBoxOpen: false,
 };
 
-export function contextReducer(state, action) {
+export function contextReducer(state: any, action: any) {
   switch (action.type) {
     case actionTypes.OPEN_MODAL:
       return {

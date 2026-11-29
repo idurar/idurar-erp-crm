@@ -35,19 +35,19 @@ import {
 const { Sider } = Layout;
 
 export default function Navigation() {
-  const { isMobile } = useResponsive();
+  const { isMobile }: any = useResponsive();
 
   return isMobile ? <MobileSidebar /> : <Sidebar collapsible={false} />;
 }
 
-function Sidebar({ collapsible, isMobile = false }) {
+function Sidebar({ collapsible, isMobile = false }: any) {
   let location = useLocation();
 
   const { state: stateApp, appContextAction } = useAppContext();
   const { isNavMenuClose } = stateApp;
   const { navMenu } = appContextAction;
-  const [showLogoApp, setLogoApp] = useState(isNavMenuClose);
-  const [currentPath, setCurrentPath] = useState(location.pathname.slice(1));
+  const [showLogoApp, setLogoApp]: any = useState(isNavMenuClose);
+  const [currentPath, setCurrentPath]: any = useState(location.pathname.slice(1));
 
   const translate = useLanguage();
   const navigate = useNavigate();
@@ -202,7 +202,7 @@ function Sidebar({ collapsible, isMobile = false }) {
 }
 
 function MobileSidebar() {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible]: any = useState(false);
   const showDrawer = () => {
     setVisible(true);
   };

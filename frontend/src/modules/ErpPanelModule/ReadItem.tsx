@@ -24,7 +24,7 @@ import { useMoney, useDate } from '@/settings';
 import useMail from '@/hooks/useMail';
 import { useNavigate } from 'react-router-dom';
 
-const Item = ({ item, currentErp }) => {
+const Item = ({ item, currentErp }: any) => {
   const { moneyFormatter } = useMoney();
   const productLabel = item.productSnapshot
     ? item.productSnapshot.name
@@ -71,16 +71,16 @@ const Item = ({ item, currentErp }) => {
   );
 };
 
-export default function ReadItem({ config, selectedItem }) {
+export default function ReadItem({ config, selectedItem }: any) {
   const translate = useLanguage();
   const { entity, ENTITY_NAME } = config;
-  const dispatch = useDispatch();
+  const dispatch: any = useDispatch();
   const navigate = useNavigate();
 
   const { moneyFormatter } = useMoney();
-  const { send, isLoading: mailInProgress } = useMail({ entity });
+  const { send, isLoading: mailInProgress }: any = useMail({ entity });
 
-  const { result: currentResult } = useSelector(selectCurrentItem);
+  const { result: currentResult }: any = useSelector(selectCurrentItem);
 
   const resetErp = {
     status: '',
@@ -99,9 +99,9 @@ export default function ReadItem({ config, selectedItem }) {
     year: 0,
   };
 
-  const [itemslist, setItemsList] = useState([]);
-  const [currentErp, setCurrentErp] = useState(selectedItem ?? resetErp);
-  const [client, setClient] = useState({});
+  const [itemslist, setItemsList]: any = useState([]);
+  const [currentErp, setCurrentErp]: any = useState(selectedItem ?? resetErp);
+  const [client, setClient]: any = useState({});
 
   useEffect(() => {
     if (currentResult) {
@@ -280,7 +280,7 @@ export default function ReadItem({ config, selectedItem }) {
         </Col>
         <Divider />
       </Row>
-      {itemslist.map((item) => (
+      {itemslist.map((item: any) => (
         <Item key={item._id} item={item} currentErp={currentErp}></Item>
       ))}
       <div

@@ -1,6 +1,6 @@
 import { ConfigProvider } from 'antd';
 
-export default function Localization({ children }) {
+export default function Localization({ children }: any) {
   return (
     <ConfigProvider
       theme={{

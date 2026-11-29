@@ -12,13 +12,13 @@ export default function AppRouter() {
   const { state: stateApp, appContextAction } = useAppContext();
   const { app } = appContextAction;
 
-  const routesList = [];
+  const routesList: any[] = [];
 
-  Object.entries(routes).forEach(([key, value]) => {
+  Object.entries(routes).forEach(([key, value]: any) => {
     routesList.push(...value);
   });
 
-  function getAppNameByPath(path) {
+  function getAppNameByPath(path: any) {
     for (let key in routes) {
       for (let i = 0; i < routes[key].length; i++) {
         if (routes[key][i].path === path) {

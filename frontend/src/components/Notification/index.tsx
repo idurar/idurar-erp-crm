@@ -12,8 +12,8 @@ const Notifications = () => {
     { id: 6, text: 'Sixth notification' },
   ]);
 
-  const deleteNotification = (id) => {
-    const updatedNotifications = notifications.filter((n) => n.id !== id);
+  const deleteNotification = (id: any) => {
+    const updatedNotifications = notifications.filter((n: any) => n.id !== id);
     setNotifications(updatedNotifications);
   };
 
@@ -27,8 +27,8 @@ const Notifications = () => {
       </div>
       <div className="line"></div>
       <div className="notif-list">
-        {notifications.map((notification) => (
-          <div href="/" key={notification.id} className="notification">
+        {notifications.map((notification: any) => (
+          <div {...({ href: '/' } as any)} key={notification.id} className="notification">
             <Button type="text" className="notif-btn">
               <span>{notification.text}</span>
             </Button>

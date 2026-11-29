@@ -39,19 +39,19 @@ const colors = [
   { value: 'free', label: 'free', color: 'green', icon: '💡' },
 ];
 
-const statusTagColorList = (tags = []) => {
-  const list = [];
+const statusTagColorList = (tags: any = []) => {
+  const list: any[] = [];
 
-  tags.map((x) => {
-    const element = colors.find((obj) => obj?.value?.toLowerCase() === x?.toLowerCase());
+  tags.map((x: any) => {
+    const element = colors.find((obj: any) => obj?.value?.toLowerCase() === x?.toLowerCase());
     if (element) list.push(element);
     else list.push({ value: x, label: x });
   });
   return list;
 };
 
-const tagColor = (status) => {
-  const element = colors.find((obj) => obj?.value?.toLowerCase() === status?.toLowerCase());
+const tagColor = (status: any) => {
+  const element = colors.find((obj: any) => obj?.value?.toLowerCase() === status?.toLowerCase());
   if (element) return element;
   else return { value: status, label: status };
 };

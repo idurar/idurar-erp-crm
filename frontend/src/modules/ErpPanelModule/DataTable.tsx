@@ -23,7 +23,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { DOWNLOAD_BASE_URL } from '@/config/serverApiConfig';
 
-function AddNewItem({ config }) {
+function AddNewItem({ config }: any) {
   const navigate = useNavigate();
   const { ADD_NEW_ENTITY, entity } = config;
 
@@ -38,13 +38,13 @@ function AddNewItem({ config }) {
   );
 }
 
-export default function DataTable({ config, extra = [] }) {
+export default function DataTable({ config, extra = [] }: any) {
   const translate = useLanguage();
   let { entity, dataTableColumns, disableAdd = false, searchConfig } = config;
 
   const { DATATABLE_TITLE } = config;
 
-  const { result: listResult, isLoading: listIsLoading } = useSelector(selectListItems);
+  const { result: listResult, isLoading: listIsLoading }: any = useSelector(selectListItems);
 
   const { pagination, items: dataSource } = listResult;
 
@@ -81,25 +81,25 @@ export default function DataTable({ config, extra = [] }) {
 
   const navigate = useNavigate();
 
-  const handleRead = (record) => {
+  const handleRead = (record: any) => {
     dispatch(erp.currentItem({ data: record }));
     navigate(`/${entity}/read/${record._id}`);
   };
-  const handleEdit = (record) => {
+  const handleEdit = (record: any) => {
     const data = { ...record };
     dispatch(erp.currentAction({ actionType: 'update', data }));
     navigate(`/${entity}/update/${record._id}`);
   };
-  const handleDownload = (record) => {
+  const handleDownload = (record: any) => {
     window.open(`${DOWNLOAD_BASE_URL}${entity}/${entity}-${record._id}.pdf`, '_blank');
   };
 
-  const handleDelete = (record) => {
+  const handleDelete = (record: any) => {
     dispatch(erp.currentAction({ actionType: 'delete', data: record }));
     modal.open();
   };
 
-  const handleRecordPayment = (record) => {
+  const handleRecordPayment = (record: any) => {
     dispatch(erp.currentItem({ data: record }));
     navigate(`/invoice/pay/${record._id}`);
   };
@@ -110,11 +110,11 @@ export default function DataTable({ config, extra = [] }) {
       title: '',
       key: 'action',
       fixed: 'right',
-      render: (_, record) => (
+      render: (_: any, record: any) => (
         <Dropdown
           menu={{
             items,
-            onClick: ({ key }) => {
+            onClick: ({ key }: any) => {
               switch (key) {
                 case 'read':
                   handleRead(record);
@@ -141,16 +141,16 @@ export default function DataTable({ config, extra = [] }) {
         >
           <EllipsisOutlined
             style={{ cursor: 'pointer', fontSize: '24px' }}
-            onClick={(e) => e.preventDefault()}
+            onClick={(e: any) => e.preventDefault()}
           />
         </Dropdown>
       ),
     },
   ];
 
-  const dispatch = useDispatch();
+  const dispatch: any = useDispatch();
 
-  const handelDataTableLoad = (pagination) => {
+  const handelDataTableLoad = (pagination: any) => {
     const options = { page: pagination.current || 1, items: pagination.pageSize || 10 };
     dispatch(erp.list({ entity, options }));
   };
@@ -167,7 +167,7 @@ export default function DataTable({ config, extra = [] }) {
     };
   }, []);
 
-  const filterTable = (value) => {
+  const filterTable = (value: any) => {
     const options = { equal: value, filter: searchConfig?.entity };
     dispatch(erp.list({ entity, options }));
   };
@@ -203,7 +203,7 @@ export default function DataTable({ config, extra = [] }) {
 
       <Table
         columns={dataTableColumns}
-        rowKey={(item) => item._id}
+        rowKey={(item: any) => item._id}
         dataSource={dataSource}
         pagination={pagination}
         loading={listIsLoading}

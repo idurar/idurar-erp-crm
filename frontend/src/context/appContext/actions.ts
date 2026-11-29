@@ -1,6 +1,6 @@
 import * as actionTypes from './types';
 
-const contextActions = (dispatch) => {
+const contextActions = (dispatch: any) => {
   return {
     navMenu: {
       open: () => {
@@ -14,7 +14,7 @@ const contextActions = (dispatch) => {
       },
     },
     app: {
-      open: (appName) => {
+      open: (appName: any) => {
         dispatch({ type: actionTypes.CHANGE_APP, playload: appName });
       },
       default: () => {

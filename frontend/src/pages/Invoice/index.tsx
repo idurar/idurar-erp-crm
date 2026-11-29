@@ -30,14 +30,14 @@ export default function Invoice() {
     {
       title: translate('Date'),
       dataIndex: 'date',
-      render: (date) => {
+      render: (date: any) => {
         return dayjs(date).format(dateFormat);
       },
     },
     {
       title: translate('expired Date'),
       dataIndex: 'expiredDate',
-      render: (date) => {
+      render: (date: any) => {
         return dayjs(date).format(dateFormat);
       },
     },
@@ -53,7 +53,7 @@ export default function Invoice() {
           },
         };
       },
-      render: (total, record) => {
+      render: (total: any, record: any) => {
         return moneyFormatter({ amount: total, currency_code: record.currency });
       },
     },
@@ -69,7 +69,7 @@ export default function Invoice() {
           },
         };
       },
-      render: (total, record) => moneyFormatter({ amount: total, currency_code: record.currency }),
+      render: (total: any, record: any) => moneyFormatter({ amount: total, currency_code: record.currency }),
     },
     {
       title: translate('Status'),

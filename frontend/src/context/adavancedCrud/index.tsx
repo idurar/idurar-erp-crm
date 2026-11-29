@@ -3,17 +3,17 @@ import { initialState, contextReducer } from './reducer';
 import contextActions from './actions';
 import contextSelectors from './selectors';
 
-const AdavancedCrudContext = createContext();
+const AdavancedCrudContext = (createContext as any)();
 
-function AdavancedCrudContextProvider({ children }) {
-  const [state, dispatch] = useReducer(contextReducer, initialState);
-  const value = useMemo(() => [state, dispatch], [state]);
+function AdavancedCrudContextProvider({ children }: any) {
+  const [state, dispatch]: any = useReducer(contextReducer, initialState);
+  const value: any = useMemo(() => [state, dispatch], [state]);
 
   return <AdavancedCrudContext.Provider value={value}>{children}</AdavancedCrudContext.Provider>;
 }
 
 function useAdavancedCrudContext() {
-  const context = useContext(AdavancedCrudContext);
+  const context: any = useContext(AdavancedCrudContext);
   if (context === undefined) {
     throw new Error('useAdavancedCrudContext must be used within a AdavancedCrudContextProvider');
   }

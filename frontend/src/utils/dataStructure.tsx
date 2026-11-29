@@ -5,10 +5,10 @@ import { countryList } from '@/utils/countryList';
 import { generate as uniqueId } from 'shortid';
 import color from '@/utils/color';
 
-export const dataForRead = ({ fields, translate }) => {
-  let columns = [];
+export const dataForRead = ({ fields, translate }: any) => {
+  let columns: any[] = [];
 
-  Object.keys(fields).forEach((key) => {
+  Object.keys(fields).forEach((key: any) => {
     let field = fields[key];
     columns.push({
       title: field.label ? field.label : key,
@@ -20,14 +20,14 @@ export const dataForRead = ({ fields, translate }) => {
   return columns;
 };
 
-export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) {
-  let columns = [];
+export function dataForTable({ fields, translate, moneyFormatter, dateFormat }: any) {
+  let columns: any[] = [];
 
-  Object.keys(fields).forEach((key) => {
+  Object.keys(fields).forEach((key: any) => {
     let field = fields[key];
     const keyIndex = field.dataIndex ? field.dataIndex : [key];
 
-    const component = {
+    const component: Record<string, any> = {
       boolean: {
         title: field.label ? translate(field.label) : translate(key),
         dataIndex: keyIndex,
@@ -38,7 +38,7 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) 
             },
           },
         }),
-        render: (_, record) => (
+        render: (_: any, record: any) => (
           <Switch
             checked={record[key]}
             checkedChildren={<CheckOutlined />}
@@ -49,7 +49,7 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) 
       date: {
         title: field.label ? translate(field.label) : translate(key),
         dataIndex: keyIndex,
-        render: (_, record) => {
+        render: (_: any, record: any) => {
           const date = dayjs(record[key]).format(dateFormat);
           return (
             <Tag bordered={false} color={field.color}>
@@ -69,13 +69,13 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) 
             },
           };
         },
-        render: (_, record) =>
+        render: (_: any, record: any) =>
           moneyFormatter({ amount: record[key], currency_code: record.currency }),
       },
       async: {
         title: field.label ? translate(field.label) : translate(key),
         dataIndex: keyIndex,
-        render: (text, record) => {
+        render: (text: any, record: any) => {
           return (
             <Tag bordered={false} color={field.color || record[key]?.color || record.color}>
               {text}
@@ -86,10 +86,10 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) 
       color: {
         title: field.label ? translate(field.label) : translate(key),
         dataIndex: keyIndex,
-        render: (text, record) => {
+        render: (text: any, record: any) => {
           return (
             <Tag bordered={false} color={text}>
-              {color.find((x) => x.value === text)?.label}
+              {color.find((x: any) => x.value === text)?.label}
             </Tag>
           );
         },
@@ -97,7 +97,7 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) 
       stringWithColor: {
         title: field.label ? translate(field.label) : translate(key),
         dataIndex: keyIndex,
-        render: (text, record) => {
+        render: (text: any, record: any) => {
           return (
             <Tag bordered={false} color={record.color || field.color}>
               {text}
@@ -108,7 +108,7 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) 
       tag: {
         title: field.label ? translate(field.label) : translate(key),
         dataIndex: keyIndex,
-        render: (_, record) => {
+        render: (_: any, record: any) => {
           return (
             <Tag bordered={false} color={field.color}>
               {record[key] && record[key]}
@@ -119,9 +119,9 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) 
       selectWithFeedback: {
         title: field.label ? translate(field.label) : translate(key),
         dataIndex: keyIndex,
-        render: (text, record) => {
+        render: (text: any, record: any) => {
           if (field.renderAsTag) {
-            const selectedOption = field.options.find((x) => x.value === record[key]);
+            const selectedOption = field.options.find((x: any) => x.value === record[key]);
 
             return (
               <Tag bordered={false} color={selectedOption?.color}>
@@ -134,9 +134,9 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) 
       select: {
         title: field.label ? translate(field.label) : translate(key),
         dataIndex: keyIndex,
-        render: (_, record) => {
+        render: (_: any, record: any) => {
           if (field.renderAsTag) {
-            const selectedOption = field.options.find((x) => x.value === record[key]);
+            const selectedOption = field.options.find((x: any) => x.value === record[key]);
 
             return (
               <Tag bordered={false} color={selectedOption?.color}>
@@ -149,9 +149,9 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) 
       selectWithTranslation: {
         title: field.label ? translate(field.label) : translate(key),
         dataIndex: keyIndex,
-        render: (_, record) => {
+        render: (_: any, record: any) => {
           if (field.renderAsTag) {
-            const selectedOption = field.options.find((x) => x.value === record[key]);
+            const selectedOption = field.options.find((x: any) => x.value === record[key]);
 
             return (
               <Tag bordered={false} color={selectedOption?.color}>
@@ -164,8 +164,8 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) 
       array: {
         title: field.label ? translate(field.label) : translate(key),
         dataIndex: keyIndex,
-        render: (_, record) => {
-          return record[key].map((x) => (
+        render: (_: any, record: any) => {
+          return record[key].map((x: any) => (
             <Tag bordered={false} key={`${uniqueId()}`} color={field.colors[x]}>
               {x}
             </Tag>
@@ -175,8 +175,8 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) 
       country: {
         title: field.label ? translate(field.label) : translate(key),
         dataIndex: keyIndex,
-        render: (_, record) => {
-          const selectedCountry = countryList.find((obj) => obj.value === record[key]);
+        render: (_: any, record: any) => {
+          const selectedCountry: any = countryList.find((obj: any) => obj.value === record[key]);
 
           return (
             <Tag bordered={false} color={field.color || undefined}>

@@ -3,15 +3,15 @@ import { request } from '@/request';
 
 export const crud = {
   resetState:
-    (props = {}) =>
-    async (dispatch) => {
+    (props: any = {}) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.RESET_STATE,
       });
     },
   resetAction:
-    ({ actionType }) =>
-    async (dispatch) => {
+    ({ actionType }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.RESET_ACTION,
         keyState: actionType,
@@ -19,16 +19,16 @@ export const crud = {
       });
     },
   currentItem:
-    ({ data }) =>
-    async (dispatch) => {
+    ({ data }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.CURRENT_ITEM,
         payload: { ...data },
       });
     },
   currentAction:
-    ({ actionType, data }) =>
-    async (dispatch) => {
+    ({ actionType, data }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.CURRENT_ACTION,
         keyState: actionType,
@@ -36,8 +36,8 @@ export const crud = {
       });
     },
   list:
-    ({ entity, options = { page: 1, items: 10 } }) =>
-    async (dispatch) => {
+    ({ entity, options = { page: 1, items: 10 } }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
         keyState: 'list',
@@ -69,8 +69,8 @@ export const crud = {
       }
     },
   create:
-    ({ entity, jsonData, withUpload = false }) =>
-    async (dispatch) => {
+    ({ entity, jsonData, withUpload = false }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
         keyState: 'create',
@@ -103,8 +103,8 @@ export const crud = {
       }
     },
   read:
-    ({ entity, id }) =>
-    async (dispatch) => {
+    ({ entity, id }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
         keyState: 'read',
@@ -132,8 +132,8 @@ export const crud = {
       }
     },
   update:
-    ({ entity, id, jsonData, withUpload = false }) =>
-    async (dispatch) => {
+    ({ entity, id, jsonData, withUpload = false }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
         keyState: 'update',
@@ -168,8 +168,8 @@ export const crud = {
     },
 
   delete:
-    ({ entity, id }) =>
-    async (dispatch) => {
+    ({ entity, id }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.RESET_ACTION,
         keyState: 'delete',
@@ -198,8 +198,8 @@ export const crud = {
     },
 
   search:
-    ({ entity, options = {} }) =>
-    async (dispatch) => {
+    ({ entity, options = {} }: any) =>
+    async (dispatch: any) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
         keyState: 'search',

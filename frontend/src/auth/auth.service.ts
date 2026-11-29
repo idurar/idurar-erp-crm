@@ -4,7 +4,7 @@ import axios from 'axios';
 import errorHandler from '@/request/errorHandler';
 import successHandler from '@/request/successHandler';
 
-export const login = async ({ loginData }) => {
+export const login = async ({ loginData }: any) => {
   try {
     const response = await axios.post(
       API_BASE_URL + `login?timestamp=${new Date().getTime()}`,
@@ -26,7 +26,7 @@ export const login = async ({ loginData }) => {
   }
 };
 
-export const register = async ({ registerData }) => {
+export const register = async ({ registerData }: any) => {
   try {
     const response = await axios.post(API_BASE_URL + `register`, registerData);
 
@@ -45,7 +45,7 @@ export const register = async ({ registerData }) => {
   }
 };
 
-export const verify = async ({ userId, emailToken }) => {
+export const verify = async ({ userId, emailToken }: any) => {
   try {
     const response = await axios.get(API_BASE_URL + `verify/${userId}/${emailToken}`);
 
@@ -64,7 +64,7 @@ export const verify = async ({ userId, emailToken }) => {
   }
 };
 
-export const resetPassword = async ({ resetPasswordData }) => {
+export const resetPassword = async ({ resetPasswordData }: any) => {
   try {
     const response = await axios.post(API_BASE_URL + `resetpassword`, resetPasswordData);
 

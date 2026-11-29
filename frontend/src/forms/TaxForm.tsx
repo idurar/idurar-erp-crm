@@ -3,7 +3,7 @@ import {Switch, Form, Input, InputNumber} from 'antd';
 import {CloseOutlined, CheckOutlined} from '@ant-design/icons';
 import useLanguage from '@/locale/useLanguage';
 
-export default function TaxForm({isUpdateForm = false}) {
+export default function TaxForm({isUpdateForm = false}: any) {
     const translate = useLanguage();
     return (
         <>

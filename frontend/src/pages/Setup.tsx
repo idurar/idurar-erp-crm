@@ -27,12 +27,12 @@ export default function Setup() {
   const translate = useLanguage();
   const navigate = useNavigate();
   const [form] = Form.useForm();
-  const [current, setCurrent] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [checking, setChecking] = useState(true);
-  const [status, setStatus] = useState(null);
-  const [connectionError, setConnectionError] = useState(null);
-  const [error, setError] = useState(null);
+  const [current, setCurrent]: any = useState(0);
+  const [loading, setLoading]: any = useState(false);
+  const [checking, setChecking]: any = useState(true);
+  const [status, setStatus]: any = useState(null);
+  const [connectionError, setConnectionError]: any = useState(null);
+  const [error, setError]: any = useState(null);
 
   const checkStatus = async () => {
     setChecking(true);
@@ -220,8 +220,8 @@ export default function Setup() {
             hasFeedback
             rules={[
               { required: true },
-              ({ getFieldValue }) => ({
-                validator(_, value) {
+              ({ getFieldValue }: any) => ({
+                validator(_: any, value: any) {
                   if (!value || getFieldValue('password') === value) return Promise.resolve();
                   return Promise.reject(new Error('Passwords do not match'));
                 },
