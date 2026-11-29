@@ -450,6 +450,26 @@ const lang = {
   offers: 'Offers',
   proforma_invoices: 'quote',
   search: 'search',
+  // Setup
+  first_time_setup: 'First-time Setup',
+  owner_account: 'Owner Account',
+  organization: 'Organization',
+  system: 'System',
+  review: 'Review',
+  full_name: 'Full Name',
+  company_name: 'Company Name',
+  mongodb_url: 'MongoDB URL',
+  jwt_secret: 'JWT Secret',
+  timezone: 'Timezone',
+  language: 'Language',
+  currency_code: 'Currency Code',
+  initialize: 'Initialize',
+  setup_complete_please_sign_in: 'Setup complete. Please sign in.',
+  application_already_installed: 'Application is already installed.',
+  password: 'Password',
+  confirm_password: 'Confirm Password',
+  back: 'Back',
+  next: 'Next',
 };
 
 export default lang;

@@ -69,7 +69,7 @@ require('dotenv').config({ path: '.env.local' });
 
 | Key | Required | Purpose / example |
 | --- | --- | --- |
-| `DATABASE` | Yes | Mongo URI including database name, e.g. `mongodb://127.0.0.1:27017/idurar`. Currently commented out in `.env`. |
+| `DATABASE` | Yes, unless using first-run web setup | Mongo URI including database name, e.g. `mongodb://127.0.0.1:27017/idurar`. Currently commented out in `.env`. Without it, the backend starts in setup mode and connects only after `POST /api/setup` supplies a URL. |
 | `JWT_SECRET` | Yes | Long random secret, e.g. `openssl rand -hex 32`. Replace `your_private_jwt_secret_key`. Rotating it invalidates all existing sessions. |
 | `PORT` | No | API port; defaults to `8888`. |
 | `NODE_ENV` | No | `.env` currently sets `production`. `npm run production` only sets this variable and then exits; it does **not** start the server. |

@@ -1,12 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 
 import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import { selectAuth } from '@/redux/auth/selectors';
 import { AppContextProvider } from '@/context/appContext';
 import PageLoader from '@/components/PageLoader';
 import AuthRouter from '@/router/AuthRouter';
 import Localization from '@/locale/Localization';
 import { notification } from 'antd';
+import { request } from '@/request';
 
 const ErpApp = lazy(() => import('./ErpApp'));
 
@@ -22,6 +24,22 @@ const DefaultApp = () => (
 
 export default function IdurarOs() {
   const { isLoggedIn } = useSelector(selectAuth);
+  const navigate = useNavigate();
+  const [installChecked, setInstallChecked] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const res = await request.setupStatus();
+      if (cancelled) return;
+      const isInstalled = !!(res && res.result && res.result.installed);
+      setInstallChecked(true);
+      if (!isInstalled) navigate('/setup', { replace: true });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate]);
 
   console.log(
     '🚀 Welcome to IDURAR ERP CRM! Did you know that we also offer commercial customization services? Contact us at hello@idurarapp.com for more information.'
@@ -60,6 +78,10 @@ export default function IdurarOs() {
   //     window.removeEventListener('offline', handleStatusChange);
   //   };
   // }, [navigator.onLine]);
+
+  if (!installChecked) {
+    return <PageLoader />;
+  }
 
   if (!isLoggedIn)
     return (

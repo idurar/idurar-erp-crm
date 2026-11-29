@@ -14,9 +14,11 @@ if (major < 20) {
 require('dotenv').config({ path: '.env' });
 require('dotenv').config({ path: '.env.local' });
 
-mongoose.connect(process.env.DATABASE);
+const { isConfigured, connectDatabase } = require('./config/database');
 
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
+if (!process.env.JWT_SECRET) {
+  console.error('🚫 JWT_SECRET is not set. Logins will fail until it is configured.');
+}
 
 mongoose.connection.on('error', (error) => {
   console.log(
@@ -24,6 +26,14 @@ mongoose.connection.on('error', (error) => {
   );
   console.error(`2. 🚫 Error → : ${error.message}`);
 });
+
+if (isConfigured()) {
+  connectDatabase().catch((error) => {
+    console.error(`2. 🚫 Database connection failed → : ${error.message}`);
+  });
+}
+
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
 const modelsFiles = globSync('./src/models/**/*.js');
 

@@ -271,6 +271,29 @@ const request = {
     }
   },
 
+  setupStatus: async () => {
+    try {
+      const response = await axios.get(API_BASE_URL + 'setup/status');
+      return response.data;
+    } catch (error) {
+      // Don't show notifications for status checks
+      return errorHandler(error, { notifyOnFailed: false });
+    }
+  },
+
+  setup: async ({ jsonData }) => {
+    try {
+      const response = await axios.post(API_BASE_URL + 'setup', jsonData);
+      successHandler(response, {
+        notifyOnSuccess: true,
+        notifyOnFailed: true,
+      });
+      return response.data;
+    } catch (error) {
+      return errorHandler(error);
+    }
+  },
+
   mail: async ({ entity, jsonData }) => {
     try {
       includeToken();

@@ -21,7 +21,7 @@ Authorization: Bearer <token>
 ```
 
 - Token obtained from `POST /api/login`.
-- All `/api` routes except `login`, `forgetpassword`, `resetpassword` require it. `/api/logout` is protected by `isValidAuthToken`.
+- All `/api` routes except `setup/status`, `setup`, `login`, `forgetpassword`, `resetpassword` require it (and require a live database connection). `/api/logout` is protected by `isValidAuthToken`.
 - `isValidAuthToken` verifies the JWT with `JWT_SECRET`, checks that the user exists and is not removed, and requires the exact token to be present in `AdminPassword.loggedSessions`. It sets `req.admin`.
 - Missing token and unknown/logged-out token return **401** with `jwtExpired:true`. **Invalid/expired JWTs currently throw inside the verifier and return 500, still with `jwtExpired:true`.** A missing `AdminPassword` can also become 500. The frontend clears `localStorage.auth` and redirects to `/logout` when `jwtExpired` is present.
 
@@ -55,6 +55,15 @@ Failures keep the same shape with `"success": false` and often an `error` field.
 ---
 
 ## 2. Public authentication endpoints
+
+### 2.1 First-run setup
+
+`DATABASE` and `JWT_SECRET` must be set as environment variables (App Platform wipes local files on deploy, so nothing is written to disk). `POST /api/setup` creates the owner and default settings in MongoDB, guarded by a DB lock so concurrent calls cannot double-install.
+
+| Method | Path | Body | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/setup/status` | — | 200 with `result.installed`, `result.configured`, `result.connected`. Returns 503 if a URL is configured but MongoDB cannot be reached. |
+| POST | `/api/setup` | `{ name, email, password, confirmPassword, companyName?, country?, timezone?, language?, currency? }` | Validates input, seeds the owner and settings. Rate limited to 10 requests / 15 min. Returns 400 (invalid payload), 409 (already installed / in progress), or 503 (DATABASE missing or unreachable). |
 
 | Method | Path | Body | Notes |
 | --- | --- | --- | --- |

@@ -55,6 +55,8 @@ const Taxes = Quote;
 | Blank screen; console shows `Quote is not defined` or similar | Undefined identifiers in `routes.jsx` (§1.1) | Remove/stub the quote, payment-mode, and taxes routes; restart Vite. |
 | `Cannot find module '../models/appModels/PaymentMode'` during setup/reset | Missing models (§1.2/1.3) | Remove those setup blocks or add the models; use a scratch DB. |
 | `Cannot find module './src/setup/upgrade.js'` | Broken `upgrade` script (§1.4) | Replace/remove script; write an explicit migration if needed. |
+| Other `/api` calls return `503` with `setupRequired:true` | `DATABASE` env var is not set | Set `DATABASE` (and `JWT_SECRET`) in the environment, restart. |
+| `GET /api/setup/status` returns 503 with `connected:false` | A URL is configured but MongoDB is unreachable | Check the URI, network/Atlas IP allowlist, and server logs; re-submit setup with a working URL if needed. |
 | Mongo connection error; API logs mention checking `.env` | `DATABASE` unset/wrong, Atlas IP not whitelisted, DB unreachable | Set `DATABASE` in `backend/.env` or `.env.local`; remember `.env` wins duplicate keys; verify with `mongosh "$DATABASE"`. |
 | `401` with `jwtExpired:true` on every API call | Missing token, token not in `loggedSessions`, user removed, or `JWT_SECRET` rotated | Log in again; confirm `Authorization: Bearer <token>` in DevTools; ensure all instances use the same secret. |
 | `500` with `jwtExpired:true` | **Invalid/expired JWTs throw in `jwt.verify`; current catch returns 500, not 401.** Missing `AdminPassword` can also produce 500. | Frontend still logs out; check JWT expiry/signature and token shape; harden `isValidAuthToken` to return 401 and check `userPassword`. |

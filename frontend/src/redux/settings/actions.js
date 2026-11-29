@@ -39,14 +39,14 @@ export const settingsAction = {
         jsonData,
       });
 
-      if (data.success === true) {
+      if (data && data.success === true) {
         dispatch({
           type: actionTypes.REQUEST_LOADING,
         });
 
         let data = await request.listAll({ entity });
 
-        if (data.success === true) {
+        if (data && data.success === true) {
           const payload = dispatchSettingsData(data.result);
           window.localStorage.setItem(
             'settings',
@@ -79,14 +79,14 @@ export const settingsAction = {
         jsonData,
       });
 
-      if (data.success === true) {
+      if (data && data.success === true) {
         dispatch({
           type: actionTypes.REQUEST_LOADING,
         });
 
         let data = await request.listAll({ entity });
 
-        if (data.success === true) {
+        if (data && data.success === true) {
           const payload = dispatchSettingsData(data.result);
           window.localStorage.setItem(
             'settings',
@@ -117,7 +117,7 @@ export const settingsAction = {
 
       let data = await request.listAll({ entity });
 
-      if (data.success === true) {
+      if (data && data.success === true) {
         const payload = dispatchSettingsData(data.result);
         window.localStorage.setItem('settings', JSON.stringify(dispatchSettingsData(data.result)));
 
@@ -144,14 +144,14 @@ export const settingsAction = {
         jsonData,
       });
 
-      if (data.success === true) {
+      if (data && data.success === true) {
         dispatch({
           type: actionTypes.REQUEST_LOADING,
         });
 
         let data = await request.listAll({ entity });
 
-        if (data.success === true) {
+        if (data && data.success === true) {
           const payload = dispatchSettingsData(data.result);
           window.localStorage.setItem(
             'settings',

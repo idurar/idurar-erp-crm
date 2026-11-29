@@ -1,7 +1,30 @@
 const pug = require('pug');
 const fs = require('fs');
+const path = require('path');
+const { spawn } = require('child_process');
 const moment = require('moment');
-let pdf = require('html-pdf');
+function findChrome() {
+  const envCandidates = [
+    process.env.CHROME_BIN,
+    process.env.PUPPETEER_EXECUTABLE_PATH,
+    process.env.GOOGLE_CHROME_BIN,
+  ];
+  for (const candidate of envCandidates) {
+    if (candidate && fs.existsSync(candidate)) return candidate;
+  }
+  const macPath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  if (fs.existsSync(macPath)) return macPath;
+  const names = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome'];
+  for (const name of names) {
+    try {
+      const resolved = execFileSync('which', [name], { encoding: 'utf8' }).trim();
+      if (resolved && fs.existsSync(resolved)) return resolved;
+    } catch (error) {
+      // ignore
+    }
+  }
+  return null;
+}
 const { listAllSettings, loadSettings } = require('@/middlewares/settings');
 const { getData } = require('@/middlewares/serverData');
 const useLanguage = require('@/locale/useLanguage');
@@ -20,6 +43,7 @@ exports.generatePdf = async (
 ) => {
   try {
     const { targetLocation } = info;
+    console.log('generatePdf start', targetLocation, new Date().toISOString());
 
     // if PDF already exists, then delete it and create a new PDF
     if (fs.existsSync(targetLocation)) {
@@ -67,16 +91,61 @@ exports.generatePdf = async (
         moment: moment,
       });
 
-      pdf
-        .create(htmlContent, {
-          format: info.format,
-          orientation: 'portrait',
-          border: '10mm',
-        })
-        .toFile(targetLocation, function (error) {
-          if (error) throw new Error(error);
-          if (callback) callback();
+      const absoluteTarget = path.resolve(targetLocation);
+      const absoluteHtml = absoluteTarget.replace(/\.pdf$/i, '.html');
+      fs.mkdirSync(path.dirname(absoluteTarget), { recursive: true });
+      fs.writeFileSync(absoluteHtml, htmlContent, 'utf8');
+
+      const chrome = findChrome();
+      if (!chrome) {
+        throw new Error('No Chrome/Chromium binary found for PDF generation.');
+      }
+
+      const userDataDir = path.join(require('os').tmpdir(), 'idurar-chrome-profile');
+      fs.mkdirSync(userDataDir, { recursive: true });
+      const args = [
+        '--headless=new',
+        '--disable-gpu',
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        `--user-data-dir=${userDataDir}`,
+        '--no-pdf-header-footer',
+        `--print-to-pdf=${absoluteTarget}`,
+        `file://${absoluteHtml}`,
+      ];
+
+      await new Promise((resolve, reject) => {
+        const child = spawn(chrome, args, { stdio: 'ignore' });
+        const timer = setTimeout(() => {
+          try {
+            child.kill('SIGKILL');
+          } catch (killError) {
+            // ignore
+          }
+          resolve();
+        }, 30000);
+
+        child.on('exit', () => {
+          clearTimeout(timer);
+          resolve();
         });
+        child.on('error', (error) => {
+          clearTimeout(timer);
+          reject(error);
+        });
+      });
+
+      if (!fs.existsSync(absoluteTarget)) {
+        throw new Error('PDF file was not generated.');
+      }
+
+      try {
+        fs.unlinkSync(absoluteHtml);
+      } catch (cleanupError) {
+        // ignore cleanup errors
+      }
+
+      if (callback) callback();
     }
   } catch (error) {
     throw new Error(error);

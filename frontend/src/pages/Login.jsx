@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 import useLanguage from '@/locale/useLanguage';
 
-import { Form, Button } from 'antd';
+import { Form, Button, notification } from 'antd';
 
 import { login } from '@/redux/auth/actions';
 import { selectAuth } from '@/redux/auth/selectors';
@@ -17,6 +17,7 @@ const LoginPage = () => {
   const translate = useLanguage();
   const { isLoading, isSuccess } = useSelector(selectAuth);
   const navigate = useNavigate();
+  const location = useLocation();
   // const size = useSize();
 
   const dispatch = useDispatch();
@@ -28,6 +29,22 @@ const LoginPage = () => {
     if (isSuccess) navigate('/');
   }, [isSuccess]);
 
+  useEffect(() => {
+    if (location.state?.setupComplete) {
+      notification.success({
+        message: translate('initialize'),
+        description: translate('setup_complete_please_sign_in'),
+        duration: 5,
+      });
+    } else if (location.state?.alreadyInstalled) {
+      notification.info({
+        message: translate('initialize'),
+        description: translate('application_already_installed'),
+        duration: 5,
+      });
+    }
+  }, [location]);
+
   const FormContainer = () => {
     return (
       <Loading isLoading={isLoading}>
@@ -37,8 +54,6 @@ const LoginPage = () => {
           className="login-form"
           initialValues={{
             remember: true,
-            email:'admin@admin.com',
-            password:'admin123',
           }}
           onFinish={onFinish}
         >

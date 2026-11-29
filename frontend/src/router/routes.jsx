@@ -18,6 +18,9 @@ const Payment = lazy(() => import('@/pages/Payment/index'));
 const PaymentRead = lazy(() => import('@/pages/Payment/PaymentRead'));
 const PaymentUpdate = lazy(() => import('@/pages/Payment/PaymentUpdate'));
 
+const Taxes = lazy(() => import('@/pages/Taxes'));
+const PaymentMode = lazy(() => import('@/pages/PaymentMode'));
+
 const Settings = lazy(() => import('@/pages/Settings/Settings'));
 
 
@@ -70,22 +73,6 @@ let routes = {
       element: <InvoiceRecordPayment />,
     },
     {
-      path: '/quote',
-      element: <Quote />,
-    },
-    {
-      path: '/quote/create',
-      element: <QuoteCreate />,
-    },
-    {
-      path: '/quote/read/:id',
-      element: <QuoteRead />,
-    },
-    {
-      path: '/quote/update/:id',
-      element: <QuoteUpdate />,
-    },
-    {
       path: '/payment',
       element: <Payment />,
     },
@@ -97,6 +84,14 @@ let routes = {
       path: '/payment/update/:id',
       element: <PaymentUpdate />,
     },
+    {
+      path: '/taxes',
+      element: <Taxes />,
+    },
+    {
+      path: '/payment/mode',
+      element: <PaymentMode />,
+    },
 
     {
       path: '/settings',
@@ -105,14 +100,6 @@ let routes = {
     {
       path: '/settings/edit/:settingsKey',
       element: <Settings />,
-    },
-    {
-      path: '/payment/mode',
-      element: <PaymentMode />,
-    },
-    {
-      path: '/taxes',
-      element: <Taxes />,
     },
 
     {

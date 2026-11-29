@@ -1,101 +1,145 @@
-require('dotenv').config({ path: '.env' });
-require('dotenv').config({ path: '.env.local' });
-const { globSync } = require('glob');
-const fs = require('fs');
-const { generate: uniqueId } = require('shortid');
+const Joi = require('joi');
+const { install, isInstalled, SetupError } = require('@/setup/installer');
+const {
+  isConnected,
+  isConfigured,
+  isConfiguredByEnv,
+  isValidDatabaseUrl,
+  connectDatabase,
+} = require('@/config/database');
 
-const mongoose = require('mongoose');
+const appInfo = { name: 'IDURAR', version: '4.1.0' };
 
-const setup = async (req, res) => {
-  const Admin = mongoose.model('Admin');
-  const AdminPassword = mongoose.model('AdminPassword');
-  const Setting = mongoose.model('Setting');
-
-  const PaymentMode = mongoose.model('PaymentMode');
-  const Taxes = mongoose.model('Taxes');
-
-  const newAdminPassword = new AdminPassword();
-
-  const { name, email, password, language, timezone, country, config = {} } = req.body;
-
-  const objectSchema = Joi.object({
-    name: Joi.string().required(),
-    email: Joi.string()
-      .email({ tlds: { allow: true } })
-      .required(),
-    password: Joi.string().required(),
-  });
-
-  const { error, value } = objectSchema.validate({ name, email, password });
-  if (error) {
-    return res.status(409).json({
-      success: false,
-      result: null,
-      error: error,
-      message: 'Invalid/Missing credentials.',
-      errorMessage: error.message,
+const setupStatus = async (req, res) => {
+  if (!isConfigured()) {
+    return res.status(200).json({
+      success: true,
+      result: {
+        installed: false,
+        configured: false,
+        needsDatabaseUrl: true,
+        connected: false,
+        app: appInfo,
+      },
+      message: 'MongoDB URL required',
     });
   }
 
-  const salt = uniqueId();
-
-  const passwordHash = newAdminPassword.generateHash(salt, password);
-
-  const accountOwnner = {
-    email,
-    name,
-    role: 'owner',
-  };
-  const result = await new Admin(accountOwnner).save();
-
-  const AdminPasswordData = {
-    password: passwordHash,
-    emailVerified: true,
-    salt: salt,
-    user: result._id,
-  };
-  await new AdminPassword(AdminPasswordData).save();
-
-  const settingData = [];
-
-  const settingsFiles = globSync('./src/setup/defaultSettings/**/*.json');
-
-  for (const filePath of settingsFiles) {
-    const file = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-
-    const settingsToUpdate = {
-      idurar_app_email: email,
-      idurar_app_company_email: email,
-      idurar_app_timezone: timezone,
-      idurar_app_country: country,
-      idurar_app_language: language || 'en_us',
-    };
-
-    const newSettings = file.map((x) => {
-      const settingValue = settingsToUpdate[x.settingKey];
-      return settingValue ? { ...x, settingValue } : { ...x };
-    });
-
-    settingData.push(...newSettings);
+  if (!isConnected()) {
+    try {
+      await connectDatabase();
+    } catch (error) {
+      return res.status(503).json({
+        success: false,
+        result: { installed: false, configured: true, connected: false, app: appInfo },
+        message: `Cannot connect to MongoDB: ${error.message}`,
+      });
+    }
   }
 
-  await Setting.insertMany(settingData);
-
-  await Taxes.insertMany([{ taxName: 'Tax 0%', taxValue: '0', isDefault: true }]);
-
-  await PaymentMode.insertMany([
-    {
-      name: 'Default Payment',
-      description: 'Default Payment Mode (Cash , Wire Transfer)',
-      isDefault: true,
-    },
-  ]);
-
+  const installed = await isInstalled();
   return res.status(200).json({
     success: true,
-    result: {},
-    message: 'Successfully IDURAR App Setup',
+    result: { installed, configured: true, connected: true, app: appInfo },
+    message: 'Setup status',
   });
 };
 
-module.exports = setup;
+const schema = Joi.object({
+  name: Joi.string().trim().min(1).max(120).required(),
+  email: Joi.string().email({ tlds: { allow: true } }).lowercase().trim().required(),
+  password: Joi.string()
+    .min(8)
+    .max(128)
+    .pattern(/[a-z]/, 'lowercase')
+    .pattern(/[0-9]/, 'number')
+    .required()
+    .messages({
+      'string.pattern.name': 'Password must contain at least one {#name} character.',
+      'string.min': 'Password must be at least 8 characters.',
+    }),
+  confirmPassword: Joi.string().valid(Joi.ref('password')).required().messages({
+    'any.only': 'Passwords do not match.',
+  }),
+  companyName: Joi.string().trim().max(160).allow(''),
+  country: Joi.string().trim().max(80).allow(''),
+  timezone: Joi.string().trim().max(80).allow(''),
+  language: Joi.string().trim().max(20).allow(''),
+  currency: Joi.string().trim().max(10).allow(''),
+  databaseUrl: Joi.string().trim().allow(''),
+});
+
+const statusByCode = { ALREADY_INSTALLED: 409, IN_PROGRESS: 409 };
+
+const runSetup = async (req, res) => {
+  const { error, value } = schema.validate(req.body, { abortEarly: false, stripUnknown: true });
+  if (error) {
+    return res.status(400).json({
+      success: false,
+      result: null,
+      message: 'Invalid setup data.',
+      errorMessage: error.details.map((d) => d.message).join('; '),
+    });
+  }
+
+  const { databaseUrl, ...installData } = value;
+  // An env DATABASE always wins; the wizard URL is only for servers without one.
+  const urlToUse = isConfiguredByEnv() ? '' : databaseUrl;
+
+  if (!isConfigured() && !urlToUse) {
+    return res.status(400).json({
+      success: false,
+      result: null,
+      message: 'MongoDB URL is required.',
+    });
+  }
+  if (urlToUse && !isValidDatabaseUrl(urlToUse)) {
+    return res.status(400).json({
+      success: false,
+      result: null,
+      message: 'Invalid MongoDB URL. Use mongodb:// or mongodb+srv://.',
+    });
+  }
+
+  if (!isConnected()) {
+    try {
+      await connectDatabase(urlToUse);
+    } catch (dbError) {
+      return res.status(503).json({
+        success: false,
+        result: null,
+        message: `Cannot connect to MongoDB: ${dbError.message}`,
+      });
+    }
+  }
+
+  try {
+    await install(installData);
+    return res.status(200).json({
+      success: true,
+      result: {
+        installed: true,
+        warnings: isConfiguredByEnv()
+          ? []
+          : ['Set the DATABASE environment variable, or the app cannot reconnect after a restart.'],
+      },
+      message: 'Successfully IDURAR App Setup',
+    });
+  } catch (err) {
+    if (err instanceof SetupError) {
+      return res.status(statusByCode[err.code] || 500).json({
+        success: false,
+        result: null,
+        message: err.message,
+      });
+    }
+    return res.status(500).json({
+      success: false,
+      result: null,
+      message: err.message || 'Unexpected setup error.',
+      controller: 'runSetup',
+    });
+  }
+};
+
+module.exports = { setupStatus, runSetup };

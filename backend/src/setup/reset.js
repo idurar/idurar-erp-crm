@@ -2,24 +2,30 @@ require('dotenv').config({ path: '.env' });
 require('dotenv').config({ path: '.env.local' });
 
 const mongoose = require('mongoose');
-mongoose.connect(process.env.DATABASE);
 
 async function deleteData() {
-  const Admin = require('../models/coreModels/Admin');
-  const AdminPassword = require('../models/coreModels/AdminPassword');
-  const Setting = require('../models/coreModels/Setting');
-  const PaymentMode = require('../models/appModels/PaymentMode');
-  const Taxes = require('../models/appModels/Taxes');
+  if (!process.env.DATABASE) {
+    console.error('🚫 DATABASE is not set. Add it to backend/.env or the environment.');
+    process.exit(1);
+  }
+  try {
+    await mongoose.connect(process.env.DATABASE, { serverSelectionTimeoutMS: 10000 });
 
-  await Admin.deleteMany();
-  await AdminPassword.deleteMany();
-  await PaymentMode.deleteMany();
-  await Taxes.deleteMany();
-  console.log('👍 Admin Deleted. To setup demo admin data, run\n\n\t npm run setup\n\n');
-  await Setting.deleteMany();
-  console.log('👍 Setting Deleted. To setup Setting data, run\n\n\t npm run setup\n\n');
+    const Admin = require('../models/coreModels/Admin');
+    const AdminPassword = require('../models/coreModels/AdminPassword');
+    const Setting = require('../models/coreModels/Setting');
 
-  process.exit();
+    await Admin.deleteMany();
+    await AdminPassword.deleteMany();
+    await Setting.deleteMany();
+    await mongoose.connection.collection('setup_lock').deleteMany({});
+    console.log('👍 Admin and Settings deleted. To set up again, run\n\n\t npm run setup\n');
+    await mongoose.disconnect();
+    process.exit(0);
+  } catch (error) {
+    console.error('🚫 Reset failed:', error.message);
+    process.exit(1);
+  }
 }
 
 deleteData();

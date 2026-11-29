@@ -1,17 +1,20 @@
 import { notification } from 'antd';
 import codeMessage from './codeMessage';
 
-const errorHandler = (error) => {
+const errorHandler = (error, options = {}) => {
+  const { notifyOnFailed = true } = options;
+
   if (!navigator.onLine) {
-    notification.config({
-      duration: 15,
-      maxCount: 1,
-    });
-    // Code to execute when there is internet connection
-    notification.error({
-      message: 'No internet connection',
-      description: 'Cannot connect to the Internet, Check your internet network',
-    });
+    if (notifyOnFailed) {
+      notification.config({
+        duration: 15,
+        maxCount: 1,
+      });
+      notification.error({
+        message: 'No internet connection',
+        description: 'Cannot connect to the Internet, Check your internet network',
+      });
+    }
     return {
       success: false,
       result: null,
@@ -22,15 +25,12 @@ const errorHandler = (error) => {
   const { response } = error;
 
   if (!response) {
-    notification.config({
-      duration: 20,
-      maxCount: 1,
-    });
-    // Code to execute when there is no internet connection
-    // notification.error({
-    //   message: 'Problem connecting to server',
-    //   description: 'Cannot connect to the server, Try again later',
-    // });
+    if (notifyOnFailed) {
+      notification.config({
+        duration: 20,
+        maxCount: 1,
+      });
+    }
     return {
       success: false,
       result: null,
@@ -54,14 +54,17 @@ const errorHandler = (error) => {
 
     const errorText = message || codeMessage[response.status];
     const { status, error } = response;
-    notification.config({
-      duration: 20,
-      maxCount: 2,
-    });
-    notification.error({
-      message: `Request error ${status}`,
-      description: errorText,
-    });
+
+    if (notifyOnFailed) {
+      notification.config({
+        duration: 20,
+        maxCount: 2,
+      });
+      notification.error({
+        message: `Request error ${status}`,
+        description: errorText,
+      });
+    }
 
     if (response?.data?.error?.name === 'JsonWebTokenError') {
       window.localStorage.removeItem('auth');
@@ -69,34 +72,31 @@ const errorHandler = (error) => {
       window.location.href = '/logout';
     } else return response.data;
   } else {
-    notification.config({
-      duration: 15,
-      maxCount: 1,
-    });
+    if (notifyOnFailed) {
+      notification.config({
+        duration: 15,
+        maxCount: 1,
+      });
 
-    if (navigator.onLine) {
-      // Code to execute when there is internet connection
-      notification.error({
-        message: 'Problem connecting to server',
-        description: 'Cannot connect to the server, Try again later',
-      });
-      return {
-        success: false,
-        result: null,
-        message: 'Cannot connect to the server, Contact your Account administrator',
-      };
-    } else {
-      // Code to execute when there is no internet connection
-      notification.error({
-        message: 'No internet connection',
-        description: 'Cannot connect to the Internet, Check your internet network',
-      });
-      return {
-        success: false,
-        result: null,
-        message: 'Cannot connect to the server, Check your internet network',
-      };
+      if (navigator.onLine) {
+        notification.error({
+          message: 'Problem connecting to server',
+          description: 'Cannot connect to the server, Try again later',
+        });
+      } else {
+        notification.error({
+          message: 'No internet connection',
+          description: 'Cannot connect to the Internet, Check your internet network',
+        });
+      }
     }
+    return {
+      success: false,
+      result: null,
+      message: navigator.onLine
+        ? 'Cannot connect to the server, Contact your Account administrator'
+        : 'Cannot connect to the server, Check your internet network',
+    };
   }
 };
 
