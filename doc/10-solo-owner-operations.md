@@ -27,7 +27,7 @@ npm run dev       # SPA on http://localhost:3000
 
 **Snapshot caveat:** `npm run setup` and `npm run reset` require `PaymentMode` and `Taxes` models that are not present in this checkout, and `npm run upgrade` points to a missing script. See `12` for the safe fix. Do not point setup at a production database until you have verified it works on a scratch database.
 
-Default login after a successful setup: `admin@admin.com` / `admin123`. **Change it immediately** via the profile menu, then remove the hard-coded demo values from `frontend/src/pages/Login.jsx`.
+Default login after a successful setup: `admin@admin.com` / `admin123`. **Change it immediately.** Snapshot caveat: password changes are rejected while email remains `admin@admin.com`; first change email in the profile, use `/api/resetpassword`, or edit `AdminPassword`, then remove the demo guard. Also clear `loggedSessions` or rotate `JWT_SECRET` to invalidate old tokens. Remove hard-coded demo values from `frontend/src/pages/Login.jsx` and placeholders in `frontend/src/forms/LoginForm.jsx`.
 
 ---
 
@@ -59,7 +59,7 @@ Practical notes:
 2. **Overdue invoices:** check `expiredDate` against today; `invoiceController/summary.js` computes overdue counts (`?type=week|month|year`) but the dashboard is unrouted.
 3. **Payments recorded:** `/payment` list; verify amounts against bank deposits. Payment creation already updates invoice credit.
 4. **Customer hygiene:** remove duplicates carefully — deletes are soft and records disappear from all normal queries.
-5. **Backup:** run MongoDB dump + copy uploads (see [11-deployment-operations.md](./11-deployment-operations.md) §6).
+5. **Backup:** run MongoDB dump + copy uploads (see [11-deployment-operations.md](./11-deployment-operations.md) §7).
 
 ---
 
@@ -76,7 +76,7 @@ Practical notes:
 
 ## 5. Quarterly / annual hygiene
 
-- [ ] Change the owner password; log out other sessions (logout removes only the current token; `loggedSessions` can hold older tokens).
+- [ ] Change the owner password; **also clear stale `AdminPassword.loggedSessions` or rotate `JWT_SECRET`.** There is no "log out everywhere" API, changing a password does not clear tokens, and logout removes only the current token.
 - [ ] Rotate `JWT_SECRET` — note this invalidates every existing token (owners must log in again).
 - [ ] Review who has access to the server and MongoDB credentials.
 - [ ] Apply dependency/server updates in a staging copy first; this repository has no automated test suite.
@@ -90,7 +90,7 @@ Practical notes:
 - Use a strong, unique admin password; the setup default is public knowledge.
 - Do not share the login. There is no audit trail per user and no permission levels — anyone with the token has full control.
 - Always log out on shared devices; tokens live in `localStorage` and survive browser restarts.
-- Enable "remember me" only on a private machine — it issues a 365-day JWT.
+- Enable "remember me" only on a private machine — it issues a 365-day JWT. **The checked-in login page sets `remember:true` initially.**
 - Never expose the API without TLS and a restrictive CORS allowlist (the code currently reflects any origin).
 - Keep `/download/*` links private: they are unauthenticated and do not check `removed`.
 - Remove the demo email/password prefill from the login page after first setup.

@@ -1,6 +1,6 @@
 # 11 — Deployment & Operations
 
-How to run this repository outside a developer laptop. The code implements **one Express API process, one React SPA build, one MongoDB database, and a local filesystem for uploads/PDFs**. There are no Docker files, compose files, CI workflows, or health-check endpoints in this snapshot (version `4.1.0`, HEAD `e935dec1`); anything below labelled **Recommendation** is deployment advice you must add yourself.
+How to run this repository outside a developer laptop. The code implements **one Express API process, one React SPA build, one MongoDB database, and a local filesystem for uploads/PDFs**. There are no Docker files, compose files, app build/test CI workflows, or health-check endpoints in this snapshot (version `4.1.0`, HEAD `e935dec1`). The existing `.github/workflows/codesee-arch-diagram.yml` and `github-repo-stats.yml` are repository tooling, not app verification; anything below labelled **Recommendation** is deployment advice you must add yourself.
 
 ---
 
@@ -65,7 +65,7 @@ require('dotenv').config({ path: '.env' });
 require('dotenv').config({ path: '.env.local' });
 ```
 
-**Important:** dotenv does not overwrite variables already set in `process.env`. Therefore, for duplicate keys, **`.env` wins over `.env.local`**. `backend/.env` is committed and already contains `JWT_SECRET` and `PUBLIC_SERVER_FILE`; edit those placeholders in `.env` (or remove them there) before relying on `.env.local`. `.env.local` is ignored by git and is the right place for secrets that are not already defined in `.env`.
+**Important:** dotenv does not overwrite variables already set in `process.env`. Therefore, for duplicate keys, **`.env` wins over `.env.local`**, and an externally provided environment variable wins over both files. `backend/.env` is committed and already contains `JWT_SECRET` and `PUBLIC_SERVER_FILE`; edit those placeholders in `.env` (or remove them there) before relying on `.env.local`. `.env.local` is ignored by git and is the right place for secrets that are not already defined in `.env`.
 
 | Key | Required | Purpose / example |
 | --- | --- | --- |
@@ -222,8 +222,9 @@ server {
 Notes:
 
 - `proxy_pass http://127.0.0.1:8888;` (no trailing path) preserves the original URI, so `/api/...` reaches Express unchanged.
-- Align `client_max_body_size` with what your upload flows actually send. Express JSON parsing has its own limits; test real files before raising limits.
+- Align `client_max_body_size` with what your upload flows actually send. Express JSON parsing has its own limit (100 kb by default in Express 4 unless changed); `singleStorageUpload` has no explicit multer size limit; test real files before raising proxy limits.
 - `/download/*` and `/public/*` are unauthenticated in the application; restrict or sign them at the proxy if links must be private. See [07-authentication-and-security.md](./07-authentication-and-security.md).
+- Create persistent `backend/src/public/download/invoice`, `.../payment`, `.../offer`, `.../quote`, and upload directories. `html-pdf` does not create the target directory in this code; also test on the production OS because `html-pdf` uses PhantomJS.
 - If the SPA is on a different origin, use `VITE_BACKEND_SERVER="https://api.example.com/"`, set `PUBLIC_SERVER_FILE="https://api.example.com/"`, and change backend CORS from `cors({ origin: true, credentials: true })` to an explicit origin allowlist.
 
 ---
@@ -248,7 +249,7 @@ Notes:
 
 1. MongoDB: `admins`, `adminpasswords`, `settings`, `clients`, `invoices`, `payments`, plus collections for any entities you add.
 2. `backend/src/public/uploads/` — company logo, icons, avatars.
-3. `backend/src/public/download/` — generated PDFs (regenerable from DB + templates, but cheap to keep).
+3. `backend/src/public/download/` — generated PDFs (regenerable from DB + templates, but cheap to keep). The directory is not present in the source snapshot; create it before first PDF.
 4. Configuration: `backend/.env*`, `frontend/.env*`, proxy config. Store secrets encrypted.
 
 ### 7.2 Dump
@@ -289,7 +290,7 @@ Then:
 tar -xzf /backups/idurar-files-YYYYMMDD-HHMMSS.tar.gz -C /srv/idurar/backend/src
 ```
 
-Verify: login, settings load, client/invoice/payment counts match, company logo resolves, and an invoice PDF downloads. Restart the API after restoring files if PDFs were cached in memory (they are written to disk on each request in this code).
+Verify: login, settings load, client/invoice/payment counts match, company logo resolves, and an invoice PDF downloads. Restart the API after restoring files. PDFs are regenerated on each request and written to disk; there is no in-memory PDF cache in this code.
 
 ---
 
@@ -351,7 +352,7 @@ The architecture is single-process by default. If you scale horizontally:
 - [ ] `npm ci` run in `backend/` and `frontend/`; lockfiles unchanged.
 - [ ] `DATABASE`, strong `JWT_SECRET`, and `PUBLIC_SERVER_FILE` set; `.env` placeholders replaced.
 - [ ] `VITE_BACKEND_SERVER` and `VITE_FILE_BASE_URL` set **before** `npm run build`; trailing slashes correct.
-- [ ] Known boot/setup defects fixed or worked around (doc 12).
+- [ ] Known boot/setup defects fixed or worked around (doc 12); PDF output/upload directories created and writable.
 - [ ] API started from `backend/` with a process manager; logs captured.
 - [ ] SPA served with SPA fallback; `/api`, `/download`, `/public` reachable.
 - [ ] TLS, CORS allowlist, rate limits, and security headers in place.

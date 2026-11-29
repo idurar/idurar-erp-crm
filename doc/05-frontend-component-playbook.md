@@ -217,7 +217,7 @@ Use this when the entity needs line items, totals, PDF, or payments.
 
 Each page passes `entity: 'setting'` and a `settingsCategory` to a module in `modules/SettingModule/`. `UpdateSettingForm` hydrates from Redux settings and submits either multipart upload (`settingsAction.upload`) or a bulk list (`settingsAction.updateMany`) whose `Form.Item name` values are the backend `settingKey`s.
 
-Deep link: `/settings/edit/:settingsKey` sets `TabsContent.defaultActiveKey` (the param name in code is `settingsKey`, though the route is declared as `:settingsKey` — verify with your router version).
+Deep link: `/settings/edit/:settingsKey` sets `TabsContent.defaultActiveKey`; `Settings.jsx` reads `useParams().settingsKey`, matching the route.
 
 To add a settings tab: create the page + module + form, add it to the `content` array, add default key/value JSON in `backend/src/setup/defaultSettings/`, and update [06-data-model-and-settings.md](./06-data-model-and-settings.md).
 

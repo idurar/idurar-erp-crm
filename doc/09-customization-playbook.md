@@ -30,7 +30,7 @@ The app is not a configurable white-label platform; branding is spread across se
 3. If you add a currency, update `frontend/src/utils/currencyList.js` and `backend/src/utils/currencyList.js` for dropdown options.
 4. Never change money math in the UI only: invoice `create.js`/`update.js` recompute totals server-side with `helpers.calculate`.
 
-**Gotcha:** `updateBySettingKey` rejects `0`/`false`; use `PATCH /api/setting/updateManySetting` with `{ settings:[{settingKey,settingValue}] }` to set `zero_format: false` or precision `0`.
+**Gotcha:** `updateBySettingKey` rejects `0`/`false`; use `PATCH /api/setting/updateManySetting` with `{ settings:[{settingKey,settingValue}] }` to set `zero_format: false` or precision `0`. Current `updateManySetting` applies the write but can return 404 because it checks legacy `nMatched`; re-read settings to verify.
 
 ---
 
@@ -108,9 +108,9 @@ Counters live in `finance_settings` (`last_invoice_number`, etc.). Invoice creat
 ## 7. Feature flags and environment-driven customization
 
 - There is no feature-flag service. `setupConfig.json` contains flags (`idurar_maintenance_mode`, `idurar_load_demo_data`, `idurar_load_default_settings`) but is not loaded at runtime.
-- `-- Practical options:`
+- **Practical options:**
   1. Use `Setting` rows with `isPrivate:true` and read them via `loadSettings()` on the backend.
-  2. Use `.env.local` keys for deployment-level switches (read them in `server.js` or the relevant controller).
+  2. Use `.env.local` keys for deployment-level switches (read them in `server.js` or the relevant controller). On the backend, `.env` wins duplicate keys because `.env` is loaded first and dotenv does not overwrite; see [11-deployment-operations.md](./11-deployment-operations.md).
   3. Gate frontend UI behind settings loaded into Redux (`selectAppSettings`) — remember UI gating is not authorization.
 
 Example: hide a nav item based on a setting:
@@ -129,7 +129,7 @@ Server-side enforcement must mirror the flag in the route or controller.
 
 ## 8. Deployment-level customization
 
-- `VITE_BACKEND_SERVER` sets the API origin for production/remote builds; `PUBLIC_SERVER_FILE` sets the public file origin used in PDFs and the frontend `FILE_BASE_URL` for avatars/logos. Keep both pointing to the same host.
+- `VITE_BACKEND_SERVER` sets the API origin for production/remote builds; `PUBLIC_SERVER_FILE` sets the public file origin used inside backend PDFs; **`VITE_FILE_BASE_URL`** sets frontend `FILE_BASE_URL` for avatars/logos. Keep these pointing at hosts that can actually serve `/api`, `/download`, and `/public`, usually the same host.
 - Uploads and downloads use the local filesystem under `backend/src/public`. If you run multiple instances, use shared storage (the unused `DoSingleStorage.js` shows a DigitalOcean Spaces/S3 pattern) or sticky volumes.
 - For scheduled work or email queues, add a separate process; this app has no queue, worker, or event bus.
 

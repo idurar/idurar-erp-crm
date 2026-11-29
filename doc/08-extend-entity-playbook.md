@@ -182,7 +182,12 @@ Rules:
 `appApi.js` only auto-adds `mail` (invoice/quote/payment) and `convert` (quote). For `/api/project/approve/:id`:
 
 ```js
-// in backend/src/routes/appRoutes/appApi.js, before routesList.forEach or inside routerApp
+// in backend/src/routes/appRoutes/appApi.js, AFTER routesList.forEach(...),
+// not inside routerApp
+routesList.forEach(({ entity, controllerName }) => {
+  routerApp(entity, appControllers[controllerName]);
+});
+
 router.route('/project/approve/:id').patch(catchErrors(appControllers.projectController.approve));
 ```
 

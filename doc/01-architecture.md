@@ -46,7 +46,8 @@ flowchart TB
 ```text
 idurar-erp-crm/
 ├── backend/
-│   ├── .env, .env.local              # runtime config (gitignored)
+│   ├── .env                          # runtime config (committed placeholders; `.env` wins duplicates)
+│   ├── .env.local                    # runtime config (gitignored; only fills keys missing from `.env`)
 │   ├── package.json                  # start/dev/setup/reset scripts
 │   └── src/
 │       ├── server.js                 # bootstrap: dotenv, mongoose, model registration, listen
@@ -70,7 +71,8 @@ idurar-erp-crm/
 │       ├── setup/                    # setup.js, reset.js, defaultSettings/*.json
 │       └── public/                   # uploaded images and generated PDFs
 └── frontend/
-    ├── .env, temp.env
+    ├── .env                          # committed placeholders; build-time Vite values
+    ├── temp.env                      # remote-backend example
     ├── vite.config.js                # alias @ → src, dev server :3000, /api proxy
     └── src/
         ├── main.jsx → RootApp.jsx    # BrowserRouter + Redux Provider + Suspense
@@ -226,7 +228,7 @@ sequenceDiagram
 1. `GET /api/setting/listAll` returns all `Setting` docs (`removed: false`).
 2. `settingsAction.list()` groups them into `{ app_settings: {...}, company_settings: {...}, money_format_settings: {...}, ... }`.
 3. The grouped object is written to `localStorage.settings` and dispatched to the Redux `settings` slice.
-4. `useMoney()` / `useDate()` read from the Redux settings selectors for display; `useLanguage()` reads `app_settings.idurar_app_language`.
+4. `useMoney()` / `useDate()` read from the Redux settings selectors for display. `useLanguage()` does **not** read `app_settings.idurar_app_language`; it currently emits Title Case from the key and ignores translation dictionaries.
 5. Backend PDF rendering reloads settings from MongoDB via `loadSettings()` — it does **not** use the browser cache.
 
 **Implication:** changing a setting from another browser session or directly in MongoDB will not update an already-open SPA until settings are reloaded (re-login/reload).

@@ -44,27 +44,27 @@ Applied to `/api` core and ERP routers in `app.js`:
 ```js
 const token = req.headers['authorization']?.split(' ')[1];
 if (!token) return 401 { jwtExpired:true };
-const verified = jwt.verify(token, process.env.JWT_SECRET);
+const verified = jwt.verify(token, process.env.JWT_SECRET); // throws → 500 in current catch, still jwtExpired:true
 const [user, userPassword] = await Promise.all([
   User.findOne({ _id: verified.id, removed:false }),
   UserPassword.findOne({ user: verified.id, removed:false }),
 ]);
 if (!user) return 401 { jwtExpired:true };
-if (!userPassword.loggedSessions.includes(token)) return 401 { jwtExpired:true };
-req.admin = user; next();
+if (!userPassword.loggedSessions.includes(token)) return 401 { jwtExpired:true }; // missing AdminPassword currently throws → 500
+req.admin = user; next(); // actual code sets req[userModel.toLowerCase()], i.e. req.admin
 ```
 
-All 401 cases (missing, invalid, expired, logged-out) carry `jwtExpired:true`. The frontend's `errorHandler.js` clears `auth`/`isLogout` and redirects to `/logout` when it sees that flag.
+All 401 cases carry `jwtExpired:true`. **Invalid/expired JWTs are not returned as 401 in this snapshot:** `jwt.verify` throws and the catch returns 500, still with `jwtExpired:true`. A missing `AdminPassword` can also become 500. The frontend's `errorHandler.js` clears `auth`/`isLogout` and redirects to `/logout` whenever it sees `jwtExpired`, regardless of HTTP status.
 
 ### 2.3 Logout (`POST /api/logout`)
 
-Protected route. Pulls the exact token from `loggedSessions` using `req.admin._id`; if no token header is present it clears all sessions (but the route middleware normally rejects a missing token first). Always returns 200.
+Protected route. Pulls the exact token from `loggedSessions` using `req.admin._id`. A missing token header is rejected by `isValidAuthToken`, so the `loggedSessions: []` clear-all branch in `logout.js` is effectively unreachable through `/api/logout`. On success it returns `{success:true,result:{}}`. Changing a password does **not** clear other tokens; remove stale `loggedSessions` or rotate `JWT_SECRET` if needed.
 
 ### 2.4 Password reset
 
 - `POST /api/forgetpassword`: validates email, stores a `shortid` `resetToken`, sends a link built from **hard-coded** `https://cloud.idurarapp.com` (`settings/useAppSettings.js`) via Resend (`RESEND_API`). **Bug:** `user._id` is dereferenced before the `!user` check, so an unknown email yields 500 instead of 404.
-- `POST /api/resetpassword`: checks `resetToken`, rehashes with a new salt, rotates the token, pushes a new 24h JWT into `loggedSessions`, returns a login-style response.
-- Profile password endpoints (`/api/admin/profile/password`, `/api/admin/password-update/:id`) enforce ≥8 chars and block `admin@admin.com` in some functions; the demo guard is inconsistent (`admin@demo.com` is blocked in `updateProfile.js` while setup creates `admin@admin.com`).
+- `POST /api/resetpassword`: checks `resetToken`, rehashes with a new salt, rotates `resetToken`, pushes a new 24h JWT into `loggedSessions`, returns a login-style response. Its backend Joi schema only requires a nonempty password (no 8-character minimum; the UI enforces it), and an unknown `userId` currently reaches `!user.enabled` before the null check.
+- Profile password endpoints (`/api/admin/profile/password`, `/api/admin/password-update/:id`) enforce ≥8 chars. **Both reject password changes while `req.admin.email === 'admin@admin.com'`.** `updateProfilePassword` also requires `passwordCheck`. Separately, `updateProfile` blocks `admin@demo.com`, not `admin@admin.com`, when editing profile fields.
 
 ---
 
@@ -100,8 +100,8 @@ The public file route decodes each path segment separately before joining, which
 ### 5.1 Secrets and identity
 
 - [ ] Replace the committed `JWT_SECRET = "your_private_jwt_secret_key"` with a long random value (e.g. `openssl rand -hex 32`) in `.env.local` or deploy secrets. Note dotenv precedence: `.env` wins for duplicate keys, so remove the placeholder from `.env` or set the secret only there.
-- [ ] Change `admin@admin.com` / `admin123` immediately after `npm run setup`.
-- [ ] Remove hard-coded demo credentials from `frontend/src/pages/Login.jsx`.
+- [ ] Change `admin@admin.com` / `admin123` immediately after successful setup. **Snapshot issue:** password change is rejected while the email remains `admin@admin.com`; first change email via `/api/admin/profile/update`, use `/api/resetpassword`, or edit `AdminPassword` directly, then remove the demo guard in code.
+- [ ] Remove hard-coded demo values (`initialValues.email/password`, `remember:true`) from `frontend/src/pages/Login.jsx`, demo placeholders in `frontend/src/forms/LoginForm.jsx`, and any setup/diagnostic examples.
 - [ ] Set `RESEND_API` and a real `from` address; `useAppSettings()` currently hardcodes the reset-link base URL — change it to your domain.
 - [ ] Keep `loggedSessions` bounded: log out unused devices; consider pruning old tokens on login.
 
@@ -137,7 +137,7 @@ If the solo-owner model no longer fits, the minimum coherent change set is:
 3. Apply it to `coreApiRouter`, `erpApiRouter`, and each custom route in `appApi.js`.
 4. Add tenant/company keys to business schemas and scope every query (including downloads) if accounts must be isolated.
 5. Add UI: restore/expand `pages/Admin`, `AdminForm.jsx`, guard `NavigationContainer.jsx` menu items and `DataTable` action menus.
-6. Rework `AdminPassword.loggedSessions` semantics if sessions are per-user (it already is per-user, but logout uses the hardcoded `req.admin` key).
+6. Rework `AdminPassword.loggedSessions` semantics if sessions are per-user (it already is per-user; logout removes only the presented token for `req.admin`).
 7. Update this document and [01-architecture.md](./01-architecture.md) — the "single owner" guarantee would no longer hold.
 
 **Do not** attempt step 5 alone: the current backend authorizes any valid token for everything.

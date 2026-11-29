@@ -10,7 +10,7 @@ How data is shaped, numbered, formatted, and soft-deleted. All schemas live in `
 | --- | --- | --- |
 | Soft delete | `removed: Boolean default false`; generic delete sets `removed:true`; reads filter `removed:false` | Never physically delete unless you intentionally purge. Add the filter to every custom query. |
 | `enabled` | Present on `Client`, `Setting`, `Upload` (default `true`) and `Admin` (default **`false`**) | `GET /listAll?enabled=true` can filter on it. Setup creates an enabled admin explicitly. |
-| Timestamps | `created: Date default Date.now`; app models also `updated` | Sorted by `created` in `listAll`. |
+| Timestamps | `created: Date default Date.now`; app models also `updated: Date default Date.now` | `created` is sorted in `listAll`. `updated` is **not automatically touched** by generic update; custom handlers (and invoice/payment custom updates) must maintain it. `Setting` has no timestamps. |
 | Ownership | `createdBy: ObjectId ref 'Admin'` (optional on `Client`, required on `Invoice`/`Payment`) | Set from `req.admin._id` in custom create handlers; generic create does **not** set it. |
 | Autopopulate | `mongoose-autopopulate` plugin on app models; `autopopulate:true` on selected refs | `.populate()` with no arguments in generic list handlers works because of this plugin. |
 | No tenant key | No `companyId`/`tenantId`/`branchId` in any schema | One database == one business; see [01-architecture.md](./01-architecture.md). |
@@ -42,7 +42,7 @@ Frontend page: `pages/Customer/index.jsx` uses entity `client` (name mismatch is
 | `date`, `expiredDate` | Date | **required** |
 | `client` | ObjectId → `Client` | **required**, autopopulate |
 | `items[]` | `{ itemName*, description, quantity*=1, price*, total* }` | `*` = required; totals recomputed server-side |
-| `taxRate`, `subTotal`, `taxTotal`, `total`, `credit`, `discount` | Number | default `0`; money math via `currency.js` |
+| `taxRate`, `subTotal`, `taxTotal`, `total`, `credit`, `discount` | Number | default `0`; money math via `currency.js`. `total = subTotal + taxTotal`; `discount` is **not subtracted from `total`**, but payment/status calculations use `total - discount - credit`. |
 | `currency` | String | uppercase, default `'NA'`, required |
 | `paymentStatus` | enum `unpaid|paid|partially` | default `unpaid` |
 | `status` | enum `draft|pending|sent|refunded|cancelled|on hold` | default `draft` |
@@ -67,7 +67,7 @@ Custom controller behaviour: Joi validation, server-side total recalculation, cr
 | `client` | ObjectId → `Client` | **required**, autopopulate |
 | `invoice` | ObjectId → `Invoice` | **required**, autopopulate |
 | `date` | Date | default now, required |
-| `amount` | Number | **required**; zero rejected by custom create/update (202) |
+| `amount` | Number | **required**; zero rejected by custom create/update (202); no schema/custom minimum rejects negative amounts |
 | `currency` | String | uppercase, default `'NA'`, required |
 | `ref`, `description` | String | |
 | `created`, `updated` | Date | |
@@ -131,7 +131,7 @@ Stores file metadata (`modelName`, `fieldId`, `fileName`, `fileType`, `isPublic`
 
 ## 4. Setting catalog (seeded by `backend/src/setup/defaultSettings/*.json`)
 
-### 4.1 `app_settings.json`
+### 4.1 `appSettings.json` (settingCategory `app_settings`)
 
 | Key | Default | Purpose |
 | --- | --- | --- |
@@ -140,13 +140,13 @@ Stores file metadata (`modelName`, `fieldId`, `fileName`, `fileType`, `isPublic`
 | `idurar_app_country`, `idurar_app_timezone`, `idurar_app_email`, `idurar_app_company_email` | `null` | business identity |
 | `idurar_app_has_mutli_branch` | `false` | flag only; no branch logic |
 | `idurar_app_industry` | `default` | unused in current UI |
-| `idurar_app_early_access` | `false` | unused in current UI |
+| `idurar_app_early_access` | `default` (despite `valueType: boolean`) | unused in current UI |
 
-### 4.2 `company_settings.json`
+### 4.2 `companySettings.json` (settingCategory `company_settings`)
 
 `company_name`, `company_logo`, `company_icon`, `company_address`, `company_state`, `company_country`, `company_email`, `company_phone`, `company_website`, `company_tax_number`, `company_vat_number`, `company_reg_number`, `company_bank_account`. Logo/icon default to `public/uploads/setting/company-logo.png` with `valueType: "image"`.
 
-### 4.3 `finance_settings.json`
+### 4.3 `financeSettings.json` (settingCategory `finance_settings`)
 
 | Key | Default | Use |
 | --- | --- | --- |
@@ -156,15 +156,15 @@ Stores file metadata (`modelName`, `fieldId`, `fileName`, `fileType`, `isPublic`
 | `invoice_prefix` | `inv-` | display prefix |
 | `quote_prefix`, `offer_prefix`, `payment_prefix` | `qot-`, `ofr-`, `pym-` | display prefixes |
 
-### 4.4 `money_format_settings.json`
+### 4.4 `moneyFormatSettings.json` (settingCategory `money_format_settings`)
 
 `default_currency_code` (`USD`), `currency_name` (`US Dollars`), `currency_symbol` (`$`), `currency_position` (`before`|`after`), `decimal_sep` (`.`), `thousand_sep` (`,`), `cent_precision` (`2`), `zero_format` (`false`).
 
-### 4.5 `invoice_settings.json` / `quote_settings.json`
+### 4.5 `invoiceSettings.json` / `quoteSettings.json`
 
 `invoice_show_product_tax`, `invoice_load_default_client`, `invoice_pdf_footer`, `invoice_status`; `quote_show_product_tax`, `quote_load_default_client`, `quote_status`, `quote_pdf_footer`.
 
-### 4.6 `client_settings.json`
+### 4.6 `clientSettings.json`
 
 `client_type`, `client_status`, `client_source`, `client_category`, `invoice_default_client_type`, `quote_default_client_type`, `pos_default_client_type`, `pos_default_client`.
 
@@ -199,7 +199,8 @@ Important asymmetries:
 
 - Frontend uses cached settings; another browser's changes are not reflected until settings reload.
 - Backend PDF rendering reads MongoDB directly, so PDFs use fresh settings.
-- `updateBySettingKey` rejects falsy `settingValue` (`false`, `0`, `''`) — use `updateManySetting` for those.
+- `updateBySettingKey` rejects any falsy `settingValue` (`false`, `0`, `''`, `null`, `undefined`) with 202 — use `updateManySetting` for those, though see its response caveat below.
+- `updateManySetting` includes falsy values in `bulkWrite`, but its success check uses legacy `result.nMatched` rather than current `matchedCount`; it can return 404 **after** applying updates. Verify persisted state.
 - `increaseBySettingKey` uses `$inc` and silently returns `null` on error; it is fire-and-forget in invoice create.
 
 ---

@@ -12,8 +12,8 @@ Implementation-level guide to `backend/`. Read [01-architecture.md](./01-archite
 | --- | --- | --- |
 | `npm start` | `node src/server.js` | Production-style start; still reads `.env`. |
 | `npm run dev` | `nodemon src/server.js --ignore public/` | Use during development; ignores file drops in `src/public/`. |
-| `npm run setup` | `node src/setup/setup.js` | Creates the owner, default settings, taxes, payment mode. **Run once per fresh DB.** |
-| `npm run reset` | `node src/setup/reset.js` | Deletes Admin/AdminPassword/Setting (and PaymentMode/Taxes). Destructive. |
+| `npm run setup` | `node src/setup/setup.js` | **Intended** to create the owner, default settings, taxes, payment mode; **run once per fresh DB.** In this snapshot it currently fails because `PaymentMode`/`Taxes` models are missing, after potentially inserting an owner/settings. |
+| `npm run reset` | `node src/setup/reset.js` | Deletes Admin/AdminPassword/Setting (and tries to delete PaymentMode/Taxes); currently fails on missing models. Destructive. |
 | `npm run upgrade` | `node src/setup/upgrade.js` | Script declared in `package.json`; the file is not present in this snapshot — see `12`. |
 
 **Always run these from `backend/`:** model/setting globs use relative paths such as `./src/models/**/*.js`.
@@ -29,7 +29,7 @@ Implementation-level guide to `backend/`. Read [01-architecture.md](./01-archite
 | `DATABASE` | `server.js`, `setup.js`, `reset.js` | MongoDB URI. Required. `#DATABASE = "mongodb://localhost:27017"` in committed `.env` is commented out. |
 | `JWT_SECRET` | auth middleware, `authUser.js`, `resetPassword.js` | Signs/verifies tokens. Must be a long random secret in production. |
 | `PORT` | `server.js` | Optional; defaults to `8888`. |
-| `NODE_ENV` | `server.js`, setup config | Set to `production` in the committed `.env`. |
+| `NODE_ENV` | `server.js`, setup config | Set to `production` in the committed `.env`; no behavior in this codebase is gated on it, and `npm run production` only sets it without starting the server. |
 | `PUBLIC_SERVER_FILE` | `pdfController/index.js` | Public base URL used to build logo URLs inside Pug PDFs; e.g. `http://localhost:8888/`. |
 | `RESEND_API` | `createAuthMiddleware/sendMail.js` | API key for password-reset emails. Without it, reset email delivery fails. |
 | `OPENAI_API_KEY` | read in `server.js` | Declared but not used by any controller in this snapshot. |
@@ -64,7 +64,7 @@ for (const filePath of modelsFiles) require(path.resolve(filePath));
 
 | Mount | Router | Auth | Purpose |
 | --- | --- | --- | --- |
-| `/api` | `coreAuthRouter` | public | `login`, `forgetpassword`, `resetpassword`, `logout` (logout itself uses the token middleware) |
+| `/api` | `coreAuthRouter` | public except logout | `login`, `forgetpassword`, `resetpassword`, `logout` (logout itself uses the token middleware) |
 | `/api` | `coreApiRouter` | `isValidAuthToken` | admin profile/password, all setting endpoints |
 | `/api` | `erpApiRouter` | `isValidAuthToken` | generated CRUD for business entities |
 | `/download` | `coreDownloadRouter` | public | streams generated PDFs |
@@ -146,11 +146,17 @@ return {
 
 ```js
 // backend/src/controllers/appControllers/widgetController/index.js
+const mongoose = require('mongoose');
 const createCRUDController = require('@/controllers/middlewaresControllers/createCRUDController');
 const methods = createCRUDController('Widget');   // generic baseline
+const create = require('./create');
 
-methods.create = require('./create');             // override just this handler
-methods.list = require('./paginatedList');
+// appApi calls controller.create(req, res). If your handler is (Model, req, res),
+// wrap it instead of assigning it directly:
+methods.create = (req, res) => create(mongoose.model('Widget'), req, res);
+
+// A custom list handler in this codebase uses (req, res), not generic (Model, req, res):
+// methods.list = require('./paginatedList');
 
 module.exports = methods;
 ```
@@ -169,11 +175,11 @@ Keep custom handler files small and single-purpose (`create.js`, `update.js`, `s
 | `read` | `:id` | `findOne({_id, removed:false})` | 404 if missing. |
 | `update` | `:id`, `req.body` | `findOneAndUpdate(..., {new:true, runValidators:true})` | Forces `removed:false`. |
 | `delete` | `:id` | `findOneAndUpdate(..., {$set:{removed:true}})` | Soft delete only. |
-| `list` | `page`, `items`, `sortBy`, `sortValue`, `q`, `fields`, `filter`, `equal` | `find().skip().limit().sort().populate()` + `countDocuments()` | `skip = page*limit - limit`; defaults `sortBy=enabled`, `sortValue=-1`, `items=10`; 203 when count is 0; rejects object `equal` with 400. |
-| `listAll` | `sort`, `enabled` | `find({removed:false})` sorted by `created` | 203 when empty. |
+| `list` | `page`, `items`, `sortBy`, `sortValue`, `q`, `fields`, `filter`, `equal` | `find().skip().limit().sort().populate()` + `countDocuments()` | `skip = page*limit - limit`; defaults `sortBy=enabled`, `sortValue=-1`, `items=10`; **203 with `success:true`** when count is 0; rejects object `equal` with 400. |
+| `listAll` | `sort`, `enabled` | `find({removed:false})` sorted by `created` | 203 + `success:false` when empty. |
 | `search` | `q`, `fields` (comma-separated, default `name`) | `find({$or:[...regex...]}).where('removed', false).limit(20)` | 202 + `success:false` when no matches. |
-| `filter` | `filter`, `equal` (both required) | `find({removed:false}).where(filter).equals(equal)` | 403 when params missing. |
-| `summary` | `filter`, `equal` | two `countDocuments()` calls | Returns `{countFilter, countAllDocs}`. |
+| `filter` | `filter`, `equal` (both required) | `find({removed:false}).where(filter).equals(equal)` | 403 when params missing; empty array is 200, not 404. |
+| `summary` | `filter`, `equal` | two `countDocuments()` calls | Returns `{countFilter, countAllDocs}`, but the **generic implementation is broken** because it checks `.length` on a number; see [12-troubleshooting-and-known-gaps.md](./12-troubleshooting-and-known-gaps.md). All current entities override it. |
 
 All responses follow:
 
@@ -187,7 +193,7 @@ All responses follow:
 
 ### 8.1 Joi validation
 
-Login, forgot-password, reset-password, and invoice create use Joi directly inside controllers. Example (`invoiceController/schemaValidate.js`) requires `client`, `number`, `year`, `status`, `date`, `expiredDate`, `items` (non-empty with `itemName`, `quantity`, `price`, `total`), `taxRate`, and allows `notes` to be empty.
+Login, forgot-password, reset-password, and invoice create use Joi directly inside controllers. `invoiceController/schemaValidate.js` requires `client`, `number`, `year`, `status`, `date`, `expiredDate`, `items`, `taxRate`, and items' `itemName`, `quantity`, `price`, `total`. **Create does not reject `items: []`; update separately returns 400 for empty items.** `notes` may be empty.
 
 A validation failure returns 400 with `message: details[0].message`; login validation returns 409 with `errorMessage`.
 
@@ -213,10 +219,10 @@ Every async route must be wrapped. The generic route factory already does this; 
 ## 9. Settings subsystem
 
 - Model: `Setting` with `settingCategory`, `settingKey` (lowercase), `settingValue` (Mixed), `valueType`, `isPrivate`, `isCoreSetting`, `removed`, `enabled`.
-- Default values: `backend/src/setup/defaultSettings/{app,client,company,finance,invoice,moneyFormat,quote}Settings.json`.
-- `loadSettings()` flattens all settings to `{ settingKey: settingValue }`; `useMoney()`/`useDate()`/`useLanguage()` consume that map.
+- Default values: `backend/src/setup/defaultSettings/{appSettings,clientSettings,companySettings,financeSettings,invoiceSettings,moneyFormatSettings,quoteSettings}.json`.
+- `loadSettings()` flattens all settings to `{ settingKey: settingValue }`; `useMoney()`/`useDate()` consume that map. Backend `useLanguage()` accepts `{selectedLang}` but currently always loads `en_us`.
 - `increaseBySettingKey({ settingKey })` performs `$inc: { settingValue: 1 }` and swallows errors (returns `null`).
-- `generateUniqueNumber(uniqueId, length=13)` builds `DDMMYY + 3-digit random + zero-padded id`, used for inventory-style identifiers.
+- `generateUniqueNumber(uniqueId, length=13)` builds `DDMMYY + 3-digit random + zero-padded id`; it is an exported helper, not currently wired into any route.
 
 Writing a setting:
 
@@ -225,7 +231,7 @@ Writing a setting:
 { "settingValue": "Europe/Paris" }
 ```
 
-`updateBySettingKey` returns 202 if `settingKey` or `settingValue` is missing, 404 if the key does not exist. Note that falsy values (`false`, `0`) are rejected by the `if (!settingValue)` guard — use `updateManySetting` for booleans, or fix the guard before relying on it.
+`updateBySettingKey` returns 202 if `settingKey` is missing or **`!settingValue`** is true, 404 if the key does not exist. Thus `false`, `0`, `''`, `null`, and `undefined` are rejected; use `updateManySetting` for booleans or fix the guard before relying on it. The route uses `settingController/updateBySettingKey.js`; `middlewares/settings/updateBySettingKey.js` has the same falsy guard but is not what `coreApi.js` calls.
 
 ---
 
@@ -233,15 +239,16 @@ Writing a setting:
 
 `singleStorageUpload({ entity, fieldName, fileType, uploadFieldName })` returns a multer middleware:
 
-1. Stores files in `src/public/uploads/<entity>/<slug>-<5charID><ext>`.
-2. Sets `req.upload = { fileName, fieldExt, entity, fieldName, fileType, filePath }`.
-3. Writes `req.body[fieldName] = 'public/uploads/<entity>/<fileName>'`, i.e. the controller receives a path string rather than file bytes.
-4. MIME filtering via `utils/LocalfileFilter.js` supports `image`, `pdf`, `video`, `audio`, `text`, `excel`, `compressed` prefixes; `default` accepts everything.
+1. **Multipart file part is always `.single('file')`**, regardless of `fieldName`/`uploadFieldName`. `fieldName` chooses the JSON body key receiving the saved path; `uploadFieldName` is accepted but unused.
+2. Stores files in `src/public/uploads/<entity>/<slug>-<5charID><ext>`.
+3. Sets `req.upload = { fileName, fieldExt, entity, fieldName, fileType, filePath }`.
+4. Writes `req.body[fieldName] = 'public/uploads/<entity>/<fileName>'`, i.e. the controller receives a path string rather than file bytes.
+5. MIME filtering via `utils/LocalfileFilter.js` supports `image`, `pdf`, `video`, `audio`, `text`, `excel`, `compressed` prefixes; `default` accepts everything.
 
 Used by:
 
-- `PATCH /api/admin/profile/update` — field `photo`, `image`.
-- `PATCH /api/setting/upload/:settingKey?` — field `settingValue`, `image` (company logo/icon).
+- `PATCH /api/admin/profile/update` — multipart part `file`, saved to `photo`, `image`.
+- `PATCH /api/setting/upload/:settingKey?` — multipart part `file`, saved to `settingValue`, `image` (company logo/icon).
 
 Serving: `/public/<subPath>/<directory>/<file>` maps into `src/public`, with `isPathInside()` rejecting escapes (400).
 
@@ -257,7 +264,7 @@ Serving: `/public/<subPath>/<directory>/<file>` maps into `src/public`, with `is
 - Deletes an existing target file first.
 - Loads settings from MongoDB, resolves language via backend locale, builds `moneyFormatter` and `dateFormat`.
 - Injects `settings.public_server_file = process.env.PUBLIC_SERVER_FILE` for logo URLs.
-- Renders `src/pdf/<ModelName>.pug` with Pug; writes via `html-pdf` with `format` from `info`, A4 portrait, 10 mm border.
+- Renders `src/pdf/<ModelName>.pug` with Pug; writes via `html-pdf` with `format` from `info`, A4 portrait, 10 mm border. **No directory is created**; ensure `backend/src/public/download/<entity>/` exists (this snapshot has no `src/public/download` directory).
 - Calls the callback after the file is written; `downloadPdf.js` then calls `res.download()`.
 
 `invoiceController/create.js` pre-assigns `pdf: 'invoice-<id>.pdf'` to the document so the UI can construct a download link before the file exists.

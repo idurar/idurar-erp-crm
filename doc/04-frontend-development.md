@@ -29,7 +29,7 @@ Scripts: `npm run dev` (port 3000), `npm run build`, `npm run preview`, `npm run
 | Variable | Effect |
 | --- | --- |
 | `VITE_BACKEND_SERVER` | Used in production and remote-dev mode as the API origin; must include scheme and trailing `/` because code appends `'api/'`. |
-| `VITE_DEV_REMOTE` | When truthy (any non-empty string, including `"false"`), production-style URLs are used in dev. `dev:remote` sets it to `remote`. |
+| `VITE_DEV_REMOTE` | `npm run dev:remote` sets `remote`. API selection uses `PROD || VITE_DEV_REMOTE == 'remote'`; `BASE_URL`/`DOWNLOAD_BASE_URL` use `PROD || VITE_DEV_REMOTE`, and Vite's proxy target requires exactly `remote`. Use only `remote` or leave it unset. |
 | `VITE_FILE_BASE_URL` | Used by `FILE_BASE_URL` export for building file URLs; committed value is `http://localhost:8888/`. |
 | `PROD` | Present in `.env` but `import.meta.env.PROD` is a Vite built-in boolean controlled by build mode — setting `PROD=false` in `.env` does not force development behaviour in a production build. |
 

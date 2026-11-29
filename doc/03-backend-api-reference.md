@@ -21,9 +21,9 @@ Authorization: Bearer <token>
 ```
 
 - Token obtained from `POST /api/login`.
-- All `/api` routes except `login`, `forgetpassword`, `resetpassword` require it.
-- `isValidAuthToken` verifies the JWT with `JWT_SECRET`, checks that the user exists and is not removed, and requires the exact token to be present in `AdminPassword.loggedSessions`.
-- Failure returns 401 with `jwtExpired: true`; the frontend clears `localStorage.auth` and redirects to `/logout`.
+- All `/api` routes except `login`, `forgetpassword`, `resetpassword` require it. `/api/logout` is protected by `isValidAuthToken`.
+- `isValidAuthToken` verifies the JWT with `JWT_SECRET`, checks that the user exists and is not removed, and requires the exact token to be present in `AdminPassword.loggedSessions`. It sets `req.admin`.
+- Missing token and unknown/logged-out token return **401** with `jwtExpired:true`. **Invalid/expired JWTs currently throw inside the verifier and return 500, still with `jwtExpired:true`.** A missing `AdminPassword` can also become 500. The frontend clears `localStorage.auth` and redirects to `/logout` when `jwtExpired` is present.
 
 ### Response envelope
 
@@ -44,12 +44,12 @@ Failures keep the same shape with `"success": false` and often an `error` field.
 | --- | --- |
 | 200 | Success (including creates and updates) |
 | 202 | "No document found", "settings not provided", or search miss — with `success:false` in several handlers |
-| 203 | Empty list; sometimes `success:false` (`list`, `listAll`) |
+| 203 | Empty list; `GET /list` returns `success:true`, `GET /listAll` returns `success:false` |
 | 400 | Joi/Mongoose validation error, invalid filter value, bad file path |
-| 401 | Missing/invalid/expired/logged-out token |
-| 403 | Invalid credentials, disabled account, invalid reset token, missing filter params |
+| 401 | Missing/unknown/logged-out token; **invalid/expired JWT currently returns 500 in this code**, with `jwtExpired:true` |
+| 403 | Invalid login credentials, invalid reset token, demo-account guards, missing filter params on `GET /filter` |
 | 404 | Document/route/account/model not found |
-| 409 | Invalid credentials payload, disabled account |
+| 409 | Invalid login/reset payload, disabled account, profile validation in some endpoints |
 | 500 | Unhandled controller error |
 
 ---
@@ -61,7 +61,7 @@ Failures keep the same shape with `"success": false` and often an `error` field.
 | POST | `/api/login` | `{ email, password, remember? }` | Joi-validates email/password. Password is compared with bcrypt against `salt + password`. Token expires in `24h`, or `8760h` (365 days) when `remember` is truthy. Token is pushed into `loggedSessions`. Response `result` contains `_id, name, surname, role, email, photo, token, maxAge`. |
 | POST | `/api/forgetpassword` | `{ email }` | Generates `shortid` reset token, stores it in `AdminPassword.resetToken`, emails a link via Resend. Uses hard-coded `https://cloud.idurarapp.com` base from `useAppSettings()` — change it for self-hosted installs. |
 | POST | `/api/resetpassword` | `{ password, userId, resetToken }` | Verifies token, rehashes password with a new salt, pushes a fresh 24h token into `loggedSessions`, returns a login response. |
-| POST | `/api/logout` | *(token in header)* | Protected by `isValidAuthToken`; pulls the exact token from `loggedSessions`. Without a token header it clears all sessions. |
+| POST | `/api/logout` | *(token in header)* | Protected by `isValidAuthToken`; pulls the exact token from `loggedSessions`. No token is rejected before logout runs; the clear-all branch in `logout.js` is effectively unreachable through this route. |
 
 Login example:
 
@@ -71,7 +71,7 @@ curl -s -X POST http://localhost:8888/api/login \
   -d '{"email":"admin@admin.com","password":"admin123"}'
 ```
 
-Default credentials exist only after `npm run setup` on a fresh database: `admin@admin.com` / `admin123`. Change the password immediately.
+Default credentials exist only after a **successful** `npm run setup` on a fresh database: `admin@admin.com` / `admin123`. Change them immediately. In this checkout setup currently fails on missing `PaymentMode`/`Taxes`; see doc 12. The login page also hard-codes these demo values.
 
 ---
 
@@ -84,9 +84,9 @@ Mounted from `backend/src/routes/coreRoutes/coreApi.js` behind `isValidAuthToken
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/api/admin/read/:id` | Generic `read` for `Admin`. |
-| PATCH | `/api/admin/password-update/:id` | Generic `update` — sends raw fields to the Admin model; for real password changes use the profile endpoints below. |
-| PATCH | `/api/admin/profile/password` | Profile password update. |
-| PATCH | `/api/admin/profile/update` | multipart/form-data; `photo` field is uploaded via `singleStorageUpload({ entity:'admin', fieldName:'photo', fileType:'image' })`. |
+| PATCH | `/api/admin/password-update/:id` | `updatePassword`; requires `password` (≥8 chars), rehashes with a new salt, and rejects while `req.admin.email === 'admin@admin.com'`. Use `/api/admin/profile/password` for the current UI flow. |
+| PATCH | `/api/admin/profile/password` | `updateProfilePassword`; `{password,passwordCheck}`, ≥8 chars, matching values, rejects while `req.admin.email === 'admin@admin.com'`. |
+| PATCH | `/api/admin/profile/update` | multipart/form-data; file part is **`file`**, saved to `photo`, via `singleStorageUpload({ entity:'admin', fieldName:'photo', fileType:'image' })`. Profile update itself is allowed for `admin@admin.com`. |
 
 ### 3.2 Settings
 
@@ -101,9 +101,9 @@ Mounted from `backend/src/routes/coreRoutes/coreApi.js` behind `isValidAuthToken
 | GET | `/api/setting/filter` | `filter`, `equal` | Generic filter. |
 | GET | `/api/setting/readBySettingKey/:settingKey` | — | Read one setting by key. |
 | GET | `/api/setting/listBySettingKey` | `settingKeyArray=a,b,c` | 202 if none supplied or found. |
-| PATCH | `/api/setting/updateBySettingKey/:settingKey?` | `{ settingValue }` | 202 when key/value missing (note: falsy values are rejected by the guard). |
+| PATCH | `/api/setting/updateBySettingKey/:settingKey?` | `{ settingValue }` | 202 when key is missing or `!settingValue`; note `false`, `0`, `''`, `null`, and `undefined` are rejected. |
 | PATCH | `/api/setting/upload/:settingKey?` | multipart `file` | Uploads an image, writes its path to `settingValue`. |
-| PATCH | `/api/setting/updateManySetting` | `{ settings: [{settingKey, settingValue}, ...] }` | Bulk `updateOne`; 202 on malformed/empty input. |
+| PATCH | `/api/setting/updateManySetting` | `{ settings: [{settingKey, settingValue}, ...] }` | Bulk `updateOne`; 202 on malformed/empty input. Falsy `settingValue`s are allowed, but success checks `result.nMatched` rather than current `matchedCount`, so verify persistence (a 404 can follow a successful write). |
 
 There is no `DELETE /api/setting/...` route (it is commented out in the router).
 
@@ -127,9 +127,9 @@ For `<entity>` ∈ `{client, invoice, payment}`:
 | GET | `/api/<entity>/list` | `page`, `items`, `sortBy`, `sortValue`, `q`, `fields`, `filter`, `equal` | Paginated; `skip = page*items - items`; defaults `page=1`, `items=10`, `sortBy=enabled`, `sortValue=-1`; 203 when empty. |
 | GET | `/api/<entity>/listAll` | `sort=asc\|desc`, `enabled` | All non-removed docs sorted by `created`; 203 when empty. |
 | GET | `/api/<entity>/filter` | `filter=<field>`, `equal=<value>` | 403 if either param missing. |
-| GET | `/api/<entity>/summary` | `filter`, `equal` | `{ countFilter, countAllDocs }`. |
+| GET | `/api/<entity>/summary` | entity-specific (`type=week\|month\|year` on custom client/invoice/payment summaries; `filter`, `equal` on generic) | **Generic returns `{countFilter,countAllDocs}` but is broken; current `client`, `invoice`, `payment` override it.** Invoice returns `$facet` aggregation, payment returns `{count,total}`, client returns `{new,active}`. |
 | POST | `/api/invoice/mail` | JSON | In this snapshot returns a premium-upgrade stub; sends no email. |
-| POST | `/api/payment/mail` | JSON | Mail handler registered by the generator for `payment`. |
+| POST | `/api/payment/mail` | JSON | Mail handler registered by the generator; in this snapshot returns the same premium-upgrade stub and sends no email. |
 | POST | `/api/quote/mail` | — | Registered only if a `Quote` model exists. |
 | GET | `/api/quote/convert/:id` | — | Registered only if a `Quote` model exists. |
 
@@ -152,12 +152,10 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 
 `POST /api/invoice/create` and `PATCH /api/invoice/update/:id` use Joi validation and server-side totals:
 
-- Requires `client, number, year, status, date, expiredDate, items[], taxRate` (and for items: `itemName, quantity, price, total`).
-- Recomputes each `item.total = quantity * price`, `subTotal`, `taxTotal = subTotal * taxRate/100`, `total = subTotal + taxTotal`.
-- Sets `paymentStatus` to `paid` when `total - discount === 0`, else `unpaid`.
-- Injects `createdBy` from the authenticated owner on create.
-- Increments the `last_invoice_number` setting.
-- Assigns `pdf: invoice-<id>.pdf` to the saved document.
+- Requires `client, number, year, status, date, expiredDate, items[], taxRate` (and for items: `itemName, quantity, price, total`). **Create allows `items:[]`; update rejects it.**
+- Recomputes each `item.total = quantity * price`, `subTotal`, `taxTotal = subTotal * taxRate/100`, `total = subTotal + taxTotal`. `discount` is separate and is not subtracted from `total`.
+- **Create:** `paymentStatus=paid` when `total-discount===0`, otherwise `unpaid`; injects `createdBy`; increments `last_invoice_number` without awaiting it; assigns `pdf`. **Update:** `paid` when `total-discount===credit`, `partially` when `credit>0`, otherwise `unpaid`; does not inject `createdBy` or increment `last_invoice_number`; reassigns `pdf`.
+- Update preserves `credit` from the stored invoice and **deletes `currency` from incoming update body**.
 
 ---
 
