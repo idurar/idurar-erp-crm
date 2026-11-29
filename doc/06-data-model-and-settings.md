@@ -30,7 +30,7 @@ How data is shaped, numbered, formatted, and soft-deleted. All schemas live in `
 | `created`, `updated` | Date | |
 | plugin | `mongoose-autopopulate` | |
 
-Frontend page: `pages/Customer/index.jsx` uses entity `client` (name mismatch is intentional in this snapshot).
+Frontend page: `pages/Customer/index.tsx` uses entity `client` (name mismatch is intentional in this snapshot).
 
 ### 2.2 `Invoice` — `appModels/Invoice.ts`
 
@@ -108,7 +108,7 @@ Custom create/update/delete keep the invoice in sync: `$push`/`$pull` the paymen
 
 `photo` stores an img402 free-API public CDN URL (e.g. `https://i.img402.dev/<id>.png`) uploaded via the admin profile page; nothing is written to local disk.
 
-No `Role`/`Permission` collection; no multi-user UI. `frontend/src/forms/AdminForm.jsx` still lists older roles (`admin`, `manager`, `employee`, `create_only`, `read_only`) but is unused.
+No `Role`/`Permission` collection; no multi-user UI. `frontend/src/forms/AdminForm.tsx` still lists older roles (`admin`, `manager`, `employee`, `create_only`, `read_only`) but is unused.
 
 ### 3.2 `AdminPassword`
 
@@ -237,7 +237,7 @@ const { dateFormat } = useDate({ settings }); // "DD/MM/YYYY"
 
 ### Frontend
 
-`frontend/src/settings/useMoney.jsx` mirrors this via Redux selectors (with `localStorage.settings` fallback), adding `moneyRowFormatter` and `currencyFormat`. `useDate.jsx` falls back to `'DD/MM/YYYY'`. `utils/calculate.js` mirrors the arithmetic helpers.
+`frontend/src/settings/useMoney.ts` mirrors this via Redux selectors (with `localStorage.settings` fallback), adding `moneyRowFormatter` and `currencyFormat`. `useDate.ts` falls back to `'DD/MM/YYYY'`. `utils/calculate.ts` mirrors the arithmetic helpers.
 
 **Rule:** never hand-format money with `Number.toFixed()` in new code; use these helpers so setting changes apply everywhere.
 

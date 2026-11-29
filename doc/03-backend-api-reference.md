@@ -10,9 +10,9 @@ Reference for the HTTP surface exposed by `backend/src/app.ts`. Base URL in deve
 
 | Environment | API base | Source |
 | --- | --- | --- |
-| Local dev (default) | `http://localhost:8888/api/` | `frontend/src/config/serverApiConfig.js` |
+| Local dev (default) | `http://localhost:8888/api/` | `frontend/src/config/serverApiConfig.ts` |
 | Prod / `VITE_DEV_REMOTE=remote` | `VITE_BACKEND_SERVER + 'api/'` | must end with `/` |
-| Vite dev proxy | `/api` → `http://localhost:8888/` | `frontend/vite.config.js` (the SPA normally calls the absolute URL, so the proxy is a fallback) |
+| Vite dev proxy | `/api` → `http://localhost:8888/` | `frontend/vite.config.ts` (the SPA normally calls the absolute URL, so the proxy is a fallback) |
 
 ### Authentication
 
@@ -181,7 +181,7 @@ Expected PDF filename pattern: `<entity>-<documentId>.pdf`, e.g. `invoice-65f1a2
 
 ## 6. Frontend request layer mapping
 
-`frontend/src/request/request.js` maps UI calls to these endpoints:
+`frontend/src/request/request.ts` maps UI calls to these endpoints:
 
 | Frontend call | HTTP |
 | --- | --- |
@@ -200,7 +200,7 @@ Expected PDF filename pattern: `<entity>-<documentId>.pdf`, e.g. `invoice-65f1a2
 | `request.upload({entity, id, jsonData})` | PATCH `<entity>/upload/<id>` (used for `setting/upload/:settingKey`) |
 | `request.patch({entity, jsonData})` | PATCH `<entity>` as given, e.g. `setting/updateBySettingKey/<key>` |
 
-On non-2xx responses, `errorHandler.js` shows an Ant Design notification, and clears auth state on `jwtExpired` or `JsonWebTokenError`.
+On non-2xx responses, `errorHandlers.ts` shows an Ant Design notification, and clears auth state on `jwtExpired` or `JsonWebTokenError`.
 
 ---
 

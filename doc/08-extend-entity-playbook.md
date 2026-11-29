@@ -47,11 +47,11 @@ module.exports = mongoose.model('Project', schema);
 
 Conventions to follow:
 
-- Filename is the API contract: `Project.js` → model `Project`, entity `/project`, controller `projectController`.
-- Multiword names are lowercased without separators: `SalesOrder.js` → `/salesorder`.
+- Filename is the API contract: `Project.ts` → model `Project`, entity `/project`, controller `projectController`.
+- Multiword names are lowercased without separators: `SalesOrder.ts` → `/salesorder`.
 - Include `removed`; include `enabled` if you want `?enabled=` filtering; include `createdBy` for owner attribution.
 - Add `mongoose-autopopulate` if you rely on `.populate()` with no arguments.
-- Do not put helper modules under `src/models/` — every `.js` file there is `require`d at boot.
+- Do not put helper modules under `src/models/` — every `.ts` file there is `require`d at boot.
 
 ### Step 2 — Restart the backend
 

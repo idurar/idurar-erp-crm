@@ -10,11 +10,11 @@ This document records defects and boundary conditions in this repository snapsho
 
 ### 1.1 Frontend cannot boot: undefined route components
 
-`frontend/src/router/routes.jsx` references `Quote`, `QuoteCreate`, `QuoteRead`, `QuoteUpdate`, `PaymentMode`, and `Taxes` without declaring them. JSX evaluates those identifiers when the module loads, so the browser throws a `ReferenceError` before React renders. `npm run build` may still succeed because Vite does not execute the module at build time.
+`frontend/src/router/routes.tsx` references `Quote`, `QuoteCreate`, `QuoteRead`, `QuoteUpdate`, `PaymentMode`, and `Taxes` without declaring them. JSX evaluates those identifiers when the module loads, so the browser throws a `ReferenceError` before React renders. `npm run build` may still succeed because Vite does not execute the module at build time.
 
 **Fix options**
 
-1. **Working workaround:** remove the `/quote*`, `/payment/mode`, and `/taxes` route objects until real pages exist. Also remove or hide the corresponding sidebar links in `frontend/src/apps/Navigation/NavigationContainer.jsx`.
+1. **Working workaround:** remove the `/quote*`, `/payment/mode`, and `/taxes` route objects until real pages exist. Also remove or hide the corresponding sidebar links in `frontend/src/apps/Navigation/NavigationContainer.tsx`.
 2. **Placeholder fix:** map them to an existing page temporarily:
 
 ```jsx
@@ -52,7 +52,7 @@ const Taxes = Quote;
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| Blank screen; console shows `Quote is not defined` or similar | Undefined identifiers in `routes.jsx` (§1.1) | Remove/stub the quote, payment-mode, and taxes routes; restart Vite. |
+| Blank screen; console shows `Quote is not defined` or similar | Undefined identifiers in `routes.tsx` (§1.1) | Remove/stub the quote, payment-mode, and taxes routes; restart Vite. |
 | `Cannot find module '../models/appModels/PaymentMode'` during setup/reset | Missing models (§1.2/1.3) | Remove those setup blocks or add the models; use a scratch DB. |
 | `Cannot find module './src/setup/upgrade.js'` | Broken `upgrade` script (§1.4) | Replace/remove script; write an explicit migration if needed. |
 | Other `/api` calls return `503` with `setupRequired:true` | `DATABASE` env var is not set | Set `DATABASE` (and `JWT_SECRET`) in the environment, restart. |
@@ -65,8 +65,8 @@ const Taxes = Quote;
 | `POST /api/resetpassword` with unknown `userId` returns `500` | `resetPassword.ts` reads `user.enabled` before checking `!user`; it also checks `!databasePassword || !user` too late | Check `user` and `databasePassword` before `user.enabled` or token comparison. |
 | Reset-email link points to `cloud.idurarapp.com` | `backend/src/settings/useAppSettings.ts` hardcodes the base URL | Change it to your deployment origin; also set `RESEND_API`. |
 | Settings value `false`, `0`, or `''` will not save | `updateBySettingKey` rejects falsy values with `if (!settingValue)` | Fix the guard (§3.3) or use `PATCH /api/setting/updateManySetting`. On `updateManySetting`, verify persisted value because `nMatched`/`matchedCount` handling can still produce 404 after a successful write. |
-| Labels appear as Title Case instead of dictionary text | `useLanguage.jsx` has the dictionary lookup commented out | Re-enable translation lookup (§3.2) or accept the fallback. Backend PDF language is also hardcoded to `en_us`. |
-| `/` shows the invoice list, not a dashboard | `DashboardModule` exists but `routes.jsx` maps `/` to `Invoice` | Route `/` to `DashboardModule/index.jsx` if desired. |
+| Labels appear as Title Case instead of dictionary text | `useLanguage.ts` has the dictionary lookup commented out | Re-enable translation lookup (§3.2) or accept the fallback. Backend PDF language is also hardcoded to `en_us`. |
+| `/` shows the invoice list, not a dashboard | `DashboardModule` exists but `routes.tsx` maps `/` to `Invoice` | Route `/` to `DashboardModule/index.tsx` if desired. |
 | Quote/sidebar links crash or 404 | Route components missing; no `Quote` model/controller | Remove links or implement the feature end-to-end. |
 | PDF download returns `Model 'X' does not exist` | Model was not registered; backend started from wrong cwd; model truly absent | Start from `backend/`; confirm `mongoose.models`; add model + `src/pdf/<Model>.pug` + `pugFiles` entry. |
 | PDF generation fails with `ENOENT` writing output | `src/public/download/<entity>/` does not exist; no directory is created | `mkdir -p backend/src/public/download/invoice backend/src/public/download/payment` (and `offer`/`quote` for those types), or add `fs.mkdirSync(..., {recursive:true})`. |
@@ -84,7 +84,7 @@ const Taxes = Quote;
 | `npm run production` appears to do nothing | Script only sets `NODE_ENV=production` and exits | Start with `npm start` or your process manager. |
 | Password reset accepts a very short password via API | `resetPassword.ts` only requires nonempty `password`; UI enforces min 8 | Add `Joi.string().min(8).required()`. |
 | `npm run setup` prints an error but CI continues | `setup.ts` catches all errors, logs them, then calls `process.exit()` with status 0; it is not idempotent | Fail explicitly with `process.exitCode=1`, make setup transactional/idempotent, and never rely on partial setup. |
-| ESLint/build warnings about engines | Local Node/npm differ from `20.9.0` / `10.2.4` | Use the declared versions; `npm ci` from each package directory. |
+| ESLint/build warnings about engines | Local Node/npm differ from backend `20.9.0`/`10.2.4` or frontend `22.12.0`/`11.20.0` | Use the declared versions; `npm ci` from each package directory. |
 | Nothing happens when a new model is added | Backend not restarted or started from repo root | Restart from `backend/` so glob discovery runs. |
 
 ---
@@ -95,11 +95,11 @@ These are minimal fixes for local development. Test on a scratch database and co
 
 ### 3.1 Make the frontend boot
 
-Remove the dead route objects from `frontend/src/router/routes.jsx`, or map them to `NotFound` as shown in §1.1. Then hard-reload and confirm the console has no `ReferenceError`.
+Remove the dead route objects from `frontend/src/router/routes.tsx`, or map them to `NotFound` as shown in §1.1. Then hard-reload and confirm the console has no `ReferenceError`.
 
 ### 3.2 Restore exact translations
 
-`frontend/src/locale/useLanguage.jsx` currently builds Title Case labels from the key and stores them in `localStorage.lang`. Replace the disabled lookup with a real one:
+`frontend/src/locale/useLanguage.ts` currently builds Title Case labels from the key and stores them in `localStorage.lang`. Replace the disabled lookup with a real one:
 
 ```jsx
 import lang from './translation/translation';
@@ -237,7 +237,7 @@ npm run dev
 
 In browser DevTools:
 
-- **Console:** look for `ReferenceError` from `routes.jsx`, missing module errors, or CORS blocks.
+- **Console:** look for `ReferenceError` from `routes.tsx`, missing module errors, or CORS blocks.
 - **Network:** confirm `GET /api/...` carries `Authorization: Bearer ...` and that `VITE_BACKEND_SERVER`-derived URLs are correct.
 - **Application → Local Storage:** inspect `auth` and `settings`; stale settings can mask fixes. Clear them and reload when testing.
 
@@ -308,7 +308,7 @@ Minimum valuable coverage:
    - soft-deleted documents are not downloadable after the fix;
    - missing model/id returns 404/400 rather than 500.
 6. **Frontend boot**
-   - app renders with no `ReferenceError` from `routes.jsx`;
+   - app renders with no `ReferenceError` from `routes.tsx`;
    - every sidebar link resolves to a defined route;
    - `translate()` returns dictionary copy after the lookup fix.
 7. **Deployment smoke**

@@ -9,8 +9,8 @@ This file is the project instruction set for AI assistants (Claude Code and simi
 - **Product:** IDURAR ERP/CRM v4.1.0, single-tenant, single-admin (the business owner).
 - **Shape:** one owner, one company, one MongoDB database. No tenants, no staff roles, no branch ACL in the access layer. `Admin.role` enum contains only `'owner'`.
 - **Stack:**
-  - Backend: Node 20, Express 4, Mongoose 8, Joi, JWT + bcryptjs, Pug + `html-pdf`, multer/express-fileupload. `@` alias → `src`.
-  - Frontend: React 19, Vite 5, Ant Design 6, Redux Toolkit, React Router 6, TypeScript 5 (strict typecheck, `noEmit`).
+  - Backend: Node 20, **Express 5**, Mongoose 8, Joi, JWT + bcryptjs, Pug + `html-pdf`, multer/express-fileupload. `@` alias → `src`.
+  - Frontend: **React 19**, Vite **8**, Ant Design 6, Redux Toolkit, React Router 6, TypeScript 5 (strict typecheck, `noEmit`).
 - **Ports:** SPA `:3000`, API `:8888`.
 - **Default login (setup):** `admin@admin.com` / `admin123` (CLI setup) or the credentials you entered in the setup wizard — change immediately; demo guard blocks password change while email is the default. See `doc/00-first-time-setup.md`.
 - **Trust boundary:** only `/api/login`, `/api/forgetpassword`, `/api/resetpassword`, `/public/*`, `/download/*` are unauthenticated. Everything else under `/api` goes through `isValidAuthToken`.
@@ -47,7 +47,7 @@ npm run lint
 
 **Env precedence:** backend loads `.env` first, then `.env.local` (dotenv does not overwrite), so `.env` wins on duplicate keys; `.env.local` only fills missing keys. Frontend uses Vite build-time `VITE_*` vars.
 
-**Node version:** exits if major < 20.
+**Node version:** backend exits if Node major < 20 (`backend/src/server.ts`); frontend engines declare Node 22. Run from `backend/` for the API and `frontend/` for the SPA.
 
 **Runtime alias:** `backend/src/registerAliases.ts` maps `@` to `src/` in dev and `dist/` in the built app; TypeScript `paths` are compile-time only. Keep CommonJS `require`/`module.exports` at runtime boundaries (model discovery, controller factories, alias bootstraps).
 
@@ -104,7 +104,7 @@ frontend/src/
 `POST /widget/create`, `GET /widget/read/:id`, `PATCH /widget/update/:id`, `DELETE /widget/delete/:id`, `GET /widget/search`, `GET /widget/list`, `GET /widget/listAll`, `GET /widget/filter`, `GET /widget/summary`.
 Conditionally adds `POST /widget/mail` (invoice|quote|payment) and `GET /widget/convert/:id` (quote).
 
-**Filename is the API contract.** Multiword names are lowercased without separators: `SalesOrder.js` → `/salesorder`. Renaming a model file silently changes the public API and breaks frontend `entity` strings.
+**Filename is the API contract.** Multiword names are lowercased without separators: `SalesOrder.ts` → `/salesorder`. Renaming a model file silently changes the public API and breaks frontend `entity` strings.
 
 ### 3.2 Controller resolution (backend)
 `backend/src/controllers/appControllers/index.ts` globs directories under `src/controllers/appControllers/*/**/`. Custom controller dir names must equal `<entity>Controller` (e.g. `projectController`). For entries without a custom controller it calls `createCRUDController(modelName)`.
@@ -134,7 +134,7 @@ Rules: keep the full method set (start from `createCRUDController`), filter `rem
 - **Server-side money math:** invoice totals are recalculated on create/update; never trust client totals. Use `helpers.calculate`.
 - **`createdBy`** on `Client`, `Invoice`, `Payment` points at the owner (audit/attribution, not row-level ACL).
 - **Autopopulate:** add `mongoose-autopopulate` plugin if you rely on `.populate()` with no args.
-- **Do not put helper modules under `src/models/`** — every `.js` there is `require`d at boot by the glob.
+- **Do not put helper modules under `src/models/`** — every `.ts` there is `require`d at boot by the glob.
 - **Do not edit `appApi.ts` for standard entities** — routes are generated.
 - **Settings keys:** env vars `UPPER_SNAKE_CASE`; MongoDB setting keys `lower_snake_case`.
 - **Entity vs Model naming:** docs use "entity" = lowercase URL token from model filename; "Model" = capitalized Mongoose name.

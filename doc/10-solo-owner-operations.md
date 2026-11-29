@@ -27,7 +27,7 @@ npm run dev       # SPA on http://localhost:3000
 
 **Snapshot caveat:** `npm run setup` and `npm run reset` require `PaymentMode` and `Taxes` models that are not present in this checkout, and `npm run upgrade` points to a missing script. See `12` for the safe fix. Do not point setup at a production database until you have verified it works on a scratch database.
 
-Default login after a successful setup: `admin@admin.com` / `admin123`. **Change it immediately.** Snapshot caveat: password changes are rejected while email remains `admin@admin.com`; first change email in the profile, use `/api/resetpassword`, or edit `AdminPassword`, then remove the demo guard. Also clear `loggedSessions` or rotate `JWT_SECRET` to invalidate old tokens. Remove hard-coded demo values from `frontend/src/pages/Login.jsx` and placeholders in `frontend/src/forms/LoginForm.jsx`.
+Default login after a successful setup: `admin@admin.com` / `admin123`. **Change it immediately.** Snapshot caveat: password changes are rejected while email remains `admin@admin.com`; first change email in the profile, use `/api/resetpassword`, or edit `AdminPassword`, then remove the demo guard. Also clear `loggedSessions` or rotate `JWT_SECRET` to invalidate old tokens. Remove hard-coded demo values from `frontend/src/pages/Login.tsx` and placeholders in `frontend/src/forms/LoginForm.tsx`.
 
 ---
 

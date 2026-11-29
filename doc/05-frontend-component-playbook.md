@@ -116,7 +116,7 @@ Keys consumed by the generic engine (all optional except `entity`):
 
 ## 5. Recipe: add a simple CRUD page (generic engine)
 
-Example entity: `Project` (backend model `Project.js`, entity `project`).
+Example entity: `Project` (backend model `Project.ts`, entity `project`).
 
 1. **Backend:** add the model with `removed`, `enabled`, `name`, `createdBy`, `created`, `updated`; restart (see [08-extend-entity-playbook.md](./08-extend-entity-playbook.md)).
 2. **`frontend/src/pages/Project/config.ts`**:

@@ -178,8 +178,8 @@ Example response when configured but MongoDB unreachable:
 | Default settings | MongoDB `Setting` collection (seeded from `backend/src/setup/defaultSettings/*.json`) |
 | Setup code | `backend/src/setup/setup.ts` (CLI), `backend/src/setup/installer.ts` (shared logic), `backend/src/setup/reset.ts` (CLI reset) |
 | Setup HTTP API | `backend/src/controllers/coreControllers/setup.ts` (`GET /api/setup/status`, `POST /api/setup`) |
-| Frontend wizard | `frontend/src/pages/Setup.jsx` |
-| Frontend boot check | `frontend/src/apps/IdurarOs.jsx` |
+| Frontend wizard | `frontend/src/pages/Setup.tsx` |
+| Frontend boot check | `frontend/src/apps/IdurarOs.tsx` |
 
 ### Settings seed files
 

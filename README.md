@@ -112,8 +112,8 @@ flowchart LR
   api --> ai[OpenAI - optional]
 ```
 
-- Frontend: React 18, Vite 5, Ant Design 5, Redux Toolkit + `combineReducers`, React Router 6, TypeScript 5 (strict typecheck via `npm run typecheck`, `npm test` for characterization tests).
-- Backend: TypeScript on Node 20 (strict typecheck, CommonJS build to `dist/`), Express 4, Mongoose 8, Joi validation, JWT + bcryptjs, multer/express-fileupload, Pug + `html-pdf`. Run `npm run dev` for `src/` via `tsx watch`, or `npm run build && npm start` for the compiled app.
+- Frontend: React 19 + ReactDOM 19, Vite 8, Ant Design 6, Redux Toolkit + `combineReducers`, React Router 6, TypeScript 5 (strict typecheck via `npm run typecheck`, `npm test` for characterization tests).
+- Backend: TypeScript on Node 20 (strict typecheck, CommonJS build to `dist/`), **Express 5**, Mongoose 8, Joi validation, JWT + bcryptjs, multer/express-fileupload, Pug + `html-pdf`. Run `npm run dev` for `src/` via `tsx watch`, or `npm run build && npm start` for the compiled app.
 - Persistence: MongoDB is the source of truth for business documents and settings. The frontend mirrors settings and auth state in `localStorage`.
 
 ### Reading the code: the three "engines"
@@ -146,7 +146,7 @@ When you change a convention, update the matching doc in the same commit:
 | --- | --- |
 | `models/utils/index.ts`, model filenames, route patterns | `01`, `02`, `03`, `08` |
 | `createCRUDController/*`, response envelope, status codes | `02`, `03` |
-| `router/routes.jsx`, `CrudModule`, `DynamicForm`, Redux slices | `04`, `05`, `08` |
+| `router/routes.tsx`, `CrudModule`, `DynamicForm`, Redux slices | `04`, `05`, `08` |
 | Mongoose schemas, default settings JSON | `06` |
 | Auth/session/token handling | `07` |
 | Setup/reset/env/deploy scripts | `10`, `11`, `12` |

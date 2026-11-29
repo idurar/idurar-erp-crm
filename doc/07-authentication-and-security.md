@@ -18,7 +18,7 @@ flowchart LR
 - `Admin.role` enum is exactly `['owner']`; setup creates one enabled admin (`admin@admin.com`, password `admin123`).
 - `Admin.enabled` defaults to `false`; login rejects disabled accounts with 409.
 - `AdminPassword.user` is unique; `loggedSessions` is a whitelist of issued JWTs.
-- Only the frontend login page pre-fills the demo credentials (`frontend/src/pages/Login.jsx`); remove that after first login.
+- Only the frontend login page pre-fills the demo credentials (`frontend/src/pages/Login.tsx`); remove that after first login.
 
 ---
 
@@ -35,7 +35,7 @@ flowchart LR
 7. Pushes token into `loggedSessions`.
 8. Returns `{_id,name,surname,role,email,photo,token,maxAge}`.
 
-The frontend stores this under `localStorage.auth` (`redux/auth/actions.js`) and attaches `Authorization: Bearer <token>` on every request via `request/request.js`.
+The frontend stores this under `localStorage.auth` (`redux/auth/actions.ts`) and attaches `Authorization: Bearer <token>` on every request via `request/request.ts`.
 
 ### 2.2 Request authorization (`isValidAuthToken`)
 
@@ -54,7 +54,7 @@ if (!userPassword.loggedSessions.includes(token)) return 401 { jwtExpired:true }
 req.admin = user; next(); // actual code sets req[userModel.toLowerCase()], i.e. req.admin
 ```
 
-All 401 cases carry `jwtExpired:true`. **Invalid/expired JWTs are not returned as 401 in this snapshot:** `jwt.verify` throws and the catch returns 500, still with `jwtExpired:true`. A missing `AdminPassword` can also become 500. The frontend's `errorHandler.js` clears `auth`/`isLogout` and redirects to `/logout` whenever it sees `jwtExpired`, regardless of HTTP status.
+All 401 cases carry `jwtExpired:true`. **Invalid/expired JWTs are not returned as 401 in this snapshot:** `jwt.verify` throws and the catch returns 500, still with `jwtExpired:true`. A missing `AdminPassword` can also become 500. The frontend's `errorHandler.ts` clears `auth`/`isLogout` and redirects to `/logout` whenever it sees `jwtExpired`, regardless of HTTP status.
 
 ### 2.3 Logout (`POST /api/logout`)
 
@@ -101,7 +101,7 @@ The public file route decodes each path segment separately before joining, which
 
 - [ ] Replace the committed `JWT_SECRET = "your_private_jwt_secret_key"` with a long random value (e.g. `openssl rand -hex 32`) in `.env.local` or deploy secrets. Note dotenv precedence: `.env` wins for duplicate keys, so remove the placeholder from `.env` or set the secret only there.
 - [ ] Change `admin@admin.com` / `admin123` immediately after successful setup. **Snapshot issue:** password change is rejected while the email remains `admin@admin.com`; first change email via `/api/admin/profile/update`, use `/api/resetpassword`, or edit `AdminPassword` directly, then remove the demo guard in code.
-- [ ] Remove hard-coded demo values (`initialValues.email/password`, `remember:true`) from `frontend/src/pages/Login.jsx`, demo placeholders in `frontend/src/forms/LoginForm.jsx`, and any setup/diagnostic examples.
+- [ ] Remove hard-coded demo values (`initialValues.email/password`, `remember:true`) from `frontend/src/pages/Login.tsx`, demo placeholders in `frontend/src/forms/LoginForm.tsx`, and any setup/diagnostic examples.
 - [ ] Set `RESEND_API` and a real `from` address; `useAppSettings()` currently hardcodes the reset-link base URL — change it to your domain.
 - [ ] Keep `loggedSessions` bounded: log out unused devices; consider pruning old tokens on login.
 
@@ -123,8 +123,8 @@ The public file route decodes each path segment separately before joining, which
 ### 5.4 Frontend
 
 - [ ] Treat `localStorage.auth` as sensitive: clear on logout (already done), avoid logging tokens, prefer `httpOnly` cookies if you change the auth transport.
-- [ ] Remove `console.log` statements and the customization banner comments from `IdurarOs.jsx`, `store.js`, `auth.service.js`, `request/errorHandler.js`, and `HeaderContainer.jsx`.
-- [ ] If you add staff accounts, implement route guards in `AppRouter.jsx` **and** server-side middleware; UI-only hiding is not security.
+- [ ] Remove `console.log` statements and the customization banner comments from `IdurarOs.tsx`, `store.ts`, `auth.service.ts`, `request/errorHandler.ts`, and `HeaderContainer.tsx`.
+- [ ] If you add staff accounts, implement route guards in `AppRouter.tsx` **and** server-side middleware; UI-only hiding is not security.
 
 ---
 
@@ -136,7 +136,7 @@ If the solo-owner model no longer fits, the minimum coherent change set is:
 2. Add an authorization middleware after `isValidAuthToken` that checks `req.admin.role` against route metadata.
 3. Apply it to `coreApiRouter`, `erpApiRouter`, and each custom route in `appApi.ts`.
 4. Add tenant/company keys to business schemas and scope every query (including downloads) if accounts must be isolated.
-5. Add UI: restore/expand `pages/Admin`, `AdminForm.jsx`, guard `NavigationContainer.jsx` menu items and `DataTable` action menus.
+5. Add UI: restore/expand `pages/Admin`, `AdminForm.tsx`, guard `NavigationContainer.tsx` menu items and `DataTable` action menus.
 6. Rework `AdminPassword.loggedSessions` semantics if sessions are per-user (it already is per-user; logout removes only the presented token for `req.admin`).
 7. Update this document and [01-architecture.md](./01-architecture.md) — the "single owner" guarantee would no longer hold.
 

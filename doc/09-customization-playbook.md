@@ -12,11 +12,11 @@ The app is not a configurable white-label platform; branding is spread across se
 | --- | --- | --- |
 | Company name, address, tax IDs, bank | `Setting` rows in `company_settings` (seed: `backend/src/setup/defaultSettings/companySettings.json`) | Edit via `/settings` → Company Settings; persists to MongoDB. |
 | Logo / icon in documents | `company_logo`, `company_icon` settings | Upload via `/settings` → Company Logo; image is uploaded to img402 free API (`POST https://img402.dev/api/free`, 1MB max, PNG/JPEG/GIF/WebP) and the public CDN URL is stored as `settingValue` (e.g. `https://i.img402.dev/<id>.png`). No local disk storage is used; free images ≤1MB are permanent, 1–10MB last 30 days. |
-| Logo in SPA | `frontend/src/style/images/logo.svg`, `logo-text.svg`, `logo-icon.svg`, `logo*.png` | Replace assets (keep filenames) or change imports in `Navigation/NavigationContainer.jsx`, auth layout, About page. |
-| Primary color / radius | `frontend/src/locale/Localization.jsx` | AntD `ConfigProvider` tokens: `colorPrimary`, `colorLink`, `borderRadius`. |
+| Logo in SPA | `frontend/src/style/images/logo.svg`, `logo-text.svg`, `logo-icon.svg`, `logo*.png` | Replace assets (keep filenames) or change imports in `Navigation/NavigationContainer.tsx`, auth layout, About page. |
+| Primary color / radius | `frontend/src/locale/Localization.tsx` | AntD `ConfigProvider` tokens: `colorPrimary`, `colorLink`, `borderRadius`. |
 | Global CSS | `frontend/src/style/app.css` + `style/partials/*.css` | Override utility classes; note some hard-coded hex colors in components. |
 | PDF accent color | `backend/src/pdf/Invoice.pug` (and Offer/Quote/Payment) | Replace `#52008c` etc. |
-| Customization banners | `IdurarOs.jsx`, `redux/store.js`, `auth/auth.service.js`, `request/request.js`, `HeaderContainer.jsx` | Remove console messages / comments before shipping. |
+| Customization banners | `IdurarOs.tsx`, `redux/store.ts`, `auth/auth.service.ts`, `request/request.ts`, `HeaderContainer.tsx` | Remove console messages / comments before shipping. |
 | Legal / license | root `LICENSE` (AGPL-3.0), `README.md` | `backend/package.json` says "Fair-code License" — reconcile if you redistribute. |
 
 **Verification:** reload SPA, check sidebar/auth logos, open Settings and save a company change, download an invoice PDF, inspect logo and colors.
@@ -50,7 +50,7 @@ Current reality (see [04-frontend-development.md](./04-frontend-development.md) 
 
 To get exact, editable copy:
 
-1. Uncomment the lookup in `frontend/src/locale/useLanguage.jsx`:
+1. Uncomment the lookup in `frontend/src/locale/useLanguage.ts`:
 
 ```js
 import lang from './translation/translation'; // map of language code → dictionary
@@ -60,7 +60,7 @@ if (dict[lowerCaseKey]) return dict[lowerCaseKey];
 
 2. Add keys to `frontend/src/locale/translation/en_us.ts`.
 3. Add matching keys to `backend/src/locale/translation/en_us.ts` for PDF/email strings.
-4. For a second language: add a translation file, register it in `translation.js`, `coreTranslation.js`, `antdLocale.js`, wire selection in `IdurarOs.jsx`/`ErpApp.jsx` boot, and update `backend/src/locale/useLanguage.ts` to honour `idurar_app_language`.
+4. For a second language: add a translation file, register it in `translation.ts`, `coreTranslation.ts`, `antdLocale.ts`, wire selection in `IdurarOs.tsx`/`ErpApp.tsx` boot, and update `backend/src/locale/useLanguage.ts` to honour `idurar_app_language`.
 
 **Verification:** change a dictionary entry, hard-reload, confirm the exact string appears in both UI and PDF.
 
@@ -95,12 +95,12 @@ Counters live in `finance_settings` (`last_invoice_number`, etc.). Invoice creat
 
 | Goal | Where to change |
 | --- | --- |
-| Add an invoice status | `Invoice.status` enum in schema, Joi schema, frontend status options/colors (`utils/statusTagColor.js`, invoice form), translations, PDF display. |
+| Add an invoice status | `Invoice.status` enum in schema, Joi schema, frontend status options/colors (`utils/statusTagColor.ts`, invoice form), translations, PDF display. |
 | Change payment-status rules | `invoiceController/create.ts` and `update.ts`, `paymentController/create.ts`/`update.ts`/`remove.ts` (credit calculations), frontend display. |
-| Add a custom field to a form/table | `backend/src/models/appModels/<Entity>.ts` + frontend `pages/<Entity>/config.js` `fields` map. `DynamicForm` and `dataForTable` pick it up automatically. |
+| Add a custom field to a form/table | `backend/src/models/appModels/<Entity>.ts` + frontend `pages/<Entity>/config.ts` `fields` map. `DynamicForm` and `dataForTable` pick it up automatically. |
 | Add a calculated field | Backend controller computes it before save; use `helpers.calculate`; expose in `fields` with `disableForForm`. |
 | Add a workflow action (approve, archive) | Custom controller method + route in `appApi.ts` + frontend `DataTable` `extra` menu item (ERP engine) or a new button in `CrudModule`. |
-| Change dashboard KPIs | `modules/DashboardModule/*` (currently unrouted); to enable, route `/` to it in `router/routes.jsx`. It uses `request.summary` and antd `Progress`/`Statistic` (no chart library installed). |
+| Change dashboard KPIs | `modules/DashboardModule/*` (currently unrouted); to enable, route `/` to it in `router/routes.tsx`. It uses `request.summary` and antd `Progress`/`Statistic` (no chart library installed). |
 | Add recurring billing | `Invoice.recurring` exists but no scheduler. Add a worker/cron outside this single-process app; do not use `setInterval` inside request handlers. |
 
 ---
@@ -142,13 +142,13 @@ See [11-deployment-operations.md](./11-deployment-operations.md).
 
 | Change | Backend files | Frontend files | Docs to update |
 | --- | --- | --- | --- |
-| Rebrand SPA | — | `style/images/*`, `Localization.jsx`, `style/partials/*`, components with hex colors | `09` |
+| Rebrand SPA | — | `style/images/*`, `Localization.tsx`, `style/partials/*`, components with hex colors | `09` |
 | Company details | default settings JSON (fresh installs) | Settings pages/forms | `06` |
 | PDF template | `pdf/*.pug`, `pdfController/index.ts` | download URL consumers | `09` |
-| Language | `locale/*`, `settings/useLanguage.ts` | `locale/*`, `useLanguage.jsx`, app boot | `04`, `05`, `09` |
-| New entity | `models/appModels/*`, optional custom controller | `pages/*`, `router/routes.jsx`, navigation | `03`, `06`, `08` |
-| New field type | — | `forms/DynamicForm`, `utils/dataStructure.jsx` | `05` |
-| Role/team support | `Admin`, auth middleware, all routers | `routes.jsx`, navigation, admin pages | `01`, `07` |
+| Language | `locale/*`, `settings/useLanguage.ts` | `locale/*`, `useLanguage.ts`, app boot | `04`, `05`, `09` |
+| New entity | `models/appModels/*`, optional custom controller | `pages/*`, `router/routes.tsx`, navigation | `03`, `06`, `08` |
+| New field type | — | `forms/DynamicForm`, `utils/dataStructure.tsx` | `05` |
+| Role/team support | `Admin`, auth middleware, all routers | `routes.tsx`, navigation, admin pages | `01`, `07` |
 
 ---
 

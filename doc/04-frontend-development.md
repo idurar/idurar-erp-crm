@@ -8,9 +8,9 @@ Implementation-level guide to `frontend/`. Pair with [05-frontend-component-play
 
 | Concern | Choice | Evidence |
 | --- | --- | --- |
-| Framework | React 18 + ReactDOM 18 | `frontend/package.json` |
-| Bundler | Vite 5, `@vitejs/plugin-react` | `frontend/vite.config.ts` |
-| UI | Ant Design 5, `@ant-design/pro-layout` (PageHeader) | components import from `antd` |
+| Framework | React 19 + ReactDOM 19 | `frontend/package.json` |
+| Bundler | Vite 8, `@vitejs/plugin-react` | `frontend/vite.config.ts` |
+| UI | Ant Design 6 | components import from `antd` |
 | State | Redux Toolkit `configureStore` + classic `combineReducers` slices, `reselect` selectors | `frontend/src/redux/` |
 | Routing | React Router 6 (`BrowserRouter`, `useRoutes`, `Routes`) | `RootApp.tsx`, `AppRouter.tsx`, `AuthRouter.tsx` |
 | HTTP | axios with a hand-written wrapper | `frontend/src/request/request.ts` |
