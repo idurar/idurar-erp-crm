@@ -27,7 +27,7 @@
     "express": "^5.3.0",
     "express-fileupload": "^1.4.3",
     "express-rate-limit": "^7.1.5",
-    "glob": "10.3.10",
+    "glob": "14.0.6",
     "html-pdf": "^3.0.1",
     "joi": "^17.11.0",
     "jsonwebtoken": "^9.0.3",
