@@ -1,0 +1,274 @@
+# 06 — Data Model & Settings Reference
+
+How data is shaped, numbered, formatted, and soft-deleted. All schemas live in `backend/src/models/`. Settings are rows in MongoDB, not environment variables.
+
+---
+
+## 1. Conventions shared by all schemas
+
+| Convention | Implementation | Why it matters |
+| --- | --- | --- |
+| Soft delete | `removed: Boolean default false`; generic delete sets `removed:true`; reads filter `removed:false` | Never physically delete unless you intentionally purge. Add the filter to every custom query. |
+| `enabled` | Present on `Client`, `Setting`, `Upload` (default `true`) and `Admin` (default **`false`**) | `GET /listAll?enabled=true` can filter on it. Setup creates an enabled admin explicitly. |
+| Timestamps | `created: Date default Date.now`; app models also `updated: Date default Date.now` | `created` is sorted in `listAll`. `updated` is **not automatically touched** by generic update; custom handlers (and invoice/payment custom updates) must maintain it. `Setting` has no timestamps. |
+| Ownership | `createdBy: ObjectId ref 'Admin'` (optional on `Client`, required on `Invoice`/`Payment`) | Set from `req.admin._id` in custom create handlers; generic create does **not** set it. |
+| Autopopulate | `mongoose-autopopulate` plugin on app models; `autopopulate:true` on selected refs | `.populate()` with no arguments in generic list handlers works because of this plugin. |
+| No tenant key | No `companyId`/`tenantId`/`branchId` in any schema | One database == one business; see [01-architecture.md](./01-architecture.md). |
+
+---
+
+## 2. Business models
+
+### 2.1 `Client` — `appModels/Client.ts`
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `removed`, `enabled` | Boolean | defaults `false` / `true` |
+| `name` | String | **required** |
+| `phone`, `country`, `address`, `email` | String | optional |
+| `createdBy`, `assigned` | ObjectId → `Admin` | attribution / assignment, not access control |
+| `created`, `updated` | Date | |
+| plugin | `mongoose-autopopulate` | |
+
+Frontend page: `pages/Customer/index.tsx` uses entity `client` (name mismatch is intentional in this snapshot).
+
+### 2.2 `Invoice` — `appModels/Invoice.ts`
+
+| Field | Type / enum | Notes |
+| --- | --- | --- |
+| `removed` | Boolean | soft delete |
+| `createdBy` | ObjectId → `Admin` | **required**, set in `invoiceController/create.ts` |
+| `number`, `year` | Number | **required**; number increments `last_invoice_number` setting |
+| `date`, `expiredDate` | Date | **required** |
+| `client` | ObjectId → `Client` | **required**, autopopulate |
+| `items[]` | `{ itemName*, description, quantity*=1, price*, total* }` | `*` = required; totals recomputed server-side |
+| `taxRate`, `subTotal`, `taxTotal`, `total`, `credit`, `discount` | Number | default `0`; money math via `currency.js`. `total = subTotal + taxTotal`; `discount` is **not subtracted from `total`**, but payment/status calculations use `total - discount - credit`. |
+| `currency` | String | uppercase, default `'NA'`, required |
+| `paymentStatus` | enum `unpaid|paid|partially` | default `unpaid` |
+| `status` | enum `draft|pending|sent|refunded|cancelled|on hold` | default `draft` |
+| `recurring` | enum `daily|weekly|monthly|annually|quarter` | field exists; no scheduler implemented |
+| `isOverdue`, `approved` | Boolean | |
+| `converted` | `{ from: quote|offer, offer ref, quote ref }` | refs to models absent in this snapshot |
+| `payment[]` | ObjectId → `Payment` | pushed by payment create |
+| `pdf` | String | filename `invoice-<id>.pdf`; file generated lazily on download |
+| `files[]` | `{id,name,path,description,isPublic}` | |
+| `content`, `notes` | String | `notes` may be empty |
+| `created`, `updated` | Date | |
+
+Custom controller behaviour: Joi validation, server-side total recalculation, credit-aware payment status, cascading soft delete of related payments, `$facet` summary aggregation (`?type=week|month|year`), and a mail stub.
+
+### 2.3 `Payment` — `appModels/Payment.ts`
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `removed` | Boolean | soft delete |
+| `createdBy` | ObjectId → `Admin` | **required**, autopopulate |
+| `number` | Number | **required** |
+| `client` | ObjectId → `Client` | **required**, autopopulate |
+| `invoice` | ObjectId → `Invoice` | **required**, autopopulate |
+| `date` | Date | default now, required |
+| `amount` | Number | **required**; zero rejected by custom create/update (202); no schema/custom minimum rejects negative amounts |
+| `currency` | String | uppercase, default `'NA'`, required |
+| `ref`, `description` | String | |
+| `created`, `updated` | Date | |
+
+Custom create/update/delete keep the invoice in sync: `$push`/`$pull` the payment id, `$inc` invoice `credit` by amount (or delta on update), and recompute `paymentStatus`. `maxAmount = invoice.total - discount - credit`.
+
+**Gotcha:** `paymentController/create.ts` writes `pdf: 'payment-<id>.pdf'`, but the `Payment` schema has no `pdf` path, so Mongoose drops it in strict mode. `Payment.pug` exists but the stored filename is not persisted.
+
+### 2.4 `Lead` — `appModels/Lead.ts`
+
+| Field | Type / enum | Notes |
+| --- | --- | --- |
+| `removed`, `enabled` | Boolean | defaults `false` / `true` |
+| `firstName`, `lastName` | String | **required** |
+| `email`, `phone`, `company`, `jobTitle`, `address`, `country`, `notes`, `source` | String | optional |
+| `status` | enum `new\|reached\|interested\|not interested` | default `new` |
+| `createdBy` | ObjectId → `Admin` | set from `req.admin._id` in custom create |
+| `created`, `updated` | Date | |
+| plugin | `mongoose-autopopulate` | |
+
+`leadController` inherits all nine CRUD methods, overrides `create` with Joi validation and owner attribution, and provides a working `summary` returning `{ total, newLeads, active, reached, interested, notInterested }`. `active` counts leads still in the pipeline (status other than `not interested`). Frontend page: `pages/Lead` (entity `lead`) at `/lead`.
+
+---
+
+## 3. Core models
+
+### 3.1 `Admin` — single owner
+
+```js
+{
+  removed: Boolean(false), enabled: Boolean(false),
+  email: String(lowercase, trim, required),
+  name: String(required), surname: String, photo: String,
+  created: Date,
+  role: { type: String, default: 'owner', enum: ['owner'] }
+}
+```
+
+`photo` stores an img402 free-API public CDN URL (e.g. `https://i.img402.dev/<id>.png`) uploaded via the admin profile page; nothing is written to local disk.
+
+No `Role`/`Permission` collection; no multi-user UI. `frontend/src/forms/AdminForm.tsx` still lists older roles (`admin`, `manager`, `employee`, `create_only`, `read_only`) but is unused.
+
+### 3.2 `AdminPassword`
+
+| Field | Notes |
+| --- | --- |
+| `user` | ObjectId → `Admin`, required, **unique** |
+| `password`, `salt` | required; hash = `bcrypt(salt + password)` |
+| `emailToken`, `resetToken` | password reset / verification |
+| `emailVerified` | default `false`; setup sets `true` |
+| `authType` | default `'email'` |
+| `loggedSessions: [String]` | **JWT whitelist** — a token works only while present here; logout removes it |
+
+Methods `generateHash(salt, password)` and `validPassword(salt, userpassword)` exist; login uses `bcrypt.compare` directly in `authUser.ts`.
+
+### 3.3 `Setting`
+
+```js
+{
+  removed: false, enabled: true,
+  settingCategory: String(lowercase, required),
+  settingKey: String(lowercase, required),
+  settingValue: Mixed,
+  valueType: String(default 'String'),
+  isPrivate: Boolean(default false),
+  isCoreSetting: Boolean(default false)
+}
+```
+
+No unique index on `settingKey` — duplicate keys are possible if setup is run twice. `listAll` hides `isPrivate` settings.
+
+### 3.4 `Upload`
+
+Stores file metadata (`modelName`, `fieldId`, `fileName`, `fileType`, `isPublic`, `userID`, `isSecure`, `path`, `created`). Unused in current routes and registered as `mongoose.model('Upload ', ...)` with a trailing space — avoid using it until fixed.
+
+---
+
+## 4. Setting catalog (seeded by `backend/src/setup/defaultSettings/*.json`)
+
+### 4.1 `appSettings.json` (settingCategory `app_settings`)
+
+| Key | Default | Purpose |
+| --- | --- | --- |
+| `idurar_app_date_format` | `DD/MM/YYYY` | dayjs/moment format used by UI and PDFs |
+| `idurar_app_language` | `en_us` | language selector value (not yet wired to dictionaries) |
+| `idurar_app_country`, `idurar_app_timezone`, `idurar_app_email`, `idurar_app_company_email` | `null` | business identity |
+| `idurar_app_has_mutli_branch` | `false` | flag only; no branch logic |
+| `idurar_app_industry` | `default` | unused in current UI |
+| `idurar_app_early_access` | `default` (despite `valueType: boolean`) | unused in current UI |
+
+### 4.2 `companySettings.json` (settingCategory `company_settings`)
+
+`company_name`, `company_logo`, `company_icon`, `company_address`, `company_state`, `company_country`, `company_email`, `company_phone`, `company_website`, `company_tax_number`, `company_vat_number`, `company_reg_number`, `company_bank_account`. Logo/icon (`valueType: "image"`) store an img402 free-API public CDN URL (e.g. `https://i.img402.dev/<id>.png`) uploaded via `/settings` → Company Logo; seed defaults to `public/uploads/setting/company-logo.png`.
+
+### 4.3 `financeSettings.json` (settingCategory `finance_settings`)
+
+| Key | Default | Use |
+| --- | --- | --- |
+| `last_invoice_number` | `0` | incremented by `invoiceController/create.ts` |
+| `last_quote_number` | `0` | used by quote form (module present; page route broken in this snapshot) |
+| `last_offer_number`, `last_payment_number` | `0` | reserved counters |
+| `invoice_prefix` | `inv-` | display prefix |
+| `quote_prefix`, `offer_prefix`, `payment_prefix` | `qot-`, `ofr-`, `pym-` | display prefixes |
+
+### 4.4 `moneyFormatSettings.json` (settingCategory `money_format_settings`)
+
+`default_currency_code` (`USD`), `currency_name` (`US Dollars`), `currency_symbol` (`$`), `currency_position` (`before`|`after`), `decimal_sep` (`.`), `thousand_sep` (`,`), `cent_precision` (`2`), `zero_format` (`false`).
+
+### 4.5 `invoiceSettings.json` / `quoteSettings.json`
+
+`invoice_show_product_tax`, `invoice_load_default_client`, `invoice_pdf_footer`, `invoice_status`; `quote_show_product_tax`, `quote_load_default_client`, `quote_status`, `quote_pdf_footer`.
+
+### 4.6 `clientSettings.json`
+
+`client_type`, `client_status`, `client_source`, `client_category`, `invoice_default_client_type`, `quote_default_client_type`, `pos_default_client_type`, `pos_default_client`.
+
+### 4.7 `setupConfig.json` (legacy, not loaded at boot)
+
+Contains `setupCategory/setupKey/setupValue` records for `idurar_app_version`, `idurar_app_unique_id`, `use_env_database`, `DATABASE`, `JWT_SECRET`, domain/email/country/timezone, licence fields, `idurar_setup_done`, `NODE_ENV`, `idurar_maintenance_mode`, `idurar_load_default_settings`, `idurar_load_demo_data`. **Do not edit this file expecting runtime effect** — it uses a different schema and no code reads it.
+
+---
+
+## 5. How settings flow through the stack
+
+```mermaid
+sequenceDiagram
+  participant DB as MongoDB Setting
+  participant API as Express
+  participant Redux as settings slice
+  participant LS as localStorage.settings
+  participant UI as useMoney/useDate/forms
+  participant PDF as pdfController
+
+  API->>DB: GET /api/setting/listAll (removed:false, isPrivate:false)
+  DB-->>API: Setting rows
+  API-->>Redux: rows → group by settingCategory
+  Redux->>LS: mirror JSON
+  Redux->>UI: selectors (money_format_settings, app_settings, ...)
+  UI->>API: PATCH /api/setting/updateManySetting or updateBySettingKey
+  API->>DB: bulkWrite / findOneAndUpdate
+  PDF->>DB: loadSettings() flatten to {key:value} at download time
+```
+
+Important asymmetries:
+
+- Frontend uses cached settings; another browser's changes are not reflected until settings reload.
+- Backend PDF rendering reads MongoDB directly, so PDFs use fresh settings.
+- `updateBySettingKey` rejects any falsy `settingValue` (`false`, `0`, `''`, `null`, `undefined`) with 202 — use `updateManySetting` for those, though see its response caveat below.
+- `updateManySetting` includes falsy values in `bulkWrite`, but its success check uses legacy `result.nMatched` rather than current `matchedCount`; it can return 404 **after** applying updates. Verify persisted state.
+- `increaseBySettingKey` uses `$inc` and silently returns `null` on error; it is fire-and-forget in invoice create.
+
+---
+
+## 6. Money, date, and number formatting
+
+### Backend
+
+`backend/src/settings/useMoney.ts` and `useDate.ts` receive a flattened settings map:
+
+```js
+const { moneyFormatter, amountFormatter } = useMoney({ settings });
+moneyFormatter({ amount: 1234.5 });  // "$ 1,234.50" with defaults
+const { dateFormat } = useDate({ settings }); // "DD/MM/YYYY"
+```
+
+`helpers.ts → calculate` wraps `currency.js`: `add`, `sub`, `multiply`, `divide`. Used in invoice/payment controllers and PDFs to avoid float drift.
+
+### Frontend
+
+`frontend/src/settings/useMoney.ts` mirrors this via Redux selectors (with `localStorage.settings` fallback), adding `moneyRowFormatter` and `currencyFormat`. `useDate.ts` falls back to `'DD/MM/YYYY'`. `utils/calculate.ts` mirrors the arithmetic helpers.
+
+**Rule:** never hand-format money with `Number.toFixed()` in new code; use these helpers so setting changes apply everywhere.
+
+### Numbering
+
+`financeSettings.json` holds counters. Invoice create increments `last_invoice_number`; the frontend invoice form reads the setting for its next number. `middlewares/inventory/generateUniqueNumber.ts` offers an alternative `DDMMYY + random + padded counter` format but is not wired into any route.
+
+---
+
+## 7. Data integrity notes and traps
+
+| Issue | Impact | Recommendation |
+| --- | --- | --- |
+| `Setting.settingKey` not unique | duplicate settings after repeated setup | Add a unique index after deduplicating. |
+| `setup.ts` inserts settings with `insertMany` unconditionally | re-running setup duplicates rows | Guard on existing admin/settings or make setup idempotent. |
+| Generic `summary.ts` is broken (checks `.length` on a number) | always 203 | All current entities override it; override any new entity's summary too. |
+| Generic `listAll` / `list` return 203 with `success:false` on empty | UI treats as no results; fine, but inconsistent | Normalize if you add new consumers. |
+| `filter`/`search` interpolate query values into regex/where | operator injection risk | Sanitize/allowlist fields in custom code. |
+| Download route ignores `removed` | soft-deleted invoices remain downloadable by URL | Add `removed:false` to `downloadPdf.ts`. |
+| `createdBy` not set by generic create | new entities lack ownership | Set it in a custom create handler. |
+| `Payment.pdf` not in schema | filename not persisted | Add the path to the schema if PDFs are needed. |
+
+---
+
+## 8. Backup-relevant data surface
+
+A complete backup must include:
+
+1. MongoDB collections: `admins`, `adminpasswords`, `settings`, `clients`, `invoices`, `payments` (plus any new entity collections).
+2. `backend/src/public/uploads/**` (logos, photos).
+3. `backend/src/public/download/**` (generated PDFs — regenerable, but cheap to keep).
+4. Configuration: `backend/.env` (or `.env.local`) and `frontend/.env` (contains the backend origin).
+
+See [11-deployment-operations.md](./11-deployment-operations.md) for commands and schedules, and [10-solo-owner-operations.md](./10-solo-owner-operations.md) for owner-level hygiene.

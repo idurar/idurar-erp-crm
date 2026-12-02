@@ -1,0 +1,19 @@
+# Default reviewers for the whole repository.
+
+@salahlalami
+
+# Backend (Node.js / Express / Mongoose)
+
+/backend/ @salahlalami
+
+# Frontend (React / Vite / Ant Design / Redux)
+
+/frontend/ @salahlalami
+
+# Documentation
+
+/doc/ @salahlalami
+
+# GitHub configuration itself
+
+.github/ @salahlalami

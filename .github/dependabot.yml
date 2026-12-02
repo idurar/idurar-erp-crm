@@ -1,0 +1,33 @@
+version: 2
+updates:
+  # Backend dependencies (Node.js / Express / Mongoose)
+  - package-ecosystem: npm
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - backend
+      - dependencies
+
+  # Frontend dependencies (React / Vite / Ant Design / Redux)
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - frontend
+      - dependencies
+
+  # GitHub Actions
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    labels:
+      - ci
+      - dependencies
