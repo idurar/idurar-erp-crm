@@ -24,6 +24,11 @@ cd idurar-erp-crm
 
   This file will store environment variables for the project to run.
 
+  `CORS_ORIGINS` is a comma-separated list of exact frontend origins allowed to
+  make credentialed cross-origin requests. It defaults to
+  `http://localhost:3000` and `http://127.0.0.1:3000`; set it to the frontend
+  origin when deploying elsewhere.
+
 #### Step 4: Update MongoDB URI
 
 In the .env file, find the line that reads:
