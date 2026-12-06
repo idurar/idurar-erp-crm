@@ -1,14 +1,47 @@
 import type { Request, Response } from 'express';
 
+const protectedFields = new Set(['_id', '__v', 'removed', 'created', 'updated', 'createdBy']);
+
+const containsMongoOperator = (value: unknown): boolean => {
+  if (Array.isArray(value)) {
+    return value.some(containsMongoOperator);
+  }
+
+  if (value && typeof value === 'object') {
+    return Object.entries(value).some(
+      ([key, nestedValue]) =>
+        key.startsWith('$') || key.includes('.') || containsMongoOperator(nestedValue)
+    );
+  }
+
+  return false;
+};
+
 const update = async (Model: any, req: Request, res: Response) => {
-  // Find document by id and updates with the required fields
-  req.body.removed = false;
+  const body = req.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body) || containsMongoOperator(body)) {
+    return res.status(400).json({
+      success: false,
+      result: null,
+      message: 'Invalid update document',
+    });
+  }
+
+  const allowedFields = new Set(
+    Object.keys(Model.schema.paths)
+      .map((path) => path.split('.')[0])
+      .filter((field) => !protectedFields.has(field))
+  );
+  const updates = Object.fromEntries(
+    Object.entries(body).filter(([field]) => allowedFields.has(field))
+  );
+
   const result = await Model.findOneAndUpdate(
     {
       _id: req.params.id,
       removed: false,
     },
-    req.body,
+    { $set: updates },
     {
       new: true, // return the new result instead of the old one
       runValidators: true,
