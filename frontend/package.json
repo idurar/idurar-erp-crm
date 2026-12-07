@@ -11,7 +11,7 @@
     "@reduxjs/toolkit": "^2.2.1",
     "@vitejs/plugin-react": "^6.3.0",
     "antd": "^6.7.2",
-    "axios": "^1.6.2",
+    "axios": "^1.22.0",
     "cross-env": "7.0.3",
     "currency.js": "2.0.4",
     "dayjs": "^1.11.10",
