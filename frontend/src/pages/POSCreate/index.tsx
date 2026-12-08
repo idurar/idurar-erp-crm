@@ -46,7 +46,7 @@ const POSCreate = () => {
 
         // Initialize with sample data
         const initResponse = await request.post({
-          entity: `/pos/${posId}/initialize-sample`,
+          entity: '/pos/initialize-sample',
           jsonData: { type: values.type },
         });
 
