@@ -59,11 +59,35 @@ const dashboardController = {
       ]);
 
       // Products count
-      const [totalProducts, lowStockProducts, outOfStockProducts] = await Promise.all([
-        ProductModel.countDocuments({ removed: false, enabled: true }),
-        ProductModel.countDocuments({ removed: false, enabled: true, trackStock: true, $expr: { $lte: ['$availableQuantity', '$minStock'] } }),
-        ProductModel.countDocuments({ removed: false, enabled: true, trackStock: true, availableQuantity: 0 }),
+      const lowStockAgg = await ProductModel.aggregate([
+        { $match: { removed: false, enabled: true, trackStock: true } },
+        {
+          $addFields: {
+            availableQuantity: {
+              $subtract: ['$stockQuantity', { $ifNull: ['$reservedQuantity', 0] }],
+            },
+          },
+        },
+        { $match: { $expr: { $lte: ['$availableQuantity', '$minStock'] } } },
+        { $count: 'total' },
       ]);
+      const outOfStockAgg = await ProductModel.aggregate([
+        { $match: { removed: false, enabled: true, trackStock: true } },
+        {
+          $addFields: {
+            availableQuantity: {
+              $subtract: ['$stockQuantity', { $ifNull: ['$reservedQuantity', 0] }],
+            },
+          },
+        },
+        { $match: { $expr: { $eq: ['$availableQuantity', 0] } } },
+        { $count: 'total' },
+      ]);
+      const [totalProducts] = await Promise.all([
+        ProductModel.countDocuments({ removed: false, enabled: true }),
+      ]);
+      const lowStockProducts = lowStockAgg[0]?.total || 0;
+      const outOfStockProducts = outOfStockAgg[0]?.total || 0;
 
       // Customers
       const [totalCustomers, newCustomersThisMonth] = await Promise.all([
@@ -259,20 +283,50 @@ const dashboardController = {
   // Get low stock alerts
   getLowStockAlerts: async (req: Request, res: Response) => {
     try {
-      const lowStock = await ProductModel.find({
-        removed: false,
-        enabled: true,
-        trackStock: true,
-        $expr: { $lte: ['$availableQuantity', '$minStock'] },
-      })
-        .select('name sku stockQuantity reservedQuantity availableQuantity minStock unit price costPrice category')
-        .populate('category', 'name')
-        .sort({ availableQuantity: 1 })
-        .exec();
+      const lowStock = await ProductModel.aggregate([
+        { $match: { removed: false, enabled: true, trackStock: true } },
+        {
+          $addFields: {
+            availableQuantity: {
+              $subtract: ['$stockQuantity', { $ifNull: ['$reservedQuantity', 0] }],
+            },
+          },
+        },
+        { $match: { $expr: { $lte: ['$availableQuantity', '$minStock'] } } },
+        { $sort: { availableQuantity: 1 } },
+        {
+          $lookup: {
+            from: 'productcategories',
+            localField: 'category',
+            foreignField: '_id',
+            as: 'category',
+          },
+        },
+        { $unwind: { path: '$category', preserveNullAndEmptyArrays: true } },
+        {
+          $project: {
+            _id: 1,
+            name: 1,
+            sku: 1,
+            stockQuantity: 1,
+            reservedQuantity: 1,
+            availableQuantity: 1,
+            minStock: 1,
+            unit: 1,
+            price: 1,
+            costPrice: 1,
+            category: '$category.name',
+          },
+        },
+      ]);
 
       const outOfStock = lowStock.filter((p: any) => p.availableQuantity === 0);
-      const critical = lowStock.filter((p: any) => p.availableQuantity > 0 && p.availableQuantity <= p.minStock * 0.5);
-      const warning = lowStock.filter((p: any) => p.availableQuantity > p.minStock * 0.5 && p.availableQuantity <= p.minStock);
+      const critical = lowStock.filter(
+        (p: any) => p.availableQuantity > 0 && p.availableQuantity <= p.minStock * 0.5
+      );
+      const warning = lowStock.filter(
+        (p: any) => p.availableQuantity > p.minStock * 0.5 && p.availableQuantity <= p.minStock
+      );
 
       return res.status(200).json({
         success: true,

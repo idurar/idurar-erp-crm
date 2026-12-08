@@ -271,10 +271,11 @@ function modelController() {
         clientId = (req as AuthenticatedRequest).admin?._id;
       }
 
-      // Get next invoice number
-      const SettingModel = mongoose.model('Setting');
-      const invoiceNumberSetting = await SettingModel.findOne({ settingKey: 'last_invoice_number' }).session(session).exec();
-      const nextInvoiceNumber = (invoiceNumberSetting?.settingValue || 0) + 1;
+      // Atomically reserve the next invoice number BEFORE saving so
+      // concurrent POS sales can never collide on the same number.
+      const nextInvoiceNumber = await increaseBySettingKey({
+        settingKey: 'last_invoice_number',
+      });
       const currentYear = new Date().getFullYear();
 
       const invoice = await new InvoiceModel({
@@ -291,7 +292,7 @@ function modelController() {
         discount: 0,
         status: 'sent',
         notes: `POS Sale${notes ? ': ' + notes : ''}${tip > 0 ? ` (Tip: ${tip})` : ''}`,
-        number: nextInvoiceNumber,
+        number: Number(nextInvoiceNumber) || 1,
         year: currentYear,
       }).save({ session });
 
@@ -309,8 +310,6 @@ function modelController() {
           });
         }
       }
-
-      increaseBySettingKey({ settingKey: 'last_invoice_number' });
 
       await session.commitTransaction();
 

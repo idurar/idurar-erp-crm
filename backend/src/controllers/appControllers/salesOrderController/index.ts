@@ -9,7 +9,6 @@ const { calculate } = require('@/helpers');
 const { increaseBySettingKey } = require('@/middlewares/settings');
 const stockService = require('@/services/stockService');
 const schema = require('./schemaValidate');
-const SettingModel = mongoose.model('Setting');
 
 import type { Request, Response } from 'express';
 import type { AuthenticatedRequest } from '@/types/common';
@@ -107,11 +106,13 @@ function modelController() {
 
     body['createdBy'] = (req as AuthenticatedRequest).admin?._id;
 
-    // Get next sales order number
-    const soNumberSetting = await SettingModel.findOne({ settingKey: 'last_sales_order_number' }).exec();
-    const nextSONumber = (soNumberSetting?.settingValue || 0) + 1;
+    // Atomically reserve the next sales order number BEFORE saving so
+    // concurrent requests can never collide on the same number.
+    const nextSONumber = await increaseBySettingKey({
+      settingKey: 'last_sales_order_number',
+    });
     const currentYear = new Date().getFullYear();
-    body['number'] = nextSONumber;
+    body['number'] = Number(nextSONumber) || 1;
     body['year'] = currentYear;
 
     // Creating a new document in the collection
@@ -143,8 +144,6 @@ function modelController() {
       }
     }
 
-    increaseBySettingKey({ settingKey: 'last_sales_order_number' });
-
     return res.status(200).json({
       success: true,
       result,
@@ -174,7 +173,7 @@ function modelController() {
       });
     }
 
-    const { items = [], taxRate = 0, discount = 0 } = req.body;
+    const { items = [], taxRate = 0, discount = 0 } = value;
     if (items.length === 0) {
       return res.status(400).json({
         success: false,
@@ -204,7 +203,7 @@ function modelController() {
     for (const oldItem of previousItems) {
       const oldProductRef = resolveProductRef(oldItem);
       if (oldProductRef && oldItem.quantity) {
-        if (['draft', 'pending'].includes(previousOrder.status)) {
+        if (['draft', 'pending', 'cancelled'].includes(previousOrder.status)) {
           await stockService.releaseStock({
             productId: oldProductRef,
             quantity: oldItem.quantity,
@@ -357,24 +356,32 @@ function modelController() {
     }
 
     // Create Invoice from Sales Order
-    const soNumberSetting = await SettingModel.findOne({ settingKey: 'last_invoice_number' }).exec();
-    const nextInvoiceNumber = (soNumberSetting?.settingValue || 0) + 1;
+    const nextInvoiceNumber = await increaseBySettingKey({
+      settingKey: 'last_invoice_number',
+    });
     const currentYear = new Date().getFullYear();
+
+    const invoiceItems = salesOrder.items.map((item: any) => {
+      const mapped: any = {
+        product: item.product?._id || item.product,
+        itemName: item.itemName,
+        description: item.description,
+        quantity: item.quantity,
+        price: item.price,
+        total: item.total,
+      };
+      if (item.productSnapshot && item.productSnapshot.name) {
+        mapped.productSnapshot = item.productSnapshot;
+      }
+      return mapped;
+    });
 
     const invoice = await new InvoiceModel({
       createdBy: salesOrder.createdBy,
       date: new Date(),
       expiredDate: salesOrder.expiredDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
       client: salesOrder.client,
-      items: salesOrder.items.map((item: any) => ({
-        product: item.product?._id || item.product,
-        productSnapshot: item.productSnapshot,
-        itemName: item.itemName,
-        description: item.description,
-        quantity: item.quantity,
-        price: item.price,
-        total: item.total,
-      })),
+      items: invoiceItems,
       taxRate: salesOrder.taxRate,
       subTotal: salesOrder.subTotal,
       taxTotal: salesOrder.taxTotal,
@@ -389,7 +396,7 @@ function modelController() {
 
     // Update Sales Order status
     await Model.findOneAndUpdate(
-      { _id: req.params.id },
+      { _id: req.params.id, removed: false },
       { status: 'invoiced', convertedInvoice: invoice._id }
     ).exec();
 

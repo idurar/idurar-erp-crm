@@ -9,6 +9,7 @@ const remove = async (Model: any, req: Request, res: Response) => {
   const result = await Model.findOneAndUpdate(
     {
       _id: req.params.id,
+      removed: false,
     },
     { $set: updates },
     {

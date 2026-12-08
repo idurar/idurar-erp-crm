@@ -1,12 +1,16 @@
 const Joi = require('joi');
 const schema = Joi.object({
-  client: Joi.alternatives().try(Joi.string(), Joi.object()).required(),
-  number: Joi.number().required(),
-  year: Joi.number().required(),
+  client: Joi.alternatives().try(Joi.string(), Joi.object()).optional(),
+  // number/year are generated server-side (atomic counter); client must not supply them
+  number: Joi.number().optional(),
+  year: Joi.number().optional(),
   status: Joi.string().required(),
   notes: Joi.string().allow(''),
-  expiredDate: Joi.date().required(),
-  date: Joi.date().required(),
+  currency: Joi.string().optional(),
+  discount: Joi.number().optional(),
+  // date/expiredDate default server-side when not provided
+  expiredDate: Joi.date().optional(),
+  date: Joi.date().optional(),
   // array cannot be empty
   items: Joi.array()
     .items(
@@ -17,7 +21,8 @@ const schema = Joi.object({
         description: Joi.string().allow(''),
         quantity: Joi.number().required(),
         price: Joi.number().required(),
-        total: Joi.number().required(),
+        // total is computed server-side; client may omit it
+        total: Joi.number().optional(),
       }).required()
     )
     .required(),

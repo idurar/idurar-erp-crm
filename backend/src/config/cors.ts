@@ -1,13 +1,23 @@
 import type { CorsOptions } from 'cors';
 
+// Comma-separated list of allowed origins from env (default: local dev SPA).
+// Reflecting every origin (`origin: true`) with `credentials: true` lets any
+// website make authenticated cross-origin requests to this API.
+const allowedOrigins = (
+  process.env.CORS_ORIGINS ||
+  process.env.CORS_ORIGIN ||
+  'http://localhost:3000'
+)
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 const createCorsOptions = (): CorsOptions => {
   return {
     credentials: true,
-    // Accept all origins. With credentials: true the CORS spec forbids a
-    // wildcard (*) origin, so we reflect the request origin instead. This
-    // echoes back whatever Origin the browser sends, effectively allowing
-    // every frontend domain while still permitting cookies/Authorization.
-    origin: true,
+    // When `credentials: true` the CORS spec forbids a wildcard (*). An array
+    // of origins makes cors echo the matching origin back to the browser.
+    origin: allowedOrigins.length ? allowedOrigins : false,
   };
 };
 

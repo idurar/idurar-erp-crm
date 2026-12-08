@@ -16,7 +16,7 @@ const schema = Joi.object({
   year: Joi.number(),
   date: Joi.date().required(),
   expiredDate: Joi.date().required(),
-  client: Joi.string().required(),
+  client: Joi.string().optional(),
   items: Joi.array().items(itemSchema).min(1).required(),
   taxRate: Joi.number().default(0),
   discount: Joi.number().default(0),

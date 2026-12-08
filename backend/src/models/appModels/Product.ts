@@ -76,7 +76,11 @@ const productSchema = new mongoose.Schema({
   },
 });
 
-// availableQuantity = stockQuantity - reservedQuantity (what can be sold)
+productSchema.plugin(require('mongoose-autopopulate'));
+
+// availableQuantity = stockQuantity - reservedQuantity (what can be sold).
+// Kept as a virtual for in-memory reads (POS menu, serializers). Dashboard
+// queries compute it via $addFields aggregation instead of querying a virtual.
 productSchema.virtual('availableQuantity').get(function (this: IProduct) {
   return (this.stockQuantity || 0) - (this.reservedQuantity || 0);
 });
@@ -84,8 +88,6 @@ productSchema.virtual('availableQuantity').get(function (this: IProduct) {
 // Ensure virtuals (e.g. availableQuantity) are serialized in API responses.
 productSchema.set('toJSON', { virtuals: true });
 productSchema.set('toObject', { virtuals: true });
-
-productSchema.plugin(require('mongoose-autopopulate'));
 
 export interface IProduct {
   _id?: string;
