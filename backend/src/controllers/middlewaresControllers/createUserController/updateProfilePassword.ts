@@ -31,6 +31,16 @@ const updateProfilePassword = async (userModel: string, req: Request, res: Respo
   if (password !== passwordCheck)
     return res.status(400).json({ msg: 'Enter the same password twice for verification.' });
 
+  const isDemo = process.env.DEMO === 'true';
+
+  if (isDemo || userProfile.email === 'admin@admin.com') {
+    return res.status(403).json({
+      success: false,
+      result: null,
+      message: "you couldn't update demo password",
+    });
+  }
+
   // Find document by id and updates with the required fields
 
   const salt = uniqueId();
@@ -42,13 +52,6 @@ const updateProfilePassword = async (userModel: string, req: Request, res: Respo
     salt: salt,
   };
 
-  if (userProfile.email === 'admin@admin.com') {
-    return res.status(403).json({
-      success: false,
-      result: null,
-      message: "you couldn't update demo password",
-    });
-  }
   const resultPassword = await UserPassword.findOneAndUpdate(
     { user: userProfile._id, removed: false },
     { $set: UserPasswordData },

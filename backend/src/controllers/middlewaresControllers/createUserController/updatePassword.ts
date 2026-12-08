@@ -25,9 +25,9 @@ const updatePassword = async (userModel: string, req: Request, res: Response) =>
       msg: 'The password needs to be at least 8 characters long.',
     });
 
-  // Find document by id and updates with the required fields
+  const isDemo = process.env.DEMO === 'true';
 
-  if (userProfile.email === 'admin@admin.com') {
+  if (isDemo || userProfile.email === 'admin@admin.com') {
     return res.status(403).json({
       success: false,
       result: null,

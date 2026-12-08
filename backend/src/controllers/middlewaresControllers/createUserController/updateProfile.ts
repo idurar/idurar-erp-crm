@@ -20,7 +20,9 @@ const updateProfile = async (userModel: string, req: Request, res: Response) => 
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
 
-  if (userProfile.email === 'admin@demo.com') {
+  const isDemo = process.env.DEMO === 'true';
+
+  if (isDemo || userProfile.email === 'admin@demo.com') {
     return res.status(403).json({
       success: false,
       result: null,
