@@ -86,6 +86,9 @@ const Taxes = Quote;
 | `npm run setup` prints an error but CI continues | `setup.ts` catches all errors, logs them, then calls `process.exit()` with status 0; it is not idempotent | Fail explicitly with `process.exitCode=1`, make setup transactional/idempotent, and never rely on partial setup. |
 | ESLint/build warnings about engines | Local Node/npm differ from backend `20.9.0`/`10.2.4` or frontend `22.12.0`/`11.20.0` | Use the declared versions; `npm ci` from each package directory. |
 | Nothing happens when a new model is added | Backend not restarted or started from repo root | Restart from `backend/` so glob discovery runs. |
+| POS register shows "POS not found" / empty menu | No `POS` document initialized for that register | `POST /api/pos/initialize-sample` (or `/api/pos/:id/initialize-sample`) to seed, then reload `/pos/:id`. See [14-point-of-sale.md](./14-point-of-sale.md). |
+| `GET /api/pos/:id/menu` returns no categories/products | No `ProductCategory` / `Product` documents linked to categories | Seed via `initialize-sample`, or create categories + products under `/productcategory` and `/product`. |
+| Inventory stock `create` returns `400` `INSUFFICIENT_STOCK` | Not enough `availableQuantity` (`stockQuantity − reservedQuantity`) and `allowBackorder` is disabled | Stock in first (`POST /api/inventorystock/create` with `type: 'in'`), enable `allowBackorder` on the product, or reduce the quantity. |
 
 ---
 

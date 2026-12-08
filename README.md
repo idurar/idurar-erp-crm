@@ -85,6 +85,8 @@ Advanced, implementation-level documentation for developers who need to **extend
 | Run the business as the solo owner                       | [10-solo-owner-operations.md](./doc/10-solo-owner-operations.md)                   |
 | Deploy, configure environments, back up, upgrade         | [11-deployment-operations.md](./doc/11-deployment-operations.md)                   |
 | Debug a broken build or suspicious behaviour             | [12-troubleshooting-and-known-gaps.md](./doc/12-troubleshooting-and-known-gaps.md) |
+| Products, categories & stock movements                 | [13-inventory-management.md](./doc/13-inventory-management.md)                     |
+| POS register, KDS, tables, shifts & reports            | [14-point-of-sale.md](./doc/14-point-of-sale.md)                                   |
 
 ### Documentation conventions
 

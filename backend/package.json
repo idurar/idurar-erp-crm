@@ -10,7 +10,7 @@
     "dev": "tsx watch src/server.ts --exclude public/",
     "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test test/*.test.mjs test/setup/*.test.mjs",
     "production": "NODE_ENV=production",
     "setup": "tsx src/setup/setup.ts",
     "upgrade": "node src/setup/upgrade.js",
