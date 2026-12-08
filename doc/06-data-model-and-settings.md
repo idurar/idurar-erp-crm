@@ -90,6 +90,143 @@ Custom create/update/delete keep the invoice in sync: `$push`/`$pull` the paymen
 
 `leadController` inherits all nine CRUD methods, overrides `create` with Joi validation and owner attribution, and provides a working `summary` returning `{ total, newLeads, active, reached, interested, notInterested }`. `active` counts leads still in the pipeline (status other than `not interested`). Frontend page: `pages/Lead` (entity `lead`) at `/lead`.
 
+### 2.5 `Product` — `appModels/Product.ts`
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `removed`, `enabled` | Boolean | `false` / `true` | soft delete; toggle visibility |
+| `name` | String | **required** | display name |
+| `sku` | String | indexed | barcode/SKU search |
+| `image` | String | — | product image URL |
+| `description` | String | — | |
+| `category` | ObjectId → `ProductCategory` | — | autopopulate |
+| `price` | Number | `0` | **required** selling price; trusted server-side in POS |
+| `costPrice` | Number | `0` | purchase cost |
+| `stockQuantity` | Number | `0` | physical on-hand |
+| `reservedQuantity` | Number | `0` | committed to draft/pending orders |
+| `minStock` | Number | `0` | low-stock alert threshold |
+| `unit` | String | `'pcs'` | unit of measure |
+| `taxRate` | Number | `0` | tax percent |
+| `trackStock` | Boolean | `true` | when false, stock is not checked/deducted |
+| `allowBackorder` | Boolean | `false` | allow selling more than available |
+| `station` | enum `kitchen\|barista\|counter` | `'kitchen'` | KDS routing target |
+| `prepTime` | Number | `0` | estimated prep minutes |
+| `modifierGroups[]` | array | `[]` | POS option picker; each `{name, required, multiple, min, max, options[]}` with `options` = `{name, priceDelta, isDefault}` |
+| `createdBy`, `created`, `updated` | | | |
+
+Virtual `availableQuantity` = `stockQuantity − reservedQuantity`; serialized in responses. Frontend page: `pages/Product` (entity `product`) at `/product`; config exposes read-only `reservedQuantity` / `availableQuantity`.
+
+### 2.6 `ProductCategory` — `appModels/ProductCategory.ts`
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `removed`, `enabled` | Boolean | `false` / `true` | |
+| `name` | String | **required** | |
+| `description` | String | — | |
+| `createdBy`, `created`, `updated` | | | |
+
+Frontend page: `pages/ProductCategory` (entity `productcategory`) at `/productcategory`.
+
+### 2.7 `InventoryStock` — `appModels/InventoryStock.ts`
+
+Stock movement ledger. Every confirmed sale, return, or manual adjustment writes a movement here via `backend/src/services/stockService.ts`.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `removed` | Boolean | `false` | soft delete |
+| `product` | ObjectId → `Product` | **required**, indexed, autopopulate | |
+| `type` | enum `in\|out\|adjustment` | **required**, indexed | movement direction |
+| `quantity` | Number | **required**, min `0` | |
+| `unitCost`, `costTotal` | Number | `0` | `costTotal = unitCost × quantity` |
+| `reference`, `referenceModel` | String | `reference` indexed | e.g. invoice id / `Invoice` |
+| `notes` | String | — | |
+| `createdBy`, `created`, `updated` | | | `created` indexed |
+
+Indexes: `{product:1, created:-1}`, `{referenceModel:1, reference:1}`. Custom controller overrides `create` (→ `stockService.adjustStock`), `list` (product name/SKU `$lookup` search), `search`, and `summary` (`{total, stockIn, stockOut, adjustments}`). Frontend page: `pages/InventoryStock` (entity `inventorystock`) at `/inventorystock`.
+
+### 2.8 `POS` — `appModels/POS.ts`
+
+Single register configuration; only one document may exist (`create` returns `409` otherwise).
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `removed`, `enabled` | Boolean | `false` / `true` | |
+| `name` | String | **required** | register name |
+| `type` | enum `coffee_shop\|pizza\|restaurant\|retail\|custom` | `'coffee_shop'` | drives sample menu + modifier groups |
+| `config` | object | | `currency`, `taxRate`, `serviceChargeRate`, `receiptFooter`, `enableTips`, `tipPercentages`, `requireCustomer`, `printReceipt`, `cashDrawerCode` |
+| `categories[]` | `{name, color, icon, sortOrder}` | `[]` | menu categories |
+| `createdBy`, `created`, `updated` | | | |
+
+Frontend page: `pages/POS` (entity `pos`) at `/pos`.
+
+### 2.9 `POSOrder` — `appModels/POSOrder.ts`
+
+Order lifecycle: `open → held/preparing → ready/served → completed/cancelled`; kitchen status `pending → in_progress → ready → served`.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `posId` | ObjectId → `POS` | **required**, indexed | |
+| `orderNumber` | Number | — | from `last_pos_order_number` |
+| `orderType` | enum `dine_in\|takeaway\|delivery` | `'dine_in'`, indexed | |
+| `table` | ObjectId → `POSTable` | — | autopopulate |
+| `customer` | `{_id, name, phone}` | — | |
+| `items[]` | array | `[]` | `{product, itemName*, quantity, basePrice, price, total, modifiers[], note, station, prepStatus}` |
+| `subTotal`, `taxRate`, `taxTotal`, `serviceChargeRate`, `serviceCharge`, `discount`, `tip`, `total`, `currency` | Number | `0` | server-computed |
+| `payments[]` | `{method, amount, ref}` | `[]` | `cash\|card\|mobile\|other` |
+| `paidTotal` | Number | `0` | |
+| `paymentStatus` | enum `unpaid\|partially\|paid` | `'unpaid'`, indexed | |
+| `status` | enum `open\|held\|preparing\|ready\|served\|completed\|cancelled` | `'open'`, indexed | |
+| `kitchenStatus` | enum `pending\|in_progress\|ready\|served` | `'pending'`, indexed | |
+| `invoice` | ObjectId → `Invoice` | — | created on settlement |
+| `shift` | ObjectId → `POSShift` | — | indexed |
+| `loyaltyApplied`, `notes` | | | |
+| `createdBy`, `created`, `updated` | | | `created` indexed |
+
+### 2.10 `POSTable` — `appModels/POSTable.ts`
+
+Floor-plan table.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `posId` | ObjectId → `POS` | indexed | |
+| `name` | String | **required** | |
+| `number` | String | — | |
+| `seats` | Number | `2` | |
+| `section` | String | `'Main Floor'` | |
+| `status` | enum `available\|occupied\|reserved\|cleaning` | `'available'`, indexed | synced by order workflow |
+| `currentOrder` | ObjectId → `POSOrder` | — | |
+| `shape` | enum `square\|round\|rectangle` | `'square'` | |
+| `x`, `y` | Number | `0` | floor-plan coordinates |
+| `createdBy`, `created`, `updated` | | | |
+
+### 2.11 `POSShift` — `appModels/POSShift.ts`
+
+Cash-drawer session; every settled order is tagged with the open shift.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `posId` | ObjectId → `POS` | **required**, indexed | |
+| `status` | enum `open\|closed` | `'open'`, indexed | |
+| `openedBy`, `closedBy` | ObjectId → `Admin` | | autopopulate |
+| `openedAt`, `closedAt` | Date | `Date.now` / — | |
+| `openingFloat`, `closingCash`, `expectedCash`, `difference` | Number | `0` | |
+| `totalSales`, `cashSales`, `cardSales`, `mobileSales`, `otherSales`, `tips`, `discounts`, `orders`, `cashDrops` | Number | `0` | recomputed on close |
+| `notes` | String | `''` | |
+| `createdBy`, `created`, `updated` | | | |
+
+### 2.12 `POSLoyalty` — `appModels/POSLoyalty.ts`
+
+Phone-based stamp-card loyalty; looked up by phone at checkout.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `posId` | ObjectId → `POS` | indexed | `{posId, phone}` compound index |
+| `name`, `phone`, `email` | String | | phone indexed |
+| `stamps`, `rewardThreshold`, `rewardsAvailable`, `totalRewards` | Number | `0` / `9` / `0` / `0` | |
+| `totalOrders`, `totalSpent`, `lastOrderAt` | | | aggregated per sale |
+| `favoriteItems[]` | String | `[]` | |
+| `createdBy`, `created`, `updated` | | | |
+
 ---
 
 ## 3. Core models
@@ -156,7 +293,7 @@ Stores file metadata (`modelName`, `fieldId`, `fileName`, `fileType`, `isPublic`
 | `idurar_app_country`, `idurar_app_timezone`, `idurar_app_email`, `idurar_app_company_email` | `null` | business identity |
 | `idurar_app_has_mutli_branch` | `false` | flag only; no branch logic |
 | `idurar_app_industry` | `default` | unused in current UI |
-| `idurar_app_early_access` | `default` (despite `valueType: boolean`) | unused in current UI |
+| `idurar_app_early_access` | `false` | unused in current UI |
 
 ### 4.2 `companySettings.json` (settingCategory `company_settings`)
 

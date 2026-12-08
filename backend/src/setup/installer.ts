@@ -23,10 +23,10 @@ class SetupError extends Error {
 
 const isInstalled = async () => (await Admin.countDocuments({})) > 0;
 
-function loadDefaultSettings(overrides: Record<string, unknown> = {}) {
-  const files = globSync('**/*.json', { cwd: SETTINGS_DIR, absolute: true });
+function loadDefaultSettings(overrides: Record<string, unknown> = {}, settingsDir: string = SETTINGS_DIR) {
+  const files = globSync('**/*.json', { cwd: settingsDir, absolute: true });
   if (files.length === 0) {
-    throw new SetupError('SETTINGS_DIR_MISSING', `No default settings files found in ${SETTINGS_DIR}.`);
+    throw new SetupError('SETTINGS_DIR_MISSING', `No default settings files found in ${settingsDir}.`);
   }
 
   const settings = [];
@@ -100,33 +100,30 @@ interface InstallInput {
   surname?: string;
 }
 
-async function install({
-  name,
-  email,
-  password,
-  language = 'en_us',
-  timezone,
-  country,
-  companyName,
-  currency,
-  surname,
-}: InstallInput) {
-  const settingData = loadDefaultSettings({
-    idurar_app_email: email,
-    idurar_app_company_email: email,
-    idurar_app_timezone: timezone || undefined,
-    idurar_app_country: country || undefined,
-    idurar_app_language: language || 'en_us',
-    idurar_app_company_name: companyName || undefined,
-    default_currency_code: currency || undefined,
-  });
+async function install(
+  { name, email, password, language = 'en_us', timezone, country, companyName, currency, surname }: InstallInput,
+  { settingsDir = SETTINGS_DIR }: { settingsDir?: string } = {}
+) {
+  // Ids are assigned up front so a partially inserted batch can still be rolled back.
+  const settingData = loadDefaultSettings(
+    {
+      idurar_app_email: email,
+      idurar_app_company_email: email,
+      idurar_app_timezone: timezone || undefined,
+      idurar_app_country: country || undefined,
+      idurar_app_language: language || 'en_us',
+      company_name: companyName || undefined,
+      default_currency_code: currency || undefined,
+    },
+    settingsDir
+  ).map((setting) => ({ ...setting, _id: new mongoose.Types.ObjectId() }));
+  const settingIds = settingData.map((setting) => setting._id);
 
   const release = await acquireLock();
   const created: {
     admin: { _id: string } | null;
     password: { _id: string } | null;
-    settings: Array<{ _id: string }>;
-  } = { admin: null, password: null, settings: [] };
+  } = { admin: null, password: null };
 
   try {
     if (await isInstalled()) {
@@ -143,16 +140,13 @@ async function install({
       salt,
       user: created.admin!._id,
     }).save();
-    created.settings = await Setting.insertMany(settingData);
+    const settings = await Setting.insertMany(settingData);
 
-    return { adminId: created.admin!._id, settingsCount: created.settings.length };
+    return { adminId: created.admin!._id, settingsCount: settings.length };
   } catch (error: unknown) {
-    // Undo partial writes so a retry starts from a clean database.
+    // Undo partial writes (including a half-inserted settings batch) so a retry starts from a clean database.
     await Promise.allSettled([
-      created.settings.length &&
-        Setting.deleteMany({
-          _id: { $in: created.settings.map((s: { _id: string }) => s._id) },
-        }),
+      Setting.deleteMany({ _id: { $in: settingIds } }),
       created.password && AdminPassword.deleteOne({ _id: created.password._id }),
       created.admin && Admin.deleteOne({ _id: created.admin!._id }),
     ]);
@@ -162,6 +156,6 @@ async function install({
   }
 }
 
-module.exports = { install, isInstalled, SetupError };
+module.exports = { install, isInstalled, loadDefaultSettings, SetupError };
 
 export {};

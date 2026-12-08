@@ -166,6 +166,55 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 - **Create:** `paymentStatus=paid` when `total-discount===0`, otherwise `unpaid`; injects `createdBy`; increments `last_invoice_number` without awaiting it; assigns `pdf`. **Update:** `paid` when `total-discount===credit`, `partially` when `credit>0`, otherwise `unpaid`; does not inject `createdBy` or increment `last_invoice_number`; reassigns `pdf`.
 - Update preserves `credit` from the stored invoice and **deletes `currency` from incoming update body**.
 
+### 4.3 Inventory stock — `InventoryStock`
+
+Custom controller (`backend/src/controllers/appControllers/inventoryStockController/index.ts`) overrides `create`, `list`, `search`, `summary`:
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST | `/api/inventorystock/create` | Delegates to `stockService.adjustStock`. Body: `product`, `type` (`in\|out\|adjustment`), `quantity`, `reference`, `referenceModel`, `notes`, `unitCost`. Returns `400` with codes `INSUFFICIENT_STOCK`, `PRODUCT_NOT_FOUND`, `INVALID_TYPE`, `INVALID_QUANTITY`. |
+| GET | `/api/inventorystock/list` | Paginated; default sort `created` desc. `?q=` + `?fields=` searches product name/SKU via `$lookup` when no direct fields or `product.name`/`product.sku` are requested. |
+| GET | `/api/inventorystock/search` | `$lookup`-based product name/SKU search, max 20. |
+| GET | `/api/inventorystock/summary` | Returns `{total, stockIn, stockOut, adjustments}`. |
+
+All other generated routes (`read/:id`, `update/:id`, `delete/:id`, `filter`) apply. Stock mutations (`deductStock`, `restoreStock`, `reserveStock`, `releaseStock`, `adjustStock`, `confirmReservation`) live in `backend/src/services/stockService.ts` and are the single source of truth for `Product.stockQuantity` / `Product.reservedQuantity` vs `InventoryStock` movements.
+
+### 4.4 Point of sale — custom `POS` routes
+
+Generic `POS` CRUD routes are auto-generated (`/api/pos/create`, `/api/pos/read/:id`, …). The custom controller (`backend/src/controllers/appControllers/posController/index.ts`) registers the following routes **after** the generated set:
+
+| Method | Path | Handler | Purpose |
+| --- | --- | --- | --- |
+| POST | `/api/pos/initialize-sample` | `initializeSample` | Seed sample POS (no id) |
+| POST | `/api/pos/:id/initialize-sample` | `initializeSample` | Re-seed an existing POS |
+| GET | `/api/pos/:id/menu` | `getMenu` | Categories + products + tables + open shift |
+| POST | `/api/pos/:id/process-sale` | `processSale` | Settle cart → Invoice + Payment + stock deduction |
+| GET | `/api/pos/:id/orders` | `listOrders` | List orders (`?status=`,`orderType=`,`table=`,`q=`,`from=`,`to=`) |
+| POST | `/api/pos/:id/orders` | `holdOrder` | Park an open tab (status `held`) |
+| POST | `/api/pos/:id/orders/kitchen` | `createKitchenOrder` | Send ticket to kitchen (status `preparing`) |
+| GET | `/api/pos/:id/orders/:orderId` | `readOrder` | Read one order |
+| PATCH | `/api/pos/:id/orders/:orderId/status` | `updateOrderStatus` | Change order / kitchen status |
+| PATCH | `/api/pos/:id/orders/:orderId/items/:itemId` | `updateOrderItemStatus` | Set item `prepStatus` (KDS) |
+| POST | `/api/pos/:id/orders/:orderId/cancel` | `cancelOrder` | Cancel order, free table |
+| GET | `/api/pos/:id/tables` | `listTables` | Floor plan |
+| POST | `/api/pos/:id/tables` | `createTable` | Add table |
+| PATCH | `/api/pos/:id/tables/:tableId` | `updateTable` | Update table (incl. `x`/`y`, status) |
+| DELETE | `/api/pos/:id/tables/:tableId` | `deleteTable` | Soft-delete table |
+| GET | `/api/pos/:id/kds` | `getKdsOrders` | Kitchen orders (`?station=`) |
+| GET | `/api/pos/:id/shifts` | `listShifts` | Shift history |
+| POST | `/api/pos/:id/shifts/open` | `openShift` | Open drawer with float |
+| POST | `/api/pos/:id/shifts/:shiftId/close` | `closeShift` | Close drawer, compute Z-report |
+| GET | `/api/pos/:id/shift-report` | `getShiftReport` | Open shift + live figures |
+| GET | `/api/pos/:id/customer-lookup` | `lookupCustomer` | Loyalty / client lookup by phone or name |
+| GET | `/api/pos/:id/analytics` | `getAnalytics` | Sales analytics (`?from=`,`to=`) |
+
+Key business rules in `posController`:
+- **Trusted pricing:** item prices/modifiers are resolved from the `Product` record; client-supplied prices are ignored.
+- **Totals:** `subTotal + taxTotal + serviceCharge − discount + tip`, floored at 0.
+- **Order number:** reserved atomically via `last_pos_order_number` setting.
+- **Stock:** validated before mutation, deducted via `stockService.detuctStock` with rollback on failure.
+- **Only one `POS` document is allowed** (`create` returns `409` if one exists).
+
 ---
 
 ## 5. Files, images, and PDFs

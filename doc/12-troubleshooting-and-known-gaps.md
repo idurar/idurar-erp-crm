@@ -28,19 +28,13 @@ const Taxes = Quote;
 
 3. **Real implementation:** add the missing page modules and lazy imports. This is a feature project, not a patch: backend `Quote`, `PaymentMode`, and `Taxes` models/controllers are also absent in this snapshot.
 
-### 1.2 `npm run setup` fails: missing `PaymentMode` / `Taxes`
+### 1.2 `npm run setup` (resolved)
 
-`backend/src/setup/setup.ts` creates the owner and settings, then requires `../models/appModels/PaymentMode` and `Taxes`. Those files do not exist in `backend/src/models/appModels/` (only `Client`, `Invoice`, `Payment`). Setup may partially succeed before failing, leaving an owner and settings behind.
+`setup.ts` now delegates to `installer.ts`, which no longer depends on `PaymentMode`/`Taxes`. It takes a MongoDB lock, creates the owner and seeds the default settings, and **rolls everything back** (owner, password, any half-inserted settings, lock) if a write fails, so a failed run can simply be repeated. Exit codes: `0` on success, `1` on any failure (missing `DATABASE`, unreachable MongoDB, already installed, ...). Covered by `backend/test/setup/` (see [00-first-time-setup.md](./00-first-time-setup.md) §10).
 
-**Fix options**
+### 1.3 `npm run reset` (resolved)
 
-- Remove the `PaymentMode`/`Taxes` requires and `insertMany` calls from `setup.ts` if you do not need those entities.
-- Add real models with those exact filenames and fields if you want the seeds.
-- Run setup only on a scratch database; if it partially completed, drop/recreate the database or deduplicate settings before trying again.
-
-### 1.3 `npm run reset` fails for the same reason
-
-`backend/src/setup/reset.ts` requires and deletes `PaymentMode`/`Taxes`. Apply the same removal or model addition. This script is destructive: it deletes admins, passwords, and settings. Never run it against live data.
+`reset.ts` deletes `Admin`, `AdminPassword`, `Setting` and the setup lock, and masks the `DATABASE` password in its error output. It is still destructive: never run it against live data.
 
 ### 1.4 `npm run upgrade` fails: missing script
 
@@ -53,7 +47,6 @@ const Taxes = Quote;
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | Blank screen; console shows `Quote is not defined` or similar | Undefined identifiers in `routes.tsx` (§1.1) | Remove/stub the quote, payment-mode, and taxes routes; restart Vite. |
-| `Cannot find module '../models/appModels/PaymentMode'` during setup/reset | Missing models (§1.2/1.3) | Remove those setup blocks or add the models; use a scratch DB. |
 | `Cannot find module './src/setup/upgrade.js'` | Broken `upgrade` script (§1.4) | Replace/remove script; write an explicit migration if needed. |
 | Other `/api` calls return `503` with `setupRequired:true` | `DATABASE` env var is not set | Set `DATABASE` (and `JWT_SECRET`) in the environment, restart. |
 | `GET /api/setup/status` returns 503 with `connected:false` | A URL is configured but MongoDB is unreachable | Check the URI, network/Atlas IP allowlist, and server logs; re-submit setup with a working URL if needed. |
@@ -83,9 +76,11 @@ const Taxes = Quote;
 | Negative payment amounts are accepted | Custom payment handlers reject only `amount === 0`; `Payment.amount` has no `min:0` | Add schema and controller checks for finite nonnegative amounts. |
 | `npm run production` appears to do nothing | Script only sets `NODE_ENV=production` and exits | Start with `npm start` or your process manager. |
 | Password reset accepts a very short password via API | `resetPassword.ts` only requires nonempty `password`; UI enforces min 8 | Add `Joi.string().min(8).required()`. |
-| `npm run setup` prints an error but CI continues | `setup.ts` catches all errors, logs them, then calls `process.exit()` with status 0; it is not idempotent | Fail explicitly with `process.exitCode=1`, make setup transactional/idempotent, and never rely on partial setup. |
 | ESLint/build warnings about engines | Local Node/npm differ from backend `20.9.0`/`10.2.4` or frontend `22.12.0`/`11.20.0` | Use the declared versions; `npm ci` from each package directory. |
 | Nothing happens when a new model is added | Backend not restarted or started from repo root | Restart from `backend/` so glob discovery runs. |
+| POS register shows "POS not found" / empty menu | No `POS` document initialized for that register | `POST /api/pos/initialize-sample` (or `/api/pos/:id/initialize-sample`) to seed, then reload `/pos/:id`. See [14-point-of-sale.md](./14-point-of-sale.md). |
+| `GET /api/pos/:id/menu` returns no categories/products | No `ProductCategory` / `Product` documents linked to categories | Seed via `initialize-sample`, or create categories + products under `/productcategory` and `/product`. |
+| Inventory stock `create` returns `400` `INSUFFICIENT_STOCK` | Not enough `availableQuantity` (`stockQuantity − reservedQuantity`) and `allowBackorder` is disabled | Stock in first (`POST /api/inventorystock/create` with `type: 'in'`), enable `allowBackorder` on the product, or reduce the quantity. |
 
 ---
 
@@ -274,7 +269,7 @@ These are not simple bugs; they are properties of the current design.
 | Email | Invoice/payment `sendMail` endpoints are premium stubs. | Send PDFs manually or implement the handlers. |
 | i18n | Frontend dictionary lookup disabled; backend locale hardcoded `en_us`. | Exact copy requires code changes. |
 | Security | CORS reflects any origin, rate limiter unused, `/download` and `/public` are public, errors can leak messages. | Harden before real deployment. |
-| Testing / CI | No `test` script in either package and no app build/test CI workflow. Existing `.github/workflows` contains CodeSee and repository-stats tooling only. | Changes rely on manual verification. |
+| Testing / CI | Backend `npm test` (node:test) covers first-time setup against a real MongoDB plus route/model/CRUD characterization; no CI workflow runs it. Existing `.github/workflows` contains CodeSee and repository-stats tooling only. | Run `npm test` locally before changes; add a CI job. |
 | Config | `setupConfig.json` uses a different schema and is never loaded at runtime. | Editing it has no effect. |
 | Migrations | `upgrade.js` missing; setup is not idempotent. | Upgrades are manual; see [11-deployment-operations.md](./11-deployment-operations.md). |
 
@@ -282,7 +277,7 @@ These are not simple bugs; they are properties of the current design.
 
 ## 6. Test recommendations
 
-There is no automated test suite in this snapshot. **Recommendation:** add one before making behavioural changes.
+The backend has a `node:test` suite (`cd backend && npm test`); first-time setup, the wizard API and the CLI scripts are covered end to end against a real MongoDB (`backend/test/setup/`). **Recommendation:** extend it with the remaining areas below before making behavioural changes.
 
 Minimum valuable coverage:
 
@@ -302,7 +297,7 @@ Minimum valuable coverage:
 4. **Settings**
    - `false`, `0`, and `''` persist through `updateBySettingKey`;
    - money/date helpers reflect changed settings;
-   - repeated setup does not duplicate rows (after idempotency fix).
+   - repeated setup does not duplicate rows (covered by `backend/test/setup/`).
 5. **Downloads**
    - PDF downloads for invoice/payment produce a file in the expected directory;
    - soft-deleted documents are not downloadable after the fix;
@@ -323,7 +318,7 @@ Suggested tooling: Node's built-in test runner or Vitest for backend units, Supe
 ## 7. Recommended fix order
 
 1. Make the frontend boot (§1.1, §3.1) — nothing else can be verified until this is done.
-2. Repair setup/reset/upgrade scripts on a scratch database (§1.2–1.4).
+2. Repair the upgrade script (§1.4); setup/reset already work (§1.2–1.3).
 3. Apply the security fixes: CORS allowlist, rate limiting, sanitized errors, `removed` check on downloads.
 4. Fix settings falsy values, password-reset null check, and translation lookup.
 5. Add regression tests and a CI smoke job.

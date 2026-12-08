@@ -5,6 +5,7 @@ const {
   isConfigured,
   isConfiguredByEnv,
   isValidDatabaseUrl,
+  maskDatabaseUrl,
   getLastConnectionError,
   connectDatabase,
 } = require('@/config/database');
@@ -87,12 +88,7 @@ const setupStatus = async (req: Request, res: Response) => {
   });
 };
 
-const getDatabaseUrlSafe = () => {
-  const url = String(process.env.DATABASE || '').trim();
-  if (!url) return '';
-  // Mask credentials in logs/responses: mongodb+srv://user:PASS@host/db
-  return url.replace(/:\/\/([^:]+):([^@]+)@/, '://$1:****@');
-};
+const getDatabaseUrlSafe = () => maskDatabaseUrl(process.env.DATABASE);
 
 const schema = Joi.object({
   name: Joi.string().trim().min(1).max(120).required().messages({
