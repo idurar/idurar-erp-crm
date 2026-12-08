@@ -1,6 +1,6 @@
 {
   "name": "idurar-erp-crm",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "engines": {
     "node": "22.12.0",
     "npm": "11.20.0"
