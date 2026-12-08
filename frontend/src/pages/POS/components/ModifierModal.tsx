@@ -52,7 +52,6 @@ const ModifierModal: React.FC<ModifierModalProps> = ({ product, currency, open, 
       setQuantity(initial?.quantity && initial.quantity > 0 ? initial.quantity : 1);
       setNote(initial?.note || '');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, product?._id]);
 
   const unitPrice = useMemo(() => {

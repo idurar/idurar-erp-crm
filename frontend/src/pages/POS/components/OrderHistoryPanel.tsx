@@ -70,14 +70,14 @@ const OrderHistoryPanel: React.FC<OrderHistoryPanelProps> = ({
       itemLayout="horizontal"
       size="small"
       renderItem={(order) => (
-        <List.Item style={{ padding: '8px 0' }} actions={[
-          <Tooltip title="Resume">
+        <List.Item key={order._id} style={{ padding: '8px 0' }} actions={[
+          <Tooltip key="resume" title="Resume">
             <Button key="resume" type="text" size="small" icon={<PlayCircleOutlined />} onClick={() => onResume(order)} />
           </Tooltip>,
-          <Tooltip title="View details">
+          <Tooltip key="view" title="View details">
             <Button key="view" type="text" size="small" icon={<EditOutlined />} onClick={() => onView(order)} />
           </Tooltip>,
-          <Tooltip title="Cancel">
+          <Tooltip key="cancel" title="Cancel">
             <Button key="cancel" type="text" size="small" danger icon={<ClockCircleOutlined />} onClick={() => handleCancel(order)} />
           </Tooltip>,
         ]}>

@@ -115,7 +115,6 @@ const CheckoutDrawer: React.FC<CheckoutDrawerProps> = ({
         { method: 'card', amount: 0 },
       ]);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const change = useMemo(() => {
