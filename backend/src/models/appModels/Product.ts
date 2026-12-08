@@ -20,6 +20,10 @@ const productSchema = new mongoose.Schema({
     trim: true,
     index: true,
   },
+  image: {
+    type: String,
+    trim: true,
+  },
   description: {
     type: String,
   },
@@ -65,6 +69,33 @@ const productSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  // Kitchen routing target for KDS (kitchen = hot food/oven, barista = drinks).
+  station: {
+    type: String,
+    enum: ['kitchen', 'barista', 'counter'],
+    default: 'kitchen',
+  },
+  prepTime: {
+    type: Number,
+    default: 0,
+  },
+  // Modifier groups drive the in-POS option picker (size, milk, crust, ...).
+  modifierGroups: [
+    {
+      name: { type: String, required: true },
+      required: { type: Boolean, default: false },
+      multiple: { type: Boolean, default: false },
+      min: { type: Number, default: 0 },
+      max: { type: Number, default: 1 },
+      options: [
+        {
+          name: { type: String, required: true },
+          priceDelta: { type: Number, default: 0 },
+          isDefault: { type: Boolean, default: false },
+        },
+      ],
+    },
+  ],
   createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
   created: {
     type: Date,
@@ -95,6 +126,7 @@ export interface IProduct {
   enabled?: boolean;
   name: string;
   sku?: string;
+  image?: string;
   description?: string;
   category?: string | { _id: string; name?: string };
   price: number;
@@ -106,6 +138,16 @@ export interface IProduct {
   taxRate?: number;
   trackStock?: boolean;
   allowBackorder?: boolean;
+  station?: 'kitchen' | 'barista' | 'counter';
+  prepTime?: number;
+  modifierGroups?: Array<{
+    name: string;
+    required?: boolean;
+    multiple?: boolean;
+    min?: number;
+    max?: number;
+    options: Array<{ name: string; priceDelta?: number; isDefault?: boolean }>;
+  }>;
   createdBy?: string | { _id: string };
   created?: Date;
   updated?: Date;

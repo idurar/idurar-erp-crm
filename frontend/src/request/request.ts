@@ -154,6 +154,21 @@ const request = {
     }
   },
 
+  // Generic DELETE against a full endpoint path (for custom, non-CRUD routes).
+  del: async ({ entity }: { entity: string }): Promise<ApiResponse> => {
+    try {
+      includeToken();
+      const response = await axios.delete(entity);
+      successHandler(response, {
+        notifyOnSuccess: true,
+        notifyOnFailed: true,
+      });
+      return response.data;
+    } catch (error) {
+      return errorHandler(error) as ApiResponse;
+    }
+  },
+
   filter: async ({
     entity,
     options = {},
