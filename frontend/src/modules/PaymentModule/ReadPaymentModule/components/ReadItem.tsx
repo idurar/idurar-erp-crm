@@ -37,12 +37,8 @@ export default function ReadItem({ config, selectedItem }: any) {
 
   const resetErp = {
     status: '',
-    client: {
-      name: '',
-      email: '',
-      phone: '',
-      address: '',
-    },
+    client: null,
+    invoice: null,
     subTotal: 0,
     taxTotal: 0,
     taxRate: 0,
@@ -55,13 +51,17 @@ export default function ReadItem({ config, selectedItem }: any) {
   const [currentErp, setCurrentErp]: any = useState(selectedItem ?? resetErp);
   const [client, setClient]: any = useState({});
 
+  // Keep the payment document as the source of truth. The linked invoice is
+  // available under currentErp.invoice and must not overwrite payment fields
+  // (number, amount, client, ...), otherwise guest payments (no client) crash
+  // when reading currentErp.client.name.
   useEffect(() => {
-    const controller = new AbortController();
     if (currentResult) {
-      const { invoice, _id, ...others } = currentResult;
-      setCurrentErp({ ...others, ...invoice, _id });
+      setCurrentErp(currentResult);
     }
-    return () => controller.abort();
+    return () => {
+      setCurrentErp(resetErp);
+    };
   }, [currentResult]);
 
   useEffect(() => {
@@ -70,15 +70,21 @@ export default function ReadItem({ config, selectedItem }: any) {
     }
   }, [currentErp]);
 
+  const invoice = currentErp?.invoice || {};
+
   return (
     <>
       <PageHeader
         onBack={() => {
           navigate(`/${entity.toLowerCase()}`);
         }}
-        title={`${ENTITY_NAME} # ${currentErp.number}/${currentErp.year || ''}`}
+        title={`${ENTITY_NAME} # ${currentErp.number}${invoice.year ? '/' + invoice.year : ''}`}
         ghost={false}
-        tags={<span>{currentErp.paymentStatus}</span>}
+        tags={
+          invoice.paymentStatus || invoice.status
+            ? <span>{invoice.paymentStatus || invoice.status}</span>
+            : null
+        }
         extra={[
           <Button
             key={`${uniqueId()}`}
@@ -134,7 +140,7 @@ export default function ReadItem({ config, selectedItem }: any) {
         }}
       >
         <Row>
-          <Statistic title="Status" value={currentErp.status} />
+          <Statistic title="Status" value={invoice.status || ''} />
           <Statistic
             title={translate('Paid')}
             value={moneyFormatter({
@@ -148,7 +154,7 @@ export default function ReadItem({ config, selectedItem }: any) {
           <Statistic
             title={translate('SubTotal')}
             value={moneyFormatter({
-              amount: currentErp.subTotal,
+              amount: invoice.subTotal,
               currency_code: currentErp.currency,
             })}
             style={{
@@ -157,7 +163,7 @@ export default function ReadItem({ config, selectedItem }: any) {
           />
           <Statistic
             title={translate('Total')}
-            value={moneyFormatter({ amount: currentErp.total, currency_code: currentErp.currency })}
+            value={moneyFormatter({ amount: invoice.total, currency_code: currentErp.currency })}
             style={{
               margin: '0 32px',
             }}
@@ -165,10 +171,10 @@ export default function ReadItem({ config, selectedItem }: any) {
         </Row>
       </PageHeader>
       <Divider dashed />
-      <Descriptions title={`${translate('Client')} : ${currentErp.client.name}`}>
-        <Descriptions.Item label={translate('Address')}>{client.address}</Descriptions.Item>
-        <Descriptions.Item label={translate('email')}>{client.email}</Descriptions.Item>
-        <Descriptions.Item label={translate('Phone')}>{client.phone}</Descriptions.Item>
+      <Descriptions title={`${translate('Client')} : ${currentErp?.client?.name || 'N/A'}`}>
+        <Descriptions.Item label={translate('Address')}>{client?.address}</Descriptions.Item>
+        <Descriptions.Item label={translate('email')}>{client?.email}</Descriptions.Item>
+        <Descriptions.Item label={translate('Phone')}>{client?.phone}</Descriptions.Item>
       </Descriptions>
       <Divider />
       <Row>
@@ -202,7 +208,7 @@ export default function ReadItem({ config, selectedItem }: any) {
           </Col>
           <Col className="gutter-row" span={12}>
             <p>
-              {moneyFormatter({ amount: currentErp.total, currency_code: currentErp.currency })}
+              {moneyFormatter({ amount: invoice.total, currency_code: currentErp.currency })}
             </p>
           </Col>
 
@@ -211,7 +217,7 @@ export default function ReadItem({ config, selectedItem }: any) {
           </Col>
           <Col className="gutter-row" span={12}>
             <p>
-              {moneyFormatter({ amount: currentErp.credit, currency_code: currentErp.currency })}
+              {moneyFormatter({ amount: invoice.credit, currency_code: currentErp.currency })}
             </p>
           </Col>
 
@@ -221,7 +227,7 @@ export default function ReadItem({ config, selectedItem }: any) {
           <Col className="gutter-row" span={12}>
             <p>
               {moneyFormatter({
-                amount: currentErp.total - currentErp.credit,
+                amount: (invoice.total || 0) - (invoice.credit || 0),
                 currency_code: currentErp.currency,
               })}
             </p>
