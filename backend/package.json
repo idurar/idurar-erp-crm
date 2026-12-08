@@ -6,7 +6,7 @@
     "node": "20.9.0"
   },
   "scripts": {
-    "start": "IDURAR_BUILD=dist node dist/server.js",
+    "start": "tsx src/server.ts",
     "dev": "tsx watch src/server.ts --exclude public/",
     "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
     "typecheck": "tsc --noEmit",

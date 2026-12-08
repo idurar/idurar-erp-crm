@@ -140,7 +140,7 @@ npm run dev       # http://localhost:3000
 # backend
 cd backend
 npm ci
-NODE_ENV=production npm start      # IDURAR_BUILD=dist node dist/server.js on PORT or 8888
+NODE_ENV=production npm start      # tsx src/server.ts on PORT or 8888
 
 # frontend
 cd frontend

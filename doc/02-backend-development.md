@@ -10,7 +10,7 @@ Implementation-level guide to `backend/`. Read [01-architecture.md](./01-archite
 
 | Command | What it runs | Notes |
 | --- | --- | --- |
-| `npm start` | `IDURAR_BUILD=dist node dist/server.js` | Production-style start; still reads `.env`. |
+| `npm start` | `tsx src/server.ts` | Starts the TypeScript source directly; still reads `.env`. |
 | `npm run dev` | `tsx watch src/server.ts --ignore public/` | Use during development; ignores file drops in `src/public/`. |
 | `npm run setup` | `tsx src/setup/setup.ts` | **Intended** to create the owner, default settings, taxes, payment mode; **run once per fresh DB.** In this snapshot it currently fails because `PaymentMode`/`Taxes` models are missing, after potentially inserting an owner/settings. |
 | `npm run reset` | `tsx src/setup/reset.ts` | Deletes Admin/AdminPassword/Setting (and tries to delete PaymentMode/Taxes); currently fails on missing models. Destructive. |
