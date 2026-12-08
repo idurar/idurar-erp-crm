@@ -33,6 +33,11 @@ const QuoteUpdate = lazy(() => import('@/pages/Quote/QuoteUpdate'));
 
 const Settings = lazy(() => import('@/pages/Settings/Settings'));
 
+const SalesOrder = lazy(() => import('@/pages/SalesOrder'));
+const POS = lazy(() => import('@/pages/POS'));
+const POSList = lazy(() => import('@/pages/POSList'));
+const POSCreate = lazy(() => import('@/pages/POSCreate'));
+const Dashboard = lazy(() => import('@/pages/Dashboard'));
 
 const Profile = lazy(() => import('@/pages/Profile'));
 
@@ -55,7 +60,11 @@ let routes: Record<string, any> = {
     },
     {
       path: '/',
-      element: <Invoice />,
+      element: <Dashboard />,
+    },
+    {
+      path: '/dashboard',
+      element: <Dashboard />,
     },
     {
       path: '/customer',
@@ -133,6 +142,22 @@ let routes: Record<string, any> = {
     {
       path: '/quote/update/:id',
       element: <QuoteUpdate />,
+    },
+    {
+      path: '/salesorder',
+      element: <SalesOrder />,
+    },
+    {
+      path: '/pos',
+      element: <POSList />,
+    },
+    {
+      path: '/pos/create',
+      element: <POSCreate />,
+    },
+    {
+      path: '/pos/:id',
+      element: <POS />,
     },
 
     {

@@ -36,6 +36,15 @@ routesList.forEach(({ entity, controllerName }: { entity: string; controllerName
   routerApp(entity, controller);
 });
 
+// Custom routes for POS
+router.route('/pos/initialize-sample').post(catchErrors(appControllers.posController.initializeSample));
+router.route('/pos/:id/menu').get(catchErrors(appControllers.posController.getMenu));
+router.route('/pos/:id/process-sale').post(catchErrors(appControllers.posController.processSale));
+
+// Custom routes for SalesOrder
+router.route('/salesorder/convert/:id').get(catchErrors(appControllers.salesOrderController.convert));
+router.route('/salesorder/mail').post(catchErrors(appControllers.salesOrderController.mail));
+
 module.exports = router;
 
 export {};
