@@ -37,9 +37,36 @@ routesList.forEach(({ entity, controllerName }: { entity: string; controllerName
 });
 
 // Custom routes for POS
-router.route('/pos/initialize-sample').post(catchErrors(appControllers.posController.initializeSample));
-router.route('/pos/:id/menu').get(catchErrors(appControllers.posController.getMenu));
-router.route('/pos/:id/process-sale').post(catchErrors(appControllers.posController.processSale));
+const pos = appControllers.posController;
+router.route('/pos/initialize-sample').post(catchErrors(pos.initializeSample));
+router.route('/pos/:id/initialize-sample').post(catchErrors(pos.initializeSample));
+router.route('/pos/:id/menu').get(catchErrors(pos.getMenu));
+router.route('/pos/:id/process-sale').post(catchErrors(pos.processSale));
+
+// Orders (hold / kitchen / status / cancel)
+router.route('/pos/:id/orders').get(catchErrors(pos.listOrders)).post(catchErrors(pos.holdOrder));
+router.route('/pos/:id/orders/kitchen').post(catchErrors(pos.createKitchenOrder));
+router.route('/pos/:id/orders/:orderId').get(catchErrors(pos.readOrder));
+router.route('/pos/:id/orders/:orderId/status').patch(catchErrors(pos.updateOrderStatus));
+router.route('/pos/:id/orders/:orderId/items/:itemId').patch(catchErrors(pos.updateOrderItemStatus));
+router.route('/pos/:id/orders/:orderId/cancel').post(catchErrors(pos.cancelOrder));
+
+// Floor plan tables
+router.route('/pos/:id/tables').get(catchErrors(pos.listTables)).post(catchErrors(pos.createTable));
+router.route('/pos/:id/tables/:tableId').patch(catchErrors(pos.updateTable)).delete(catchErrors(pos.deleteTable));
+
+// Kitchen display system
+router.route('/pos/:id/kds').get(catchErrors(pos.getKdsOrders));
+
+// Shifts / cash drawer
+router.route('/pos/:id/shifts').get(catchErrors(pos.listShifts));
+router.route('/pos/:id/shifts/open').post(catchErrors(pos.openShift));
+router.route('/pos/:id/shifts/:shiftId/close').post(catchErrors(pos.closeShift));
+router.route('/pos/:id/shift-report').get(catchErrors(pos.getShiftReport));
+
+// Customer / loyalty + analytics
+router.route('/pos/:id/customer-lookup').get(catchErrors(pos.lookupCustomer));
+router.route('/pos/:id/analytics').get(catchErrors(pos.getAnalytics));
 
 // Custom routes for SalesOrder
 router.route('/salesorder/convert/:id').get(catchErrors(appControllers.salesOrderController.convert));

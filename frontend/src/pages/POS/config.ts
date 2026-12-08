@@ -19,6 +19,7 @@ export const fields = {
     fields: {
       currency: { type: 'string', default: 'USD' },
       taxRate: { type: 'number', label: 'Tax Rate (%)', default: 0 },
+      serviceChargeRate: { type: 'number', label: 'Service Charge (%)', default: 0 },
       receiptFooter: { type: 'textarea' },
       enableTips: { type: 'boolean', default: true },
       tipPercentages: { type: 'array', fields: { type: 'number' }, default: [10, 15, 20] },

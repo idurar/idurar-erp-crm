@@ -24,6 +24,7 @@ const posSchema = new mongoose.Schema({
   config: {
     currency: { type: String, default: 'USD' },
     taxRate: { type: Number, default: 0 },
+    serviceChargeRate: { type: Number, default: 0 },
     receiptFooter: { type: String },
     enableTips: { type: Boolean, default: true },
     tipPercentages: { type: [Number], default: [10, 15, 20] },
@@ -65,6 +66,7 @@ export interface IPOSCategory {
 export interface IPOSConfig {
   currency?: string;
   taxRate?: number;
+  serviceChargeRate?: number;
   receiptFooter?: string;
   enableTips?: boolean;
   tipPercentages?: number[];

@@ -28,10 +28,13 @@ const invoiceSchema = new mongoose.Schema({
     type: Date,
     required: true,
   },
+  isGuest: { type: Boolean, default: false },
   client: {
     type: mongoose.Schema.ObjectId,
     ref: 'Client',
-    required: true,
+    required: function (this: any) {
+      return !this.isGuest;
+    },
     autopopulate: true,
   },
   converted: {
