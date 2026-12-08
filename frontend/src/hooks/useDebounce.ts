@@ -8,7 +8,6 @@ export default function useDebounce<T extends (...args: any[]) => any>(
 ) {
   const [isReady, cancel, reset] = useTimeoutFn(fn, ms);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   // keep simple: return tuple
   return [isReady, cancel, reset] as const;
 }
