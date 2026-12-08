@@ -63,7 +63,7 @@ const POSShell: React.FC = () => {
         tabBarStyle={{ margin: 0, padding: '0 16px', height: 56, background: '#fff' }}
         items={[
           { key: 'open', label: label(<ShoppingCartOutlined />, 'Open') },
-          { key: 'kds', label: label(<FireOutlined />, 'Kitchen') },
+          { key: 'kds', label: label(<FireOutlined />, 'Production') },
           { key: 'tables', label: label(<TableOutlined />, 'Tables') },
           { key: 'reports', label: label(<BarChartOutlined />, 'Reports') },
         ]}

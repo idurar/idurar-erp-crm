@@ -48,14 +48,15 @@ const CatalogPane: React.FC<CatalogPaneProps> = ({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
-      <div style={{ padding: '12px 16px 8px' }}>
+      <div style={{ padding: '14px 16px 10px' }}>
         <Input
           allowClear
           size={compact ? 'middle' : 'large'}
           prefix={<SearchOutlined />}
-          placeholder="Search products or scan SKU…"
+          placeholder="Search products…"
           value={search}
           onChange={(event) => onChangeSearch(event.target.value)}
+          style={{ width: '100%' }}
         />
       </div>
 
@@ -65,14 +66,22 @@ const CatalogPane: React.FC<CatalogPaneProps> = ({
             display: 'flex',
             gap: 8,
             overflowX: 'auto',
-            padding: '4px 16px 12px',
+            padding: '6px 16px 12px',
             scrollbarWidth: 'thin',
           }}
         >
           <Tag.CheckableTag
             checked={activeCategory === '__all__'}
             onChange={() => onChangeCategory('__all__')}
-            style={{ padding: '4px 12px', borderRadius: 16, fontSize: 13 }}
+            style={{
+              padding: '6px 14px',
+              borderRadius: 20,
+              fontSize: 13,
+              fontWeight: 600,
+              background: activeCategory === '__all__' ? '#165DFF' : 'transparent',
+              borderColor: activeCategory === '__all__' ? '#165DFF' : '#d9d9d9',
+              color: activeCategory === '__all__' ? '#fff' : '#595959',
+            }}
           >
             All
           </Tag.CheckableTag>
@@ -81,7 +90,16 @@ const CatalogPane: React.FC<CatalogPaneProps> = ({
               key={category._id}
               checked={activeCategory === category._id}
               onChange={() => onChangeCategory(category._id)}
-              style={{ padding: '4px 12px', borderRadius: 16, fontSize: 13, whiteSpace: 'nowrap' }}
+              style={{
+                padding: '6px 14px',
+                borderRadius: 20,
+                fontSize: 13,
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                background: activeCategory === category._id ? '#165DFF' : 'transparent',
+                borderColor: activeCategory === category._id ? '#165DFF' : '#d9d9d9',
+                color: activeCategory === category._id ? '#fff' : '#595959',
+              }}
             >
               {category.icon} {category.name}
               <Badge count={category.products.length} size="small" style={{ marginLeft: 6 }} />
@@ -92,13 +110,13 @@ const CatalogPane: React.FC<CatalogPaneProps> = ({
 
       <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 16px' }}>
         {visible.length === 0 ? (
-          <Empty description="No products match your search" style={{ marginTop: 60 }} />
+          <Empty description="No products match your search" style={{ marginTop: 80 }} />
         ) : (
           <div
             style={{
               display: 'grid',
               gridTemplateColumns: `repeat(auto-fill, minmax(${minWidth}px, 1fr))`,
-              gap: compact ? 8 : 12,
+              gap: compact ? 8 : 14,
             }}
           >
             {visible.map((product) => (

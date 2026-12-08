@@ -7,8 +7,8 @@ import {
   PlusOutlined,
   ReloadOutlined,
   ShoppingCartOutlined,
-  PauseCircleOutlined,
   ThunderboltOutlined,
+  PauseCircleOutlined,
 } from '@ant-design/icons';
 import type { CartItem, PosLoyalty } from '../types';
 import type { CartTotals } from '../utils';
@@ -61,7 +61,7 @@ const CartPanel: React.FC<CartPanelProps> = ({
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#fff' }}>
       <div
         style={{
-          padding: '12px 16px',
+          padding: '14px 16px',
           borderBottom: '1px solid #f0f0f0',
           display: 'flex',
           justifyContent: 'space-between',
@@ -113,48 +113,71 @@ const CartPanel: React.FC<CartPanelProps> = ({
         ) : (
           <List
             dataSource={cart}
+            itemLayout="horizontal"
             renderItem={(item) => (
               <List.Item
                 key={item.key}
-                style={{ padding: '8px 4px', alignItems: 'flex-start' }}
+                style={{ padding: '10px 4px', alignItems: 'center' }}
                 actions={[
                   <Button
                     key="edit"
                     type="text"
-                    size="large"
+                    size="small"
                     icon={<EditOutlined />}
                     onClick={() => onEdit(item)}
                   />,
                   <Button
                     key="remove"
                     type="text"
-                    size="large"
+                    size="small"
                     danger
                     icon={<DeleteOutlined />}
                     onClick={() => onRemove(item)}
                   />,
                 ]}
               >
+                <div
+                  style={{
+                    width: 56,
+                    height: 56,
+                    flexShrink: 0,
+                    borderRadius: 10,
+                    overflow: 'hidden',
+                    background: 'linear-gradient(135deg, #f8f9ff 0%, #eef2ff 100%)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 26,
+                    marginRight: 10,
+                  }}
+                >
+                  {item.product.image ? (
+                    <img
+                      src={item.product.image}
+                      alt={item.product.name}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                  ) : (
+                    item.product.name.toLowerCase().includes('pizza') ? '🍕' : '☕'
+                  )}
+                </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <Text strong style={{ fontSize: 13 }} ellipsis>
                     {item.product.name}
                   </Text>
                   {item.modifiers.length > 0 && (
-                    <div style={{ fontSize: 11, color: '#8c8c8c' }}>{modifierSummary(item)}</div>
+                    <div style={{ fontSize: 11, color: '#8c8c8c', marginTop: 2 }}>{modifierSummary(item)}</div>
                   )}
-                  {item.note ? <div style={{ fontSize: 11, color: '#fa8c16' }}>📝 {item.note}</div> : null}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                    <Button size="large" style={{ width: 48, height: 48 }} icon={<MinusOutlined />} onClick={() => onDec(item)} />
-                    <span style={{ minWidth: 22, textAlign: 'center', fontWeight: 600 }}>{item.quantity}</span>
-                    <Button size="large" style={{ width: 48, height: 48 }} icon={<PlusOutlined />} onClick={() => onInc(item)} />
-                    <Text type="secondary" style={{ fontSize: 11, marginLeft: 4 }}>
-                      × {formatMoney(item.unitPrice, currency)}
-                    </Text>
+                  {item.note ? <div style={{ fontSize: 11, color: '#fa8c16', marginTop: 2 }}>📝 {item.note}</div> : null}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 8 }}>
+                  <Button size="small" style={{ width: 34, height: 34 }} icon={<MinusOutlined />} onClick={() => onDec(item)} />
+                  <span style={{ minWidth: 20, textAlign: 'center', fontWeight: 700, fontSize: 13 }}>{item.quantity}</span>
+                  <Button size="small" style={{ width: 34, height: 34 }} icon={<PlusOutlined />} onClick={() => onInc(item)} />
+                  <div style={{ marginLeft: 8, fontSize: 12, color: '#595959' }}>
+                    {formatMoney(item.unitPrice * item.quantity, currency)}
                   </div>
                 </div>
-                <Text strong style={{ color: '#165DFF' }}>
-                  {formatMoney(item.unitPrice * item.quantity, currency)}
-                </Text>
               </List.Item>
             )}
           />
@@ -171,17 +194,17 @@ const CartPanel: React.FC<CartPanelProps> = ({
           <SummaryRow label="Discount" value={`-${formatMoney(totals.discount, currency)}`} green />
         )}
         {totals.tip > 0 && <SummaryRow label="Tip" value={formatMoney(totals.tip, currency)} />}
-        <Divider style={{ margin: '8px 0' }} />
+        <Divider style={{ margin: '10px 0' }} />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text strong style={{ fontSize: 16 }}>
+          <Text strong style={{ fontSize: 17 }}>
             Total
           </Text>
-          <Text strong style={{ fontSize: 20, color: '#165DFF' }}>
+          <Text strong style={{ fontSize: 22, color: '#165DFF' }}>
             {formatMoney(totals.total, currency)}
           </Text>
         </div>
 
-        <Space direction="vertical" style={{ width: '100%', marginTop: 12 }}>
+        <Space direction="vertical" style={{ width: '100%', marginTop: 14, gap: 8 }}>
           <Button
             type="primary"
             size="large"

@@ -4,13 +4,16 @@ import {
   Badge,
   Button,
   Card,
+  Divider,
   Drawer,
   Empty,
+  List,
   Modal,
   Segmented,
   Space,
   Spin,
   Steps,
+  Tabs,
   Tag,
   Tooltip,
   Typography,
@@ -41,7 +44,9 @@ import CheckoutDrawer from './components/CheckoutDrawer';
 import ReceiptModal, { type SaleResult } from './components/ReceiptModal';
 import TablePicker from './components/TablePicker';
 import ShiftDrawer from './components/ShiftDrawer';
-import HeldOrdersDrawer from './components/HeldOrdersDrawer';
+import PreviousOrdersDrawer from './components/PreviousOrdersDrawer';
+import OrderDetailModal from './components/OrderDetailModal';
+import OrderHistoryPanel from './components/OrderHistoryPanel';
 
 const { Text, Title } = Typography;
 
@@ -65,6 +70,9 @@ const POS: React.FC = () => {
   const [orderType, setOrderType] = useState<'dine_in' | 'takeaway' | 'delivery'>('dine_in');
   const [tableId, setTableId] = useState<string | undefined>();
 
+  const [rightPanelTab, setRightPanelTab] = useState<'current' | 'history'>('current');
+  const [historyOrders, setHistoryOrders] = useState<PosOrder[]>([]);
+
   const [tip, setTip] = useState(0);
   const [discount, setDiscount] = useState(0);
   const [customerName, setCustomerName] = useState('');
@@ -79,8 +87,12 @@ const POS: React.FC = () => {
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [tablePickerOpen, setTablePickerOpen] = useState(false);
   const [shiftOpen, setShiftOpen] = useState(false);
-  const [heldOpen, setHeldOpen] = useState(false);
+  const [previousOpen, setPreviousOpen] = useState(false);
+  const [previousOrders, setPreviousOrders] = useState<PosOrder[]>([]);
   const [heldOrders, setHeldOrders] = useState<PosOrder[]>([]);
+  const [previousActiveKey, setPreviousActiveKey] = useState<'open' | 'history'>('open');
+  const [viewOpen, setViewOpen] = useState(false);
+  const [viewOrder, setViewOrder] = useState<PosOrder | null>(null);
   const [tabletCartOpen, setTabletCartOpen] = useState(false);
   const [mobileStep, setMobileStep] = useState(0);
   const [shiftReport, setShiftReport] = useState<Record<string, number>>({});
@@ -116,6 +128,16 @@ const POS: React.FC = () => {
       notification.error({ message: 'Failed to load POS', description: (error as Error).message });
     } finally {
       setLoading(false);
+    }
+  }, [id]);
+
+  const loadHistoryOrders = useCallback(async () => {
+    if (!id) return;
+    try {
+      const orders = await posApi.listOrdersQuery(id, { status: 'completed,served,ready', limit: 50 });
+      setHistoryOrders(orders);
+    } catch {
+      setHistoryOrders([]);
     }
   }, [id]);
 
@@ -353,12 +375,13 @@ const POS: React.FC = () => {
 
   const openHeldOrders = async () => {
     if (!id) return;
-    setHeldOpen(true);
+    setPreviousOpen(true);
+    setPreviousActiveKey('open');
     try {
-      const orders = await posApi.listOrdersQuery(id, { status: 'held,open,preparing', limit: 50 });
-      setHeldOrders(orders);
+      const orders = await posApi.listOrdersQuery(id, { status: 'held,open,preparing,completed,served,ready', limit: 50 });
+      setPreviousOrders(orders);
     } catch {
-      setHeldOrders([]);
+      setPreviousOrders([]);
     }
   };
 
@@ -401,7 +424,7 @@ const POS: React.FC = () => {
     setCustomerName(order.customer?.name || '');
     setCustomerPhone(order.customer?.phone || '');
     setNotes(order.notes || '');
-    setHeldOpen(false);
+    setPreviousOpen(false);
     setMobileStep(1);
     fetchData();
   };
@@ -410,8 +433,82 @@ const POS: React.FC = () => {
     if (!id) return;
     try {
       await posApi.cancelOrder(id, order._id);
-      setHeldOrders((prev) => prev.filter((entry) => entry._id !== order._id));
+      setPreviousOrders((prev) => prev.filter((entry) => entry._id !== order._id));
       fetchData();
+    } catch (error) {
+      notification.error({ message: 'Failed to cancel order', description: (error as Error).message });
+    }
+  };
+
+  const openPreviousOrders = async () => {
+    if (!id) return;
+    setPreviousOpen(true);
+    setPreviousActiveKey('history');
+    try {
+      const orders = await posApi.listOrdersQuery(id, { status: 'held,open,preparing,completed,served,ready', limit: 50 });
+      setPreviousOrders(orders);
+    } catch {
+      setPreviousOrders([]);
+    }
+  };
+
+  const handleViewOrder = (order: PosOrder) => {
+    setViewOrder(order);
+    setViewOpen(true);
+  };
+
+  const handleEditPreviousOrder = async (order: PosOrder) => {
+    if (!id) return;
+    // Load the previous order back into the register so it can be edited
+    // and re-sent as a new sale. The original completed order is left intact.
+    setActiveOrderId(order._id);
+
+    const items: CartItem[] = (order.items || []).map((item, index) => {
+      const productId = typeof item.product === 'string' ? item.product : item.product?._id || `tmp-${index}`;
+      const modifiers = (item.modifiers || []).map((m) => ({
+        group: m.group || '',
+        option: m.option || '',
+        priceDelta: Number(m.priceDelta) || 0,
+      }));
+      return {
+        key: `${productId}|${modifierKey(modifiers)}|prev-${index}`,
+        product: {
+          _id: productId,
+          name: item.itemName,
+          price: item.basePrice ?? item.price,
+        },
+        quantity: item.quantity,
+        modifiers,
+        note: item.note || '',
+        unitPrice: item.price,
+      };
+    });
+    setCart(items);
+    setOrderType(order.orderType || 'dine_in');
+    setTableId(typeof order.table === 'string' ? order.table : order.table?._id);
+    setCustomerName(order.customer?.name || '');
+    setCustomerPhone(order.customer?.phone || '');
+    setNotes(order.notes || '');
+    setTip(order.tip || 0);
+    setDiscount(order.discount || 0);
+    setPreviousOpen(false);
+    setViewOpen(false);
+    setMobileStep(1);
+    fetchData();
+    notification.info({
+      message: 'Order loaded for editing',
+      description: 'Modify items if needed, then Charge to re-send.',
+    });
+  };
+
+  const handleCancelPreviousOrder = async (order: PosOrder) => {
+    if (!id) return;
+    try {
+      await posApi.cancelOrder(id, order._id);
+      setPreviousOrders((prev) => prev.filter((entry) => entry._id !== order._id));
+      setViewOpen(false);
+      fetchData();
+      notification.success({ message: 'Order cancelled' });
     } catch (error) {
       notification.error({ message: 'Failed to cancel order', description: (error as Error).message });
     }
@@ -642,6 +739,17 @@ const POS: React.FC = () => {
             </Button>
           </Badge>
         </Tooltip>
+        <Tooltip title="Previous orders">
+          <Badge count={previousOrders.length} size="small">
+            <Button
+              icon={<ReloadOutlined />}
+              onClick={openPreviousOrders}
+              style={{ background: '#1d2f57', color: '#fff', borderColor: '#2b3f6b' }}
+            >
+              Previous
+            </Button>
+          </Badge>
+        </Tooltip>
         <Tooltip title="Cash drawer & shift">
           <Badge dot={!openShift} color="red">
             <Button
@@ -698,8 +806,29 @@ const POS: React.FC = () => {
             columns={4}
           />
         </div>
-        <div style={{ width: 380, borderLeft: '1px solid #e5e9f2', minHeight: 0 }}>
-          <CartPanel {...cartProps} />
+        <div style={{ width: 380, borderLeft: '1px solid #e5e9f2', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <Tabs
+            activeKey={rightPanelTab}
+            onChange={(key) => {
+              setRightPanelTab(key as 'current' | 'history');
+              if (key === 'history') loadHistoryOrders();
+            }}
+            tabBarExtraContent={
+              (() => {
+                const count = historyOrders.length + heldOrders.length;
+                return count > 0 ? <Badge count={count} size="small" /> : null;
+              })()
+            }
+          >
+            <Tabs.TabPane tab="Current Order" key="current">
+              <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                <CartPanel {...cartProps} />
+              </div>
+            </Tabs.TabPane>
+            <Tabs.TabPane tab="Order History" key="history">
+              <OrderHistoryPanel orders={historyOrders} heldOrders={heldOrders} currency={currency} onResume={resumeOrder} onView={handleViewOrder} onCancel={cancelHeld} />
+            </Tabs.TabPane>
+          </Tabs>
         </div>
       </div>
     );
@@ -871,13 +1000,26 @@ const POS: React.FC = () => {
         onCloseShift={doCloseShift}
       />
 
-      <HeldOrdersDrawer
-        open={heldOpen}
-        orders={heldOrders}
+      <PreviousOrdersDrawer
+        open={previousOpen}
+        activeKey={previousActiveKey}
+        orders={previousOrders}
         currency={currency}
-        onClose={() => setHeldOpen(false)}
+        onClose={() => setPreviousOpen(false)}
+        onChangeTab={(key) => setPreviousActiveKey(key as 'open' | 'history')}
+        onView={handleViewOrder}
+        onEdit={handleEditPreviousOrder}
+        onCancel={handleCancelPreviousOrder}
         onResume={resumeOrder}
-        onCancel={cancelHeld}
+      />
+
+      <OrderDetailModal
+        open={viewOpen}
+        order={viewOrder}
+        currency={currency}
+        onClose={() => setViewOpen(false)}
+        onEdit={handleEditPreviousOrder}
+        onCancel={handleCancelPreviousOrder}
       />
 
       <Drawer

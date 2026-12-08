@@ -20,6 +20,10 @@ const productSchema = new mongoose.Schema({
     trim: true,
     index: true,
   },
+  image: {
+    type: String,
+    trim: true,
+  },
   description: {
     type: String,
   },
@@ -122,6 +126,7 @@ export interface IProduct {
   enabled?: boolean;
   name: string;
   sku?: string;
+  image?: string;
   description?: string;
   category?: string | { _id: string; name?: string };
   price: number;

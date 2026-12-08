@@ -475,6 +475,7 @@ function modelController() {
             description: p.description,
             price: p.price,
             sku: p.sku,
+            image: p.image || '',
             station: p.station || 'kitchen',
             prepTime: p.prepTime || 0,
             trackStock: p.trackStock,

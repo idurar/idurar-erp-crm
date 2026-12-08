@@ -19,6 +19,7 @@ export interface PosProduct {
   description?: string;
   price: number;
   sku?: string;
+  image?: string;
   station?: 'kitchen' | 'barista' | 'counter';
   prepTime?: number;
   trackStock?: boolean;

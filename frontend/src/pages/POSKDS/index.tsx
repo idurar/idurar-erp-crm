@@ -31,7 +31,7 @@ type Station = 'all' | 'kitchen' | 'barista' | 'counter';
 
 const STATION_LABEL: Record<string, string> = {
   all: 'All stations',
-  kitchen: '🍳 Kitchen',
+  kitchen: 'Production',
   barista: '☕ Barista',
   counter: '🧾 Counter',
 };
@@ -244,7 +244,7 @@ const POSKDS: React.FC = () => {
             <Button type="text" style={{ color: '#fff' }} icon={<ArrowLeftOutlined />} onClick={() => navigate(`/pos/${id}`)} />
           </Tooltip>
           <Title level={4} style={{ color: '#fff', margin: 0 }}>
-            Kitchen Display
+            Production Display
           </Title>
           <Badge count={orders.length} showZero color="#165DFF" />
           <Tag color="blue">{totalItems} items</Tag>
