@@ -844,6 +844,7 @@ const POS: React.FC = () => {
         currency={currency}
         posName={pos.name}
         receiptFooter={pos.config?.receiptFooter}
+        printReceipt={pos.config?.printReceipt ?? true}
         onClose={() => setReceiptOpen(false)}
         onNewOrder={handleNewOrder}
       />

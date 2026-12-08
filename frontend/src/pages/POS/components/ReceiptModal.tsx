@@ -20,6 +20,7 @@ interface ReceiptModalProps {
   currency: string;
   posName: string;
   receiptFooter?: string;
+  printReceipt?: boolean;
   onClose: () => void;
   onNewOrder: () => void;
 }
@@ -57,7 +58,7 @@ function buildReceiptHtml(result: SaleResult, currency: string, posName: string,
   </body></html>`;
 }
 
-const ReceiptModal: React.FC<ReceiptModalProps> = ({ open, result, currency, posName, receiptFooter, onClose, onNewOrder }) => {
+const ReceiptModal: React.FC<ReceiptModalProps> = ({ open, result, currency, posName, receiptFooter, printReceipt = true, onClose, onNewOrder }) => {
   const order = result?.order;
 
   const handlePrint = React.useCallback(() => {
@@ -131,9 +132,11 @@ const ReceiptModal: React.FC<ReceiptModalProps> = ({ open, result, currency, pos
         </div>
 
         <Space direction="vertical" style={{ width: '100%', marginTop: 16 }}>
-          <Button size="large" style={{ height: 56 }} icon={<PrinterOutlined />} block onClick={handlePrint}>
-            Print receipt
-          </Button>
+          {printReceipt !== false && (
+            <Button size="large" style={{ height: 56 }} icon={<PrinterOutlined />} block onClick={handlePrint}>
+              Print receipt
+            </Button>
+          )}
           <Button type="primary" size="large" style={{ height: 64, fontSize: 18 }} icon={<PlusOutlined />} block onClick={onNewOrder}>
             Start new order
           </Button>
