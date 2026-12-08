@@ -8,11 +8,13 @@ import { backendDir, require } from './load-source.mjs';
 // entity order, and the generated router relies on it.
 const expectedEntities = [
   ['taxes', 'Taxes', 'taxesController'],
+  ['salesorder', 'SalesOrder', 'salesOrderController'],
   ['quote', 'Quote', 'quoteController'],
   ['productcategory', 'ProductCategory', 'productCategoryController'],
   ['product', 'Product', 'productController'],
   ['paymentmode', 'PaymentMode', 'paymentModeController'],
   ['payment', 'Payment', 'paymentController'],
+  ['pos', 'POS', 'pOSController'],
   ['lead', 'Lead', 'leadController'],
   ['invoice', 'Invoice', 'invoiceController'],
   ['inventorystock', 'InventoryStock', 'inventoryStockController'],
@@ -43,7 +45,7 @@ test('generated route table is unchanged after the TypeScript conversion', () =>
     routesList.map(({ entity, modelName, controllerName }) => [entity, modelName, controllerName]),
     expectedEntities
   );
-  assert.equal(routeLines(routesList).length, 100);
+  assert.equal(routeLines(routesList).length, 120);
 });
 
 test('built route table matches the source route table', (context) => {

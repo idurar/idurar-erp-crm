@@ -75,11 +75,21 @@ test('generic update sets only allowlisted, non-protected schema fields', async 
 
   assert.equal(response.statusCode, 200);
   assert.deepEqual(Model.calls[0][0], { _id: 'record-id', removed: false });
-  assert.deepEqual(Model.calls[0][1], {
-    $set: {
-      name: 'Updated',
-      profile: { name: 'Nested update' },
-    },
+  const updateOp = Model.calls[0][1];
+  assert.deepEqual(updateOp.$set.name, 'Updated');
+  assert.deepEqual(updateOp.$set.profile, { name: 'Nested update' });
+  assert.ok(updateOp.$set.updated instanceof Date, 'updated timestamp should be set');
+  assert.deepEqual(updateOp.$set.removed, undefined);
+  assert.deepEqual(updateOp.$set.createdBy, undefined);
+  assert.deepEqual(body, {
+    name: 'Updated',
+    removed: true,
+    createdBy: 'other-owner',
+    created: '2025-01-01',
+    updated: '2025-01-02',
+    _id: 'other-id',
+    profile: { name: 'Nested update' },
+    unknownField: 'ignored',
   });
   assert.deepEqual(body, {
     name: 'Updated',
