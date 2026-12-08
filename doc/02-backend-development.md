@@ -12,11 +12,11 @@ Implementation-level guide to `backend/`. Read [01-architecture.md](./01-archite
 | --- | --- | --- |
 | `npm start` | `tsx src/server.ts` | Starts the TypeScript source directly; `tsx` is a runtime dependency so this works with production-only installs. Still reads `.env`. |
 | `npm run dev` | `tsx watch src/server.ts --ignore public/` | Use during development; ignores file drops in `src/public/`. |
-| `npm run setup` | `tsx src/setup/setup.ts` | **Intended** to create the owner, default settings, taxes, payment mode; **run once per fresh DB.** In this snapshot it currently fails because `PaymentMode`/`Taxes` models are missing, after potentially inserting an owner/settings. |
-| `npm run reset` | `tsx src/setup/reset.ts` | Deletes Admin/AdminPassword/Setting (and tries to delete PaymentMode/Taxes); currently fails on missing models. Destructive. |
+| `npm run setup` | `tsx src/setup/setup.ts` | Creates the owner (`SETUP_ADMIN_EMAIL`/`SETUP_ADMIN_PASSWORD`, default `admin@admin.com`/`admin123`) and seeds the default settings; **run once per fresh DB** (a second run fails with `Application is already installed.`). Rolls back on failure. Needs `DATABASE`. |
+| `npm run reset` | `tsx src/setup/reset.ts` | Deletes Admin/AdminPassword/Setting and the setup lock. Destructive. |
 | `npm run build` | `tsc -p tsconfig.build.json && node scripts/copy-assets.mjs` | Emits CommonJS to `dist/` and copies Pug templates/public assets. |
 | `npm run typecheck` | `tsc --noEmit` | Strict type check of `src/` and `../shared/types/`. |
-| `npm test` | `node --test test/*.test.mjs` | DB-free characterization tests for routes, models, money math and formatters. |
+| `npm test` | `node --test test/*.test.mjs test/setup/*.test.mjs` | Characterization tests for routes, models, money math and formatters, plus the first-time setup suite in `test/setup/`, which runs against a throwaway real `mongod` (`mongodb-memory-server`; the binary is downloaded on the first run, or set `MONGOMS_SYSTEM_BINARY` to a local `mongod`). Never touches `DATABASE` from `.env`. |
 | `npm run upgrade` | `node src/setup/upgrade.js` | Script declared in `package.json`; the file is not present in this snapshot — see `12`. |
 
 Run these from `backend/`. Discovery globs are resolved from `src/` (dev) or `dist/` (build), so scripts no longer depend on the shell CWD. The server, setup and reset scripts still read `.env`/`.env.local` from the `backend/` directory.
@@ -335,4 +335,4 @@ Route order matters: register specific static paths before `/:id` paths if you a
 - Always inject `createdBy: req.admin._id` on owner-scoped documents (the generic factory does **not** do this).
 - Use `currency.js` helpers (`calculate.add/sub/multiply/divide`) for money math to avoid float drift.
 - Do not return raw `error` objects to clients in production; current code does — Recommendation: add a sanitizing error middleware.
-- There is no automated test suite in this snapshot. Recommendation: add integration tests for route registration, JWT rejection, soft delete, and invoice totals before large refactors.
+- The test suite (`npm test`) covers route registration, model registry, generic update, formatters and first-time setup. Recommendation: add integration tests for JWT rejection, soft delete, and invoice totals before large refactors.

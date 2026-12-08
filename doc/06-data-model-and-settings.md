@@ -293,7 +293,7 @@ Stores file metadata (`modelName`, `fieldId`, `fileName`, `fileType`, `isPublic`
 | `idurar_app_country`, `idurar_app_timezone`, `idurar_app_email`, `idurar_app_company_email` | `null` | business identity |
 | `idurar_app_has_mutli_branch` | `false` | flag only; no branch logic |
 | `idurar_app_industry` | `default` | unused in current UI |
-| `idurar_app_early_access` | `default` (despite `valueType: boolean`) | unused in current UI |
+| `idurar_app_early_access` | `false` | unused in current UI |
 
 ### 4.2 `companySettings.json` (settingCategory `company_settings`)
 

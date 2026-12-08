@@ -125,7 +125,7 @@ So a missing trailing slash produces URLs like `https://hostapi/`. Also note `WE
 cd backend
 npm ci
 # edit .env / .env.local
-npm run setup     # known broken in this snapshot; see doc 12
+npm run setup     # creates the owner + default settings once per fresh DB; see doc 00
 npm run dev       # http://localhost:8888
 
 # frontend — separate terminal
@@ -303,7 +303,7 @@ There is no migration framework and `npm run upgrade` points to the missing `bac
 3. Apply in staging: `git pull`, `npm ci` in both packages, rebuild frontend, restart backend.
 4. Smoke test login, list/create/edit/delete, PDF download, settings persistence, and file uploads.
 5. Deploy to production with the same steps; keep the previous release available for rollback.
-6. If a schema change needs data migration, write an explicit script. Do not re-run `npm run setup`: it inserts another owner and duplicates settings (and fails on missing models in this snapshot).
+6. If a schema change needs data migration, write an explicit script. Do not re-run `npm run setup` on a live database: it refuses with `Application is already installed.`, and `npm run reset` would wipe the owner and settings.
 
 For future releases, **Recommendation**: add idempotent migrations with version tracking, and replace the broken `upgrade` script with a real migration entrypoint.
 

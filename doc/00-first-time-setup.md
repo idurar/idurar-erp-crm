@@ -83,7 +83,7 @@ Visit **http://localhost:3000**.
 - If MongoDB is not reachable, you will see a connection error screen with a **Retry** button.
 - If everything is ready and no owner exists yet, you will see the **setup wizard**:
   1. **Owner account** — full name, email, password (min 8 chars, lowercase + number), confirm password.
-  2. **Organization** — company name, country, timezone, language, currency.
+  2. **Organization** — company name (saved as the `company_name` setting), country, timezone, language, currency (saved as `default_currency_code`; symbol/format stay at the seeded defaults until changed in **Settings**).
 
 After submitting, you are redirected to **http://localhost:3000/login** with a "Setup complete" notification.
 
@@ -204,7 +204,7 @@ These are read once at setup time and inserted into MongoDB. After setup, edit s
 | `Invalid DATABASE` | URI doesn't start with `mongodb://` or `mongodb+srv://` | Correct the URI format in `backend/.env` |
 | `Application is already installed` (409) | Owner already exists | Use `npm run reset` to wipe, then re-run setup — or just log in |
 | Setup wizard shows blank / stuck | Frontend can't reach backend API | Verify backend is running on :8888; check CORS and `VITE_BACKEND_SERVER` |
-| `npm run setup` fails on missing models | `PaymentMode`/`Taxes` models absent in this snapshot | See [12-troubleshooting-and-known-gaps.md](./12-troubleshooting-and-known-gaps.md) §1 |
+| Setup failed half-way (DB hiccup, crash) | A write failed after the owner was created | Nothing to clean up: setup rolls back its writes and releases its lock, so just run it again. If a crashed process left the lock behind, it is taken over after 5 minutes, or run `npm run reset` |
 
 ---
 
@@ -217,7 +217,24 @@ These are read once at setup time and inserted into MongoDB. After setup, edit s
 
 ---
 
-## 10. Related Documents
+## 10. Setup Test Suite
+
+`cd backend && npm test` includes `backend/test/setup/`, which proves the first-time setup against a **real MongoDB** (a throwaway `mongod` started by `mongodb-memory-server`, real Mongoose models, real bcrypt, real Express app). The first run downloads the `mongod` binary; set `MONGOMS_SYSTEM_BINARY=/path/to/mongod` to use a local one. The tests never read or touch the `DATABASE` from `.env`/`.env.local`.
+
+| File | What it proves |
+|------|----------------|
+| `default-settings.test.mjs` | Every seed JSON is a valid, non-empty array that passes the real `Setting` schema, keys are unique, `valueType` matches the value, and every key/counter the backend reads is seeded |
+| `installer.test.mjs` | Owner, password hash (login-able), all settings and wizard overrides are written; second/concurrent installs are refused; stale vs. fresh lock; validation errors; rollback when saving the password or settings fails (including a half-inserted batch); broken seed files abort cleanly; a fresh install can load settings, format money/dates and issue document numbers |
+| `wizard.test.mjs` | The wizard journey over HTTP: missing/invalid `DATABASE`, lock conflict (409), unexpected failure (500, nothing left behind), success, login with the wizard credentials, authenticated API call, second attempt (409) |
+| `wizard-validation.test.mjs`, `wizard-rate-limit.test.mjs` | Every payload rule of `POST /api/setup` and the 10-per-window rate limit |
+| `wizard-db-down.test.mjs` | Unreachable MongoDB (no password leak in responses), then Retry once it is up |
+| `cli.test.mjs`, `cli-db-down.test.mjs` | `npm run setup` / `npm run reset` as the owner runs them: success, custom credentials, repeat run, reset then setup again, missing/invalid/unreachable `DATABASE` |
+
+The two `*-db-down` files wait out the 10 s MongoDB server-selection timeout on purpose.
+
+---
+
+## 11. Related Documents
 
 | Topic | Doc |
 |-------|-----|
