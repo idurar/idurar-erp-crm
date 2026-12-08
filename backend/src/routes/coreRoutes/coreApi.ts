@@ -6,6 +6,7 @@ const router = express.Router();
 
 const adminController = require('@/controllers/coreControllers/adminController');
 const settingController = require('@/controllers/coreControllers/settingController');
+const dashboardController = require('@/controllers/coreControllers/dashboardController');
 
 const { img402Upload } = require('@/middlewares/uploadMiddleware');
 
@@ -52,6 +53,16 @@ router
     catchErrors(settingController.updateBySettingKey)
   );
 router.route('/setting/updateManySetting').patch(catchErrors(settingController.updateManySetting));
+
+// Dashboard Analytics
+router.route('/dashboard/overview').get(catchErrors(dashboardController.getOverview));
+router.route('/dashboard/revenue-chart').get(catchErrors(dashboardController.getRevenueChart));
+router.route('/dashboard/top-products').get(catchErrors(dashboardController.getTopProducts));
+router.route('/dashboard/low-stock').get(catchErrors(dashboardController.getLowStockAlerts));
+router.route('/dashboard/inventory-valuation').get(catchErrors(dashboardController.getInventoryValuation));
+router.route('/dashboard/payment-breakdown').get(catchErrors(dashboardController.getPaymentBreakdown));
+router.route('/dashboard/top-customers').get(catchErrors(dashboardController.getTopCustomers));
+
 module.exports = router;
 
 export {};

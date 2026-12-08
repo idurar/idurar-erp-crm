@@ -32,9 +32,11 @@ const update = async (Model: any, req: Request, res: Response) => {
       .map((path) => path.split('.')[0])
       .filter((field) => !protectedFields.has(field))
   );
-  const updates = Object.fromEntries(
+  const updates: Record<string, unknown> = Object.fromEntries(
     Object.entries(body).filter(([field]) => allowedFields.has(field))
   );
+  // Always refresh the updated timestamp on write.
+  updates.updated = new Date();
 
   const result = await Model.findOneAndUpdate(
     {

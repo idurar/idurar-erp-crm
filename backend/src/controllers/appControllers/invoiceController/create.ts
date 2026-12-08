@@ -106,6 +106,20 @@ const create = async (req: Request, res: Response) => {
   body['paymentStatus'] = paymentStatus;
   body['createdBy'] = (req as AuthenticatedRequest).admin?._id;
 
+  // Atomically reserve the next invoice number BEFORE saving so concurrent
+  // requests can never collide on the same number.
+  const invoiceNumberSetting = await increaseBySettingKey({
+    settingKey: 'last_invoice_number',
+  });
+  const nextInvoiceNumber = Number(invoiceNumberSetting) || 1;
+  const currentYear = new Date().getFullYear();
+  body['number'] = nextInvoiceNumber;
+  body['year'] = currentYear;
+  body['date'] = body.date ? new Date(body.date) : new Date();
+  body['expiredDate'] = body.expiredDate
+    ? new Date(body.expiredDate)
+    : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+
   // Creating a new document in the collection
   const result = await new Model(body).save();
   const fileId = 'invoice-' + result._id + '.pdf';
@@ -144,10 +158,6 @@ const create = async (req: Request, res: Response) => {
       }
     }
   }
-
-  increaseBySettingKey({
-    settingKey: 'last_invoice_number',
-  });
 
   // Returning successfull response
   return res.status(200).json({

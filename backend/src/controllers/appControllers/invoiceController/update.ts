@@ -47,7 +47,7 @@ const update = async (req: Request, res: Response) => {
 
   const newStatus = (value && value.status) || previousInvoice.status;
 
-  const { items = [], taxRate = 0, discount = 0 } = req.body;
+  const { items = [], taxRate = 0, discount = 0 } = value;
 
   if (items.length === 0) {
     return res.status(400).json({
@@ -114,6 +114,7 @@ const update = async (req: Request, res: Response) => {
   let paymentStatus =
     calculate.sub(total, discount) === credit ? 'paid' : credit > 0 ? 'partially' : 'unpaid';
   body['paymentStatus'] = paymentStatus;
+  body['updated'] = new Date();
 
   const result = await Model.findOneAndUpdate({ _id: req.params.id, removed: false }, body, {
     new: true, // return the new result instead of the old one
