@@ -19,6 +19,7 @@ const AdminPasswordSchema = new Schema({
   },
   emailToken: String,
   resetToken: String,
+  resetTokenExpires: Date,
   emailVerified: {
     type: Boolean,
     default: false,
@@ -52,6 +53,7 @@ export interface IAdminPassword {
   salt: string;
   emailToken?: string;
   resetToken?: string;
+  resetTokenExpires?: Date;
   emailVerified?: boolean;
   authType?: string;
   loggedSessions?: string[];

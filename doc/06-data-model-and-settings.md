@@ -253,7 +253,7 @@ No `Role`/`Permission` collection; no multi-user UI. `frontend/src/forms/AdminFo
 | --- | --- |
 | `user` | ObjectId → `Admin`, required, **unique** |
 | `password`, `salt` | required; hash = `bcrypt(salt + password)` |
-| `emailToken`, `resetToken` | password reset / verification |
+| `emailToken`, `resetToken`, `resetTokenExpires` | password reset / verification; reset tokens are crypto-random, single use, and expire 15 minutes after issuance |
 | `emailVerified` | default `false`; setup sets `true` |
 | `authType` | default `'email'` |
 | `loggedSessions: [String]` | **JWT whitelist** — a token works only while present here; logout removes it |
