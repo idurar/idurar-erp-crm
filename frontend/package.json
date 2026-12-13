@@ -24,7 +24,7 @@
     "redux": "^5.0.1",
     "reselect": "^5.1.0",
     "shortid": "^2.2.16",
-    "vite": "^8.4.0"
+    "vite": "^8.4.1"
   },
   "scripts": {
     "dev": "vite",
