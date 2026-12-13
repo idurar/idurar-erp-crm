@@ -22,8 +22,8 @@ Authorization: Bearer <token>
 
 - Token obtained from `POST /api/login`.
 - All `/api` routes except `setup/status`, `setup`, `login`, `forgetpassword`, `resetpassword` require it (and require a live database connection). `/api/logout` is protected by `isValidAuthToken`.
-- `isValidAuthToken` verifies the JWT with `JWT_SECRET`, checks that the user exists and is not removed, and requires the exact token to be present in `AdminPassword.loggedSessions`. It sets `req.admin`.
-- Missing token and unknown/logged-out token return **401** with `jwtExpired:true`. **Invalid/expired JWTs currently throw inside the verifier and return 500, still with `jwtExpired:true`.** A missing `AdminPassword` can also become 500. The frontend clears `localStorage.auth` and redirects to `/logout` when `jwtExpired` is present.
+- `isValidAuthToken` verifies the JWT with `JWT_SECRET`, checks that the user and password document exist and are not removed, and requires the exact token to be present in `AdminPassword.loggedSessions` with a matching `sessionVersion`. It sets `req.admin`.
+- Missing token, unknown/logged-out token, missing `AdminPassword`, and a stale `sessionVersion` return **401** with `jwtExpired:true`. **Invalid/expired JWTs currently throw inside the verifier and return 500, still with `jwtExpired:true`.** The frontend clears `localStorage.auth` and redirects to `/logout` when `jwtExpired` is present.
 
 ### Response envelope
 
@@ -67,9 +67,9 @@ Failures keep the same shape with `"success": false` and often an `error` field.
 
 | Method | Path | Body | Notes |
 | --- | --- | --- | --- |
-| POST | `/api/login` | `{ email, password, remember? }` | Joi-validates email/password. Password is compared with bcrypt against `salt + password`. Token expires in `24h`, or `8760h` (365 days) when `remember` is truthy. Token is pushed into `loggedSessions`. Response `result` contains `_id, name, surname, role, email, photo, token, maxAge`. |
-| POST | `/api/forgetpassword` | `{ email }` | Generates a 32-byte `crypto.randomBytes` reset token, stores it with a 15-minute expiry in `AdminPassword.resetToken` / `resetTokenExpires`, emails a link via Resend. Shares a 20 requests / 15 min per-IP limit with `/api/resetpassword`. Uses hard-coded `https://cloud.idurarapp.com` base from `useAppSettings()` — change it for self-hosted installs. |
-| POST | `/api/resetpassword` | `{ password, userId, resetToken }` | Rejects missing, expired, or already-used tokens with 403, then rehashes the password with a new salt, unsets the reset token (single use), replaces `loggedSessions` with a fresh 24h JWT (revoking older sessions), and returns a login response. Shares the limiter with `/api/forgetpassword`. |
+| POST | `/api/login` | `{ email, password, remember? }` | Joi-validates email/password. Password is compared with bcrypt against `salt + password`. Token expires in `24h`, or `8760h` (365 days) when `remember` is truthy. The token carries the password document's `sessionVersion` and is pushed into `loggedSessions` only while that version is still current. Response `result` contains `_id, name, surname, role, email, photo, token, maxAge`. |
+| POST | `/api/forgetpassword` | `{ email }` | Always returns the same 200 "check your inbox" response for valid email syntax so registered addresses cannot be enumerated. For a match, generates a 32-byte `crypto.randomBytes` reset token, stores it with a 15-minute expiry in `AdminPassword.resetToken` / `resetTokenExpires`, and emails a link via Resend. Shares a 20 requests / 15 min per-IP limit with `/api/resetpassword` (client IP derived via `TRUST_PROXY`). Uses hard-coded `https://cloud.idurarapp.com` base from `useAppSettings()` — change it for self-hosted installs. |
+| POST | `/api/resetpassword` | `{ password, userId, resetToken }` | `userId` must be a 24-character hex ObjectId (otherwise 409). Rejects missing, expired, or already-used tokens with 403, then rehashes the password with a new salt, increments `sessionVersion`, unsets the reset token (single use), replaces `loggedSessions` with a fresh 24h JWT (revoking older sessions), and returns a login response. Shares the limiter with `/api/forgetpassword`. |
 | POST | `/api/logout` | *(token in header)* | Protected by `isValidAuthToken`; pulls the exact token from `loggedSessions`. No token is rejected before logout runs; the clear-all branch in `logout.ts` is effectively unreachable through this route. |
 
 Login example:

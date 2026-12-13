@@ -96,7 +96,7 @@ test('AdminPassword schema persists the reset token expiry', () => {
   assert.equal(expiryPath.instance, 'Date');
 });
 
-test('forgetPassword returns 404 for an unknown email without dereferencing null', async () => {
+test('forgetPassword keeps the same success response for an unknown email', async () => {
   mailCalls.length = 0;
   stubUserLookup(null);
   forbidPasswordUpdate();
@@ -106,8 +106,24 @@ test('forgetPassword returns 404 for an unknown email without dereferencing null
     userModel: 'Admin',
   });
 
-  assert.equal(response.statusCode, 404);
-  assert.equal(response.body.success, false);
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.body.success, true);
+  assert.equal(response.body.message, 'Check your email inbox , to reset your password');
+  assert.equal(mailCalls.length, 0);
+});
+
+test('forgetPassword keeps the same success response when the password document is missing', async () => {
+  mailCalls.length = 0;
+  stubUserLookup(createUser());
+  stubPasswordUpdate(null);
+
+  const response = createResponse();
+  await forgetPassword({ body: { email: 'owner@example.com' } }, response, {
+    userModel: 'Admin',
+  });
+
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.body.success, true);
   assert.equal(mailCalls.length, 0);
 });
 
@@ -146,6 +162,7 @@ test('resetPassword accepts a valid token, rotates the password, and revokes old
     salt: 'old-salt',
     resetToken,
     resetTokenExpires: new Date(Date.now() + 5 * 60 * 1000),
+    sessionVersion: 4,
     loggedSessions: ['existing-session'],
   };
   stubPasswordLookup(passwordDocument);
@@ -170,6 +187,7 @@ test('resetPassword accepts a valid token, rotates the password, and revokes old
     assert.equal(updates[0].filter.resetToken, resetToken);
     assert.ok(updates[0].filter.resetTokenExpires.$gt instanceof Date);
     assert.ok(updates[0].filter.resetTokenExpires.$gt.getTime() <= Date.now());
+    assert.deepEqual(updates[0].update.$inc, { sessionVersion: 1 });
     assert.deepEqual(updates[0].update.$unset, { resetToken: '', resetTokenExpires: '' });
 
     const { password, salt, loggedSessions, emailVerified } = updates[0].update.$set;
@@ -181,6 +199,7 @@ test('resetPassword accepts a valid token, rotates the password, and revokes old
 
     const decoded = jwt.verify(response.body.result.token, 'reset-password-test-secret');
     assert.equal(decoded.id, userId);
+    assert.equal(decoded.sessionVersion, 5);
   } finally {
     if (previousSecret === undefined) delete process.env.JWT_SECRET;
     else process.env.JWT_SECRET = previousSecret;
@@ -330,6 +349,30 @@ test('resetPassword returns 404 for an unknown account instead of a 500', async 
 
   assert.equal(response.statusCode, 404);
   assert.equal(response.body.success, false);
+});
+
+test('resetPassword rejects a malformed userId before querying the database', async () => {
+  const failLookup = () => {
+    throw new Error('the database must not be queried');
+  };
+  AdminPassword.findOne = failLookup;
+  mongoose.model('Admin').findOne = failLookup;
+
+  const response = createResponse();
+  await resetPassword(
+    {
+      body: {
+        password: 'another-password',
+        userId: 'not-an-objectid',
+        resetToken: crypto.randomBytes(32).toString('hex'),
+      },
+    },
+    response,
+    { userModel: 'Admin' }
+  );
+
+  assert.equal(response.statusCode, 409);
+  assert.match(response.body.message, /invalid reset password object/i);
 });
 
 test('resetPassword rejects disabled accounts', async () => {

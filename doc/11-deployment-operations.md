@@ -73,6 +73,7 @@ require('dotenv').config({ path: '.env.local' });
 | `JWT_SECRET` | Yes | Long random secret, e.g. `openssl rand -hex 32`. Replace `your_private_jwt_secret_key`. Rotating it invalidates all existing sessions. |
 | `PORT` | No | API port; defaults to `8888`. |
 | `NODE_ENV` | No | `.env` currently sets `production`. `npm run production` only sets this variable and then exits; it does **not** start the server. |
+| `TRUST_PROXY` | No | Reverse-proxy trust used to derive `req.ip` for rate limiting. Defaults to `loopback` (the documented same-host nginx setup); set a hop count such as `1`, an address list such as `127.0.0.1,10.0.0.0/8`, or `0` when the API is directly exposed. |
 | `PUBLIC_SERVER_FILE` | Yes for PDFs | Public file origin used when rendering PDFs, e.g. `https://erp.example.com/`. Keep trailing slash. |
 | `RESEND_API` | For email | Resend API key used by password reset and the auth mail helper. Invoice/payment mail endpoints are still stubs. |
 | `OPENAI_API_KEY` | No | Read in `server.ts`; no core route uses it in this snapshot. |
@@ -85,6 +86,8 @@ DATABASE="mongodb://127.0.0.1:27017/idurar"
 JWT_SECRET="replace-with-a-long-random-value"
 PUBLIC_SERVER_FILE="https://erp.example.com/"
 RESEND_API="re_..."
+# Optional: defaults to loopback; use 0 when the API is directly exposed.
+# TRUST_PROXY="loopback"
 ```
 
 ### 3.2 Frontend — build-time variables
@@ -222,6 +225,7 @@ server {
 Notes:
 
 - `proxy_pass http://127.0.0.1:8888;` (no trailing path) preserves the original URI, so `/api/...` reaches Express unchanged.
+- The API trusts a loopback reverse proxy by default, so this same-host nginx setup uses the forwarded client address for the password-reset limit. For other topologies set `TRUST_PROXY` to the number of hops or the proxy address list; when the API is directly exposed, set `TRUST_PROXY=0`.
 - Align `client_max_body_size` with what your upload flows actually send. Express JSON parsing has its own limit (100 kb by default in Express 5 unless changed); `singleStorageUpload` has no explicit multer size limit; test real files before raising proxy limits.
 - `/download/*` and `/public/*` are unauthenticated in the application; restrict or sign them at the proxy if links must be private. See [07-authentication-and-security.md](./07-authentication-and-security.md).
 - Create persistent `backend/src/public/download/invoice`, `.../payment`, `.../offer`, `.../quote`, and upload directories. `html-pdf` does not create the target directory in this code; also test on the production OS because `html-pdf` uses PhantomJS.
@@ -236,7 +240,7 @@ Notes:
 - Terminate TLS; redirect HTTP → HTTPS; enable HSTS after verification.
 - Replace reflective CORS with an allowlist of your SPA origin(s).
 - Add security headers (`helmet` at the app level or headers at the proxy).
-- Rate-limit `/api/login`. `express-rate-limit` currently protects setup and applies a shared 20 requests / 15 min per-IP limit to `/api/forgetpassword` + `/api/resetpassword`, but not login.
+- Rate-limit `/api/login`. `express-rate-limit` currently protects setup and applies a shared 20 requests / 15 min per-IP limit to `/api/forgetpassword` + `/api/resetpassword`, but not login. The reset limit uses `req.ip`, so configure `TRUST_PROXY` to match your proxy chain (default `loopback`) or every client behind the proxy shares one bucket.
 - Do not expose MongoDB or the raw API admin port publicly; proxy only the required paths.
 - Remove demo credential prefill from `frontend/src/pages/Login.tsx` after first setup.
 - Consider putting `/download/*` behind authentication or signed URLs; the app checks model/id but not `removed` and requires no token.

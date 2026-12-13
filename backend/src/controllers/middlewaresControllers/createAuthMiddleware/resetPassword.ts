@@ -14,7 +14,7 @@ const resetPassword = async (req: Request, res: Response, { userModel }: { userM
   // validate
   const objectSchema = Joi.object({
     password: Joi.string().required(),
-    userId: Joi.string().required(),
+    userId: Joi.string().hex().length(24).required(),
     resetToken: Joi.string().required(),
   });
 
@@ -70,9 +70,14 @@ const resetPassword = async (req: Request, res: Response, { userModel }: { userM
   const salt = crypto.randomBytes(16).toString('hex');
   const hashedPassword = bcrypt.hashSync(salt + password);
 
+  const sessionVersion = Number.isInteger(databasePassword.sessionVersion)
+    ? databasePassword.sessionVersion
+    : 0;
+
   const token = jwt.sign(
     {
       id: userId,
+      sessionVersion: sessionVersion + 1,
     },
     process.env.JWT_SECRET,
     { expiresIn: '24h' }
@@ -80,6 +85,7 @@ const resetPassword = async (req: Request, res: Response, { userModel }: { userM
 
   // Invalidate the reset token (single use) and every previously issued session.
   // Matching on the token makes consumption atomic: concurrent replays fail.
+  // Bumping sessionVersion makes a concurrent login lose its session push.
   const updatedUserPassword = await UserPassword.findOneAndUpdate(
     {
       user: userId,
@@ -94,6 +100,7 @@ const resetPassword = async (req: Request, res: Response, { userModel }: { userM
         emailVerified: true,
         loggedSessions: [token],
       },
+      $inc: { sessionVersion: 1 },
       $unset: { resetToken: '', resetTokenExpires: '' },
     },
     {

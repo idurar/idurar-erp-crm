@@ -50,9 +50,18 @@ const isValidAuthToken = async (
         jwtExpired: true,
       });
 
-    const { loggedSessions } = userPassword;
+    if (!userPassword)
+      return res.status(401).json({
+        success: false,
+        result: null,
+        message: 'User is already logout try to login, authorization denied.',
+        jwtExpired: true,
+      });
 
-    if (!loggedSessions.includes(token))
+    const { loggedSessions, sessionVersion = 0 } = userPassword;
+    const tokenSessionVersion = verified.sessionVersion ?? 0;
+
+    if (!loggedSessions.includes(token) || tokenSessionVersion !== sessionVersion)
       return res.status(401).json({
         success: false,
         result: null,

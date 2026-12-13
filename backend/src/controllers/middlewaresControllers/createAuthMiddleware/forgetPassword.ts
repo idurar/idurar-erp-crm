@@ -12,6 +12,14 @@ import type { Request, Response } from 'express';
 
 const RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
 
+const RESET_REQUESTED_RESPONSE = {
+  success: true,
+  result: null,
+  message: 'Check your email inbox , to reset your password',
+};
+
+const respondResetRequested = (res: Response) => res.status(200).json(RESET_REQUESTED_RESPONSE);
+
 const forgetPassword = async (req: Request, res: Response, { userModel }: { userModel: string }) => {
   const UserPassword = mongoose.model(userModel + 'Password');
   const User = mongoose.model(userModel);
@@ -37,13 +45,8 @@ const forgetPassword = async (req: Request, res: Response, { userModel }: { user
 
   const user = await User.findOne({ email: email, removed: false });
 
-  // console.log(user);
-  if (!user)
-    return res.status(404).json({
-      success: false,
-      result: null,
-      message: 'No account with this email has been registered.',
-    });
+  // Keep the public response identical whether or not the address is registered.
+  if (!user) return respondResetRequested(res);
 
   const resetToken = crypto.randomBytes(32).toString('hex');
   const resetTokenExpires = new Date(Date.now() + RESET_TOKEN_TTL_MS);
@@ -56,12 +59,7 @@ const forgetPassword = async (req: Request, res: Response, { userModel }: { user
     }
   ).exec();
 
-  if (!databasePassword)
-    return res.status(404).json({
-      success: false,
-      result: null,
-      message: 'No account with this email has been registered.',
-    });
+  if (!databasePassword) return respondResetRequested(res);
 
   const settings = useAppSettings();
   const idurar_app_email = settings['idurar_app_email'];
@@ -71,20 +69,21 @@ const forgetPassword = async (req: Request, res: Response, { userModel }: { user
 
   const link = url + '/resetpassword/' + user._id + '/' + resetToken;
 
-  await sendMail({
-    email,
-    name: user.name,
-    link,
-    subject: 'Reset your password | idurar',
-    idurar_app_email,
-    type: 'passwordVerfication',
-  });
+  try {
+    await sendMail({
+      email,
+      name: user.name,
+      link,
+      subject: 'Reset your password | idurar',
+      idurar_app_email,
+      type: 'passwordVerfication',
+    });
+  } catch (error: unknown) {
+    const err = error as { message?: string };
+    console.error(`Failed to send password reset email: ${err?.message}`);
+  }
 
-  return res.status(200).json({
-    success: true,
-    result: null,
-    message: 'Check your email inbox , to reset your password',
-  });
+  return respondResetRequested(res);
 };
 
 module.exports = forgetPassword;

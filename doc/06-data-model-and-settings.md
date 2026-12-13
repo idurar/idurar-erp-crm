@@ -256,7 +256,8 @@ No `Role`/`Permission` collection; no multi-user UI. `frontend/src/forms/AdminFo
 | `emailToken`, `resetToken`, `resetTokenExpires` | password reset / verification; reset tokens are crypto-random, single use, and expire 15 minutes after issuance |
 | `emailVerified` | default `false`; setup sets `true` |
 | `authType` | default `'email'` |
-| `loggedSessions: [String]` | **JWT whitelist** — a token works only while present here; logout removes it |
+| `sessionVersion: Number` | default `0`; bumped on password reset. Tokens carry the version they were issued for, and login only appends a session while the stored version still matches, closing the reset/login race |
+| `loggedSessions: [String]` | **JWT whitelist** — a token works only while present here and its `sessionVersion` matches; logout removes it, reset replaces the whole array |
 
 Methods `generateHash(salt, password)` and `validPassword(salt, userpassword)` exist; login uses `bcrypt.compare` directly in `authUser.ts`.
 

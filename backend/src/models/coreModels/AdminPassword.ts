@@ -28,6 +28,10 @@ const AdminPasswordSchema = new Schema({
     type: String,
     default: 'email',
   },
+  sessionVersion: {
+    type: Number,
+    default: 0,
+  },
   loggedSessions: {
     type: [String],
     default: [],
@@ -56,6 +60,7 @@ export interface IAdminPassword {
   resetTokenExpires?: Date;
   emailVerified?: boolean;
   authType?: string;
+  sessionVersion?: number;
   loggedSessions?: string[];
 }
 
