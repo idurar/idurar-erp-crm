@@ -5,11 +5,18 @@ const mongoose = require('mongoose');
 const checkAndCorrectURL = require('./checkAndCorrectURL');
 const sendMail = require('./sendMail');
 const shortid = require('shortid');
-const { loadSettings } = require('@/middlewares/settings');
 
 const { useAppSettings } = require('@/settings');
 
 import type { Request, Response } from 'express';
+
+const RESET_REQUESTED_RESPONSE = {
+  success: true,
+  result: null,
+  message: 'If an account exists for this email, a password-reset link has been sent.',
+};
+
+const respondResetRequested = (res: Response) => res.status(200).json(RESET_REQUESTED_RESPONSE);
 
 const forgetPassword = async (req: Request, res: Response, { userModel }: { userModel: string }) => {
   const UserPassword = mongoose.model(userModel + 'Password');
@@ -23,7 +30,7 @@ const forgetPassword = async (req: Request, res: Response, { userModel }: { user
       .required(),
   });
 
-  const { error, value } = objectSchema.validate({ email });
+  const { error } = objectSchema.validate({ email });
   if (error) {
     return res.status(409).json({
       success: false,
@@ -35,24 +42,17 @@ const forgetPassword = async (req: Request, res: Response, { userModel }: { user
   }
 
   const user = await User.findOne({ email: email, removed: false });
-  const databasePassword = await UserPassword.findOne({ user: user._id, removed: false });
-
-  // console.log(user);
-  if (!user)
-    return res.status(404).json({
-      success: false,
-      result: null,
-      message: 'No account with this email has been registered.',
-    });
+  if (!user) return respondResetRequested(res);
 
   const resetToken = shortid.generate();
-  await UserPassword.findOneAndUpdate(
-    { user: user._id },
+  const updatedPassword = await UserPassword.findOneAndUpdate(
+    { user: user._id, removed: false },
     { resetToken },
     {
       new: true,
     }
   ).exec();
+  if (!updatedPassword) return respondResetRequested(res);
 
   const settings = useAppSettings();
   const idurar_app_email = settings['idurar_app_email'];
@@ -62,20 +62,19 @@ const forgetPassword = async (req: Request, res: Response, { userModel }: { user
 
   const link = url + '/resetpassword/' + user._id + '/' + resetToken;
 
-  await sendMail({
+  // Keep email-provider latency out of the response path to avoid a timing signal.
+  void sendMail({
     email,
     name: user.name,
     link,
     subject: 'Reset your password | idurar',
     idurar_app_email,
     type: 'passwordVerfication',
+  }).catch((error: unknown) => {
+    console.error('Failed to send password reset email:', error);
   });
 
-  return res.status(200).json({
-    success: true,
-    result: null,
-    message: 'Check your email inbox , to reset your password',
-  });
+  return respondResetRequested(res);
 };
 
 module.exports = forgetPassword;

@@ -40,7 +40,7 @@ All backend sources are TypeScript (`.ts`), emitted as CommonJS. Keep CommonJS `
 | `OPENAI_API_KEY` | read in `server.ts` | Declared but not used by any controller in this snapshot. |
 | `OPENSSL_CONF` | committed `.env` set to `/dev/null` | Workaround for legacy OpenSSL issues; usually unnecessary on Node 20. |
 
-Dependencies such as `express-rate-limit`, `express-fileupload`, `@aws-sdk/client-s3`, and `node-cache` are installed but not wired into the current request path. Do not assume they are active.
+`express-rate-limit` protects setup (`10 requests / 15 min`) and the shared forgot/reset-password routes (`20 requests / 15 min` per IP). Dependencies such as `express-fileupload`, `@aws-sdk/client-s3`, and `node-cache` are installed but not wired into the current request path. Do not assume they are active.
 
 ---
 
