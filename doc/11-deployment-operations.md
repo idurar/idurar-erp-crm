@@ -236,7 +236,7 @@ Notes:
 - Terminate TLS; redirect HTTP → HTTPS; enable HSTS after verification.
 - Replace reflective CORS with an allowlist of your SPA origin(s).
 - Add security headers (`helmet` at the app level or headers at the proxy).
-- Rate-limit `/api/login` and `/api/forgetpassword`. `express-rate-limit` is installed but unused.
+- Rate-limit `/api/login`; setup is limited to 10 requests / 15 min, and `/api/forgetpassword` plus `/api/resetpassword` share a 20 requests / 15 min per-IP limit. When deployed behind a reverse proxy, configure Express to trust only that proxy so `req.ip` reflects the client address.
 - Do not expose MongoDB or the raw API admin port publicly; proxy only the required paths.
 - Remove demo credential prefill from `frontend/src/pages/Login.tsx` after first setup.
 - Consider putting `/download/*` behind authentication or signed URLs; the app checks model/id but not `removed` and requires no token.

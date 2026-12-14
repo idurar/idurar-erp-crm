@@ -62,8 +62,8 @@ Protected route. Pulls the exact token from `loggedSessions` using `req.admin._i
 
 ### 2.4 Password reset
 
-- `POST /api/forgetpassword`: validates email, stores a `shortid` `resetToken`, sends a link built from **hard-coded** `https://cloud.idurarapp.com` (`settings/useAppSettings.ts`) via Resend (`RESEND_API`). **Bug:** `user._id` is dereferenced before the `!user` check, so an unknown email yields 500 instead of 404.
-- `POST /api/resetpassword`: checks `resetToken`, rehashes with a new salt, rotates `resetToken`, pushes a new 24h JWT into `loggedSessions`, returns a login-style response. Its backend Joi schema only requires a nonempty password (no 8-character minimum; the UI enforces it), and an unknown `userId` currently reaches `!user.enabled` before the null check.
+- `POST /api/forgetpassword`: validates email and returns the same generic 200 response for every syntactically valid address. Unknown addresses do not create a reset token or send email; registered addresses get a `shortid` reset link, with email delivery started asynchronously via Resend (`RESEND_API`), built from the hard-coded `https://cloud.idurarapp.com` in `settings/useAppSettings.ts`. This route shares a 20 requests / 15 min per-IP limiter with `/api/resetpassword`.
+- `POST /api/resetpassword`: checks `resetToken`, rehashes with a new salt, rotates `resetToken`, pushes a new 24h JWT into `loggedSessions`, returns a login-style response. It shares the password-reset route limiter. Its backend Joi schema only requires a nonempty password (no 8-character minimum; the UI enforces it), and an unknown `userId` currently reaches `!user.enabled` before the null check.
 - Profile password endpoints (`/api/admin/profile/password`, `/api/admin/password-update/:id`) enforce ≥8 chars. **Both reject password changes while `req.admin.email === 'admin@admin.com'`.** `updateProfilePassword` also requires `passwordCheck`. Separately, `updateProfile` blocks `admin@demo.com`, not `admin@admin.com`, when editing profile fields.
 
 ---
@@ -74,7 +74,7 @@ Protected route. Pulls the exact token from `loggedSessions` using `req.admin._i
 | --- | --- |
 | No role/permission middleware | Any valid token grants full CRUD on every entity and all settings. |
 | No tenant/company scoping | One database is one business; cannot safely host multiple customers. |
-| No rate limiting | `express-rate-limit` is installed but unused; login is brute-forceable. |
+| Login has no rate limiting | Password-reset routes have a shared 20 requests / 15 min per-IP limit, but login remains brute-forceable. |
 | No CSRF protection | SPA uses a bearer header (not cookies), which helps, but CORS is `origin:true` with credentials. |
 | No token refresh | "Remember me" issues a 365-day JWT; no rotation. |
 | No email verification gate in API | `emailVerified` is stored but not checked by the auth guard. |
@@ -87,7 +87,7 @@ Protected route. Pulls the exact token from `loggedSessions` using `req.admin._i
 
 | Route | Exposure | Guard |
 | --- | --- | --- |
-| `POST /api/login`, `/forgetpassword`, `/resetpassword` | intentionally public | Joi validation only |
+| `POST /api/login`, `/forgetpassword`, `/resetpassword` | intentionally public | Joi validation; `/forgetpassword` and `/resetpassword` share a 20 requests / 15 min per-IP limit |
 | `/public/:subPath/:directory/:file` | uploaded images/logos | `isPathInside()` traversal check; 400 on escape, 404 on missing |
 | `/download/:directory/:file` | generated PDFs | none; model existence check + id parsing |
 
@@ -109,7 +109,7 @@ The public file route decodes each path segment separately before joining, which
 
 - [ ] Terminate TLS at a reverse proxy; set `PUBLIC_SERVER_FILE` and `VITE_BACKEND_SERVER` to `https://` URLs.
 - [ ] Replace `cors({ origin: true, credentials: true })` with an explicit origin allowlist.
-- [ ] Add `helmet`-style security headers, request size limits, and global rate limiting (especially on `/api/login` and `/forgetpassword`).
+- [ ] Add `helmet`-style security headers, request size limits, and rate limiting on `/api/login`; forgot/reset-password routes already share a 20 requests / 15 min per-IP limit.
 - [ ] In production, sanitize error responses: `catchErrors` currently returns raw `error` objects and `productionErrors` leaks `error.message`.
 
 ### 5.3 Data access
