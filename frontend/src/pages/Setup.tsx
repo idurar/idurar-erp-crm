@@ -68,7 +68,18 @@ export default function Setup() {
       setChecking(false);
     }
   };
-
+  // timezone dropdown option logic
+  const timezoneOptions = (() => {
+    const zones: string[] =
+      typeof (Intl as any).supportedValuesOf === 'function'
+        ? (Intl as any).supportedValuesOf('timeZone')
+        : ['Asia/Kolkata', 'America/New_York', 'Europe/London']; // fallback for old browsers
+    return Array.from(new Set(['UTC', ...zones])).map((tz) => ({
+      value: tz,
+      label: tz.replace(/_/g, ' '),
+    }));
+  })();
+  //
   useEffect(() => {
     let cancelled = false;
     if (!cancelled) {
@@ -241,9 +252,17 @@ export default function Setup() {
           <Form.Item name="country" label={translate('country')}>
             <Input />
           </Form.Item>
-          <Form.Item name="timezone" label={translate('timezone')}>
+          {/* <Form.Item name="timezone" label={translate('timezone')}>
             <Input placeholder="UTC" />
-          </Form.Item>
+          </Form.Item> */}
+          <Form.Item name="timezone" label={translate('timezone')}>
+          <Select
+            showSearch
+            placeholder="Select timezone"
+            options={timezoneOptions}
+            optionFilterProp="label"
+          />
+           </Form.Item>
           <Form.Item name="language" label={translate('language')}>
             <Select
               options={[
