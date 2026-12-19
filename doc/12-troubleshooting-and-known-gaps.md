@@ -52,10 +52,12 @@ const Taxes = Quote;
 | `GET /api/setup/status` returns 503 with `connected:false` | A URL is configured but MongoDB is unreachable | Check the URI, network/Atlas IP allowlist, and server logs; re-submit setup with a working URL if needed. |
 | Mongo connection error; API logs mention checking `.env` | `DATABASE` unset/wrong, Atlas IP not whitelisted, DB unreachable | Set `DATABASE` in `backend/.env` or `.env.local`; remember `.env` wins duplicate keys; verify with `mongosh "$DATABASE"`. |
 | `401` with `jwtExpired:true` on every API call | Missing token, token not in `loggedSessions`, user removed, or `JWT_SECRET` rotated | Log in again; confirm `Authorization: Bearer <token>` in DevTools; ensure all instances use the same secret. |
-| `500` with `jwtExpired:true` | **Invalid/expired JWTs throw in `jwt.verify`; current catch returns 500, not 401.** Missing `AdminPassword` can also produce 500. | Frontend still logs out; check JWT expiry/signature and token shape; harden `isValidAuthToken` to return 401 and check `userPassword`. |
+| `500` with `jwtExpired:true` | **Invalid/expired JWTs throw in `jwt.verify`; current catch returns 500, not 401.** | Frontend still logs out; check JWT expiry/signature and token shape; harden `isValidAuthToken` to return 401 for verify failures. |
 | Login works once, then all tabs log out | Logout removes the current token from `loggedSessions`; another tab may still hold an old token | Log in again in that tab; consider pruning old sessions on login. |
-| Password reset for an unknown email returns `500` | `forgetPassword.ts` reads `user._id` before checking `!user` | Reorder the null check before the `AdminPassword` lookup (§3.4). |
-| `POST /api/resetpassword` with unknown `userId` returns `500` | `resetPassword.ts` reads `user.enabled` before checking `!user`; it also checks `!databasePassword || !user` too late | Check `user` and `databasePassword` before `user.enabled` or token comparison. |
+| Password reset for an unknown email returns `200` | `forgetPassword` intentionally returns the same generic success for registered and unknown addresses; no token or email is produced for unknown ones | Expected behavior; it prevents account enumeration. Check the address and server mail logs, not the response. |
+| `POST /api/resetpassword` returns `403` | Missing, expired, mismatched, already-used, or pre-reset session tokens all fail | Request a new reset link; tokens expire after 15 minutes and are single-use. |
+| `POST /api/resetpassword` returns `409` | `userId` is not a 24-character hex id, or Joi rejected the body | Use the `userId` exactly as sent in the reset link. |
+| Password-reset calls return `429` for every client | The shared 20 requests / 15 min limit is keyed on `req.ip`, and `TRUST_PROXY` does not match the reverse-proxy chain | Set `TRUST_PROXY` to the hop count or trusted proxy addresses; use `0` only when the API is directly exposed. |
 | Reset-email link points to `cloud.idurarapp.com` | `backend/src/settings/useAppSettings.ts` hardcodes the base URL | Change it to your deployment origin; also set `RESEND_API`. |
 | Settings value `false`, `0`, or `''` will not save | `updateBySettingKey` rejects falsy values with `if (!settingValue)` | Fix the guard (§3.3) or use `PATCH /api/setting/updateManySetting`. On `updateManySetting`, verify persisted value because `nMatched`/`matchedCount` handling can still produce 404 after a successful write. |
 | Labels appear as Title Case instead of dictionary text | `useLanguage.ts` has the dictionary lookup commented out | Re-enable translation lookup (§3.2) or accept the fallback. Backend PDF language is also hardcoded to `en_us`. |
@@ -133,17 +135,9 @@ if (settingValue === undefined) { // do not use !settingValue
 
 This keeps `false`, `0`, `''`, and `null` valid. Alternatively use `updateManySetting`, which accepts an array of `{settingKey, settingValue}` (but currently returns a misleading 404 after applying it).
 
-### 3.4 Fix unknown-email password reset
+### 3.4 Password-reset error handling
 
-In `backend/src/controllers/middlewaresControllers/createAuthMiddleware/forgetPassword.ts`, move the null check before the password lookup:
-
-```js
-const user = await User.findOne({ email, removed: false });
-if (!user) {
-  return res.status(404).json({ success: false, result: null, message: 'No account with this email has been registered.' });
-}
-const databasePassword = await UserPassword.findOne({ user: user._id, removed: false });
-```
+`forgetPassword.ts` now checks for a missing user before touching `AdminPassword` and returns the same generic `200` for unknown addresses, without generating a token or sending mail, so the endpoint cannot be used for account enumeration. `resetPassword.ts` validates `userId` as a 24-character hex id before querying, so malformed ids return 409 instead of a Mongoose cast error. Keep both properties when changing these controllers.
 
 Also replace `useAppSettings()`'s hard-coded email/base URL with deployment values.
 
@@ -268,7 +262,7 @@ These are not simple bugs; they are properties of the current design.
 | Recurring invoices | `Invoice.recurring` is a stored enum only. | No scheduler generates invoices. |
 | Email | Invoice/payment `sendMail` endpoints are premium stubs. | Send PDFs manually or implement the handlers. |
 | i18n | Frontend dictionary lookup disabled; backend locale hardcoded `en_us`. | Exact copy requires code changes. |
-| Security | CORS reflects any origin, rate limiter unused, `/download` and `/public` are public, errors can leak messages. | Harden before real deployment. |
+| Security | CORS reflects any origin; setup and password-reset routes are rate-limited but login is not; `/download` and `/public` are public; errors can leak messages. | Harden before real deployment. |
 | Testing / CI | Backend `npm test` (node:test) covers first-time setup against a real MongoDB plus route/model/CRUD characterization; no CI workflow runs it. Existing `.github/workflows` contains CodeSee and repository-stats tooling only. | Run `npm test` locally before changes; add a CI job. |
 | Config | `setupConfig.json` uses a different schema and is never loaded at runtime. | Editing it has no effect. |
 | Migrations | `upgrade.js` missing; setup is not idempotent. | Upgrades are manual; see [11-deployment-operations.md](./11-deployment-operations.md). |
@@ -282,10 +276,11 @@ The backend has a `node:test` suite (`cd backend && npm test`); first-time setup
 Minimum valuable coverage:
 
 1. **Backend auth**
-   - login returns token and adds it to `loggedSessions`;
+   - login returns a token and adds it to `loggedSessions` only while `sessionVersion` is current;
    - logout removes only the presented token;
    - requests with missing/unknown tokens return 401 `jwtExpired:true`, and invalid/expired JWTs return 401 after fixing the current 500 (§2);
-   - unknown-email password reset returns 404, not 500.
+   - unknown-email password reset returns the same generic 200 as a known address, with no token stored and no email sent;
+   - a login racing a password reset cannot append a pre-reset session.
 2. **CRUD conventions**
    - create/read/update/list/filter/search/delete work for a generic entity;
    - deleted records disappear from all `removed:false` queries;

@@ -31,8 +31,8 @@ flowchart LR
 3. Looks up `AdminPassword.findOne({user, removed:false})`.
 4. Rejects disabled admin → 409.
 5. `bcrypt.compare(databasePassword.salt + password, databasePassword.password)`. Mismatch → 403.
-6. `jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: req.body.remember ? '8760h' : '24h' })`.
-7. Pushes token into `loggedSessions`.
+6. `jwt.sign({ id: user._id, sessionVersion }, process.env.JWT_SECRET, { expiresIn: req.body.remember ? '8760h' : '24h' })`.
+7. Pushes the token into `loggedSessions` only if the stored `sessionVersion` still matches the version verified in step 5. A password reset that lands between the password check and this update bumps the version, so the stale login cannot append a pre-reset session.
 8. Returns `{_id,name,surname,role,email,photo,token,maxAge}`.
 
 The frontend stores this under `localStorage.auth` (`redux/auth/actions.ts`) and attaches `Authorization: Bearer <token>` on every request via `request/request.ts`.
@@ -49,21 +49,23 @@ const [user, userPassword] = await Promise.all([
   User.findOne({ _id: verified.id, removed:false }),
   UserPassword.findOne({ user: verified.id, removed:false }),
 ]);
-if (!user) return 401 { jwtExpired:true };
-if (!userPassword.loggedSessions.includes(token)) return 401 { jwtExpired:true }; // missing AdminPassword currently throws → 500
+if (!user || !userPassword) return 401 { jwtExpired:true };
+const currentVersion = userPassword.sessionVersion ?? 0;
+if (!userPassword.loggedSessions.includes(token) || (verified.sessionVersion ?? 0) !== currentVersion)
+  return 401 { jwtExpired:true };
 req.admin = user; next(); // actual code sets req[userModel.toLowerCase()], i.e. req.admin
 ```
 
-All 401 cases carry `jwtExpired:true`. **Invalid/expired JWTs are not returned as 401 in this snapshot:** `jwt.verify` throws and the catch returns 500, still with `jwtExpired:true`. A missing `AdminPassword` can also become 500. The frontend's `errorHandler.ts` clears `auth`/`isLogout` and redirects to `/logout` whenever it sees `jwtExpired`, regardless of HTTP status.
+All 401 cases carry `jwtExpired:true`, including a missing `AdminPassword` and a stale `sessionVersion`. **Invalid/expired JWTs are not returned as 401 in this snapshot:** `jwt.verify` throws and the catch returns 500, still with `jwtExpired:true`. The frontend's `errorHandler.ts` clears `auth`/`isLogout` and redirects to `/logout` whenever it sees `jwtExpired`, regardless of HTTP status.
 
 ### 2.3 Logout (`POST /api/logout`)
 
-Protected route. Pulls the exact token from `loggedSessions` using `req.admin._id`. A missing token header is rejected by `isValidAuthToken`, so the `loggedSessions: []` clear-all branch in `logout.ts` is effectively unreachable through `/api/logout`. On success it returns `{success:true,result:{}}`. Changing a password does **not** clear other tokens; remove stale `loggedSessions` or rotate `JWT_SECRET` if needed.
+Protected route. Pulls the exact token from `loggedSessions` using `req.admin._id`. A missing token header is rejected by `isValidAuthToken`, so the `loggedSessions: []` clear-all branch in `logout.ts` is effectively unreachable through `/api/logout`. On success it returns `{success:true,result:{}}`. A password **reset** clears every other token (see §2.4); profile password changes still do **not**, so remove stale `loggedSessions` or rotate `JWT_SECRET` if needed.
 
 ### 2.4 Password reset
 
-- `POST /api/forgetpassword`: validates email, stores a `shortid` `resetToken`, sends a link built from **hard-coded** `https://cloud.idurarapp.com` (`settings/useAppSettings.ts`) via Resend (`RESEND_API`). **Bug:** `user._id` is dereferenced before the `!user` check, so an unknown email yields 500 instead of 404.
-- `POST /api/resetpassword`: checks `resetToken`, rehashes with a new salt, rotates `resetToken`, pushes a new 24h JWT into `loggedSessions`, returns a login-style response. Its backend Joi schema only requires a nonempty password (no 8-character minimum; the UI enforces it), and an unknown `userId` currently reaches `!user.enabled` before the null check.
+- `POST /api/forgetpassword`: validates email, then always returns the same `200` "check your inbox" response. For a registered address it stores a 32-byte `crypto.randomBytes` `resetToken` (64 hex chars) with a 15-minute `resetTokenExpires` and sends a link built from **hard-coded** `https://cloud.idurarapp.com` (`settings/useAppSettings.ts`) via Resend (`RESEND_API`). Unknown addresses skip token generation and email, and mail failures are logged without changing the response, so the endpoint is not an account-discovery oracle.
+- `POST /api/resetpassword`: requires a 24-hex-character `userId` (malformed ids return 409) and an unexpired token, compares the token with `crypto.timingSafeEqual`, rehashes with a new salt, increments `sessionVersion`, unsets `resetToken`/`resetTokenExpires` (single use), and replaces `loggedSessions` with the new 24h JWT (revoking every older session). `isValidAuthToken` also rejects tokens whose `sessionVersion` is stale, so a login racing the reset cannot restore a pre-reset session. Expired, missing, or already-used tokens return 403; unknown `userId` returns 404 and disabled accounts return 409. Its backend Joi schema only requires a nonempty password (no 8-character minimum; the UI enforces it).
 - Profile password endpoints (`/api/admin/profile/password`, `/api/admin/password-update/:id`) enforce ≥8 chars. **Both reject password changes while `req.admin.email === 'admin@admin.com'`.** `updateProfilePassword` also requires `passwordCheck`. Separately, `updateProfile` blocks `admin@demo.com`, not `admin@admin.com`, when editing profile fields.
 
 ---
@@ -74,7 +76,7 @@ Protected route. Pulls the exact token from `loggedSessions` using `req.admin._i
 | --- | --- |
 | No role/permission middleware | Any valid token grants full CRUD on every entity and all settings. |
 | No tenant/company scoping | One database is one business; cannot safely host multiple customers. |
-| No rate limiting | `express-rate-limit` is installed but unused; login is brute-forceable. |
+| No rate limiting on login | `express-rate-limit` protects setup and the password-reset endpoints, but login is still brute-forceable. |
 | No CSRF protection | SPA uses a bearer header (not cookies), which helps, but CORS is `origin:true` with credentials. |
 | No token refresh | "Remember me" issues a 365-day JWT; no rotation. |
 | No email verification gate in API | `emailVerified` is stored but not checked by the auth guard. |
@@ -87,7 +89,7 @@ Protected route. Pulls the exact token from `loggedSessions` using `req.admin._i
 
 | Route | Exposure | Guard |
 | --- | --- | --- |
-| `POST /api/login`, `/forgetpassword`, `/resetpassword` | intentionally public | Joi validation only |
+| `POST /api/login`, `/forgetpassword`, `/resetpassword` | intentionally public | Joi validation; password-reset routes share a 20 requests / 15 min per-IP limit keyed on `req.ip` (see `TRUST_PROXY` below) |
 | `/public/:subPath/:directory/:file` | uploaded images/logos | `isPathInside()` traversal check; 400 on escape, 404 on missing |
 | `/download/:directory/:file` | generated PDFs | none; model existence check + id parsing |
 
@@ -108,6 +110,7 @@ The public file route decodes each path segment separately before joining, which
 ### 5.2 Transport and headers
 
 - [ ] Terminate TLS at a reverse proxy; set `PUBLIC_SERVER_FILE` and `VITE_BACKEND_SERVER` to `https://` URLs.
+- [ ] Set `TRUST_PROXY` to the number of proxy hops (or an address list) in front of the API. The default is `loopback`, which matches the documented same-host nginx setup; a direct public listener should use `TRUST_PROXY=0`. Without this, the per-IP reset limiter keys every client on the proxy address.
 - [ ] Replace `cors({ origin: true, credentials: true })` with an explicit origin allowlist.
 - [ ] Add `helmet`-style security headers, request size limits, and global rate limiting (especially on `/api/login` and `/forgetpassword`).
 - [ ] In production, sanitize error responses: `catchErrors` currently returns raw `error` objects and `productionErrors` leaks `error.message`.

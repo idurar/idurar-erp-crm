@@ -12,6 +12,7 @@ const corePublicRouter = require('./routes/coreRoutes/corePublicRouter');
 const adminAuth = require('./controllers/coreControllers/adminAuth');
 const { requireDatabase } = require('./config/database');
 const { createCorsOptions } = require('./config/cors');
+const { createTrustProxySetting } = require('./config/trustProxy');
 
 const errorHandlers = require('./handlers/errorHandlers');
 const erpApiRouter = require('./routes/appRoutes/appApi');
@@ -19,6 +20,11 @@ const erpApiRouter = require('./routes/appRoutes/appApi');
 const fileUpload = require('express-fileupload');
 // create our Express app
 const app = express();
+
+// Rate limits key on req.ip. Trust only the local reverse proxy by default so
+// forwarded client addresses are used when the documented nginx setup is in
+// front of the API, without trusting spoofable headers when it is not.
+app.set('trust proxy', createTrustProxySetting());
 
 app.use(cors(createCorsOptions()));
 

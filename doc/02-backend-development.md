@@ -35,12 +35,13 @@ All backend sources are TypeScript (`.ts`), emitted as CommonJS. Keep CommonJS `
 | `JWT_SECRET` | auth middleware, `authUser.ts`, `resetPassword.ts` | Signs/verifies tokens. Must be a long random secret in production. |
 | `PORT` | `server.ts` | Optional; defaults to `8888`. |
 | `NODE_ENV` | `server.ts`, setup config | Set to `production` in the committed `.env`; no behavior in this codebase is gated on it, and `npm run production` only sets it without starting the server. |
+| `TRUST_PROXY` | `app.ts` via `config/trustProxy.ts` | Optional reverse-proxy trust for `req.ip` (used by rate limiting). Defaults to `loopback`; set a hop count, an address list, or `0` for a directly exposed API. |
 | `PUBLIC_SERVER_FILE` | `pdfController/index.ts` | Public base URL used to build logo URLs inside Pug PDFs; e.g. `http://localhost:8888/`. |
 | `RESEND_API` | `createAuthMiddleware/sendMail.ts` | API key for password-reset emails. Without it, reset email delivery fails. |
 | `OPENAI_API_KEY` | read in `server.ts` | Declared but not used by any controller in this snapshot. |
 | `OPENSSL_CONF` | committed `.env` set to `/dev/null` | Workaround for legacy OpenSSL issues; usually unnecessary on Node 20. |
 
-Dependencies such as `express-rate-limit`, `express-fileupload`, `@aws-sdk/client-s3`, and `node-cache` are installed but not wired into the current request path. Do not assume they are active.
+Dependencies such as `express-fileupload`, `@aws-sdk/client-s3`, and `node-cache` are installed but not wired into the current request path. Do not assume they are active.
 
 ---
 
@@ -282,7 +283,7 @@ To change a PDF: edit the Pug template (layout/CSS/logo/fields) or `settings/use
 
 ## 12. Email and AI hooks
 
-- Password reset: `forgetPassword.ts` generates a `shortid` reset token, stores it in `AdminPassword.resetToken`, builds `<base_url>/resetpassword/<userId>/<token>` using `settings/useAppSettings.ts` defaults (`noreply@idurarapp.com`, `https://cloud.idurarapp.com`), and sends via Resend. The base URL is hard-coded in code, not read from DB settings.
+- Password reset: `forgetPassword.ts` returns the same generic `200` for every syntactically valid email, then generates a 32-byte `crypto.randomBytes` reset token (64 hex chars) for registered addresses only, stores it with a 15-minute `resetTokenExpires` in `AdminPassword`, builds `<base_url>/resetpassword/<userId>/<token>` using `settings/useAppSettings.ts` defaults (`noreply@idurarapp.com`, `https://cloud.idurarapp.com`), and sends via Resend. The base URL is hard-coded in code, not read from DB settings. `resetPassword.ts` validates `userId` as a 24-char hex id, rejects missing/expired tokens, unsets the token (single use), increments `sessionVersion`, and replaces `loggedSessions`; login and `isValidAuthToken` check that version so a concurrent login cannot keep a pre-reset session.
 - `invoiceController/sendMail.ts` in this snapshot is a stub: `POST /api/invoice/mail` returns `{success:true, message:'Please Upgrade to Premium  Version to have full features'}` and sends nothing.
 - `OPENAI_API_KEY` is read at boot but no AI feature is implemented.
 

@@ -215,7 +215,7 @@ sequenceDiagram
   R->>R: includeToken() reads localStorage.auth
   R->>A: GET entity/list?page=1&items=10 + Authorization: Bearer
   A->>API: /api/client/list?...
-  API->>API: isValidAuthToken: verify JWT, check loggedSessions
+  API->>API: isValidAuthToken: verify JWT, check loggedSessions + sessionVersion
   API->>DB: find({removed:false}).skip().limit().sort()
   DB-->>API: docs + count
   API-->>A: {success:true, result, pagination, message}
