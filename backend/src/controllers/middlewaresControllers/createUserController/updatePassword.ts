@@ -18,6 +18,14 @@ const updatePassword = async (userModel: string, req: Request, res: Response) =>
     enabled?: boolean;
   };
 
+  if (!userProfile?._id || String(userProfile._id) !== req.params.id) {
+    return res.status(403).json({
+      success: false,
+      result: null,
+      message: 'You are not authorized to access this account.',
+    });
+  }
+
   let { password } = req.body as { password?: string };
 
   if (!password || password.length < 8)
