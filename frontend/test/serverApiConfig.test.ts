@@ -10,6 +10,7 @@ describe('serverApiConfig', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   it('targets the local API and download host by default', async () => {
@@ -29,5 +30,16 @@ describe('serverApiConfig', () => {
 
     expect(config.API_BASE_URL).toBe('https://api.example.com/api/');
     expect(config.DOWNLOAD_BASE_URL).toBe('https://api.example.com/download/');
+  });
+
+  it('uses the full address of the page when VITE_BACKEND_SERVER is "/"', async () => {
+    vi.stubGlobal('location', { origin: 'https://erp.example.com' });
+    vi.stubEnv('VITE_DEV_REMOTE', 'remote');
+    vi.stubEnv('VITE_BACKEND_SERVER', '/');
+    vi.resetModules();
+
+    const config = await loadConfig();
+
+    expect(config.API_BASE_URL).toBe('https://erp.example.com/api/');
   });
 });

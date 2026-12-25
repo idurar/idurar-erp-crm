@@ -1,6 +1,12 @@
+// axios puts a relative URL after its baseURL, so "/" would give "/api/api/...".
+const backendServer =
+  import.meta.env.VITE_BACKEND_SERVER === '/'
+    ? location.origin + '/'
+    : import.meta.env.VITE_BACKEND_SERVER;
+
 export const API_BASE_URL =
   import.meta.env.PROD || import.meta.env.VITE_DEV_REMOTE == 'remote'
-    ? import.meta.env.VITE_BACKEND_SERVER + 'api/'
+    ? backendServer + 'api/'
     : 'http://localhost:8888/api/';
 export const BASE_URL =
   import.meta.env.PROD || import.meta.env.VITE_DEV_REMOTE
