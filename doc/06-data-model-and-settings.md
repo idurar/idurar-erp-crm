@@ -393,7 +393,7 @@ const { dateFormat } = useDate({ settings }); // "DD/MM/YYYY"
 | `setup.ts` inserts settings with `insertMany` unconditionally | re-running setup duplicates rows | Guard on existing admin/settings or make setup idempotent. |
 | Generic `summary.ts` is broken (checks `.length` on a number) | always 203 | All current entities override it; override any new entity's summary too. |
 | Generic `listAll` / `list` return 203 with `success:false` on empty | UI treats as no results; fine, but inconsistent | Normalize if you add new consumers. |
-| `filter`/`search` interpolate query values into regex/where | operator injection risk | Sanitize/allowlist fields in custom code. |
+| Query-string field names and search terms are untrusted | operator injection and ReDoS risk | Build conditions with the helpers in `backend/src/utils/queryParams.ts`; never put `req.query` values straight into a query or `RegExp`. |
 | Download route ignores `removed` | soft-deleted invoices remain downloadable by URL | Add `removed:false` to `downloadPdf.ts`. |
 | `createdBy` not set by generic create | new entities lack ownership | Set it in a custom create handler. |
 | `Payment.pdf` not in schema | filename not persisted | Add the path to the schema if PDFs are needed. |

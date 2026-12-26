@@ -1,17 +1,26 @@
+const { buildFilterCondition } = require('@/utils/queryParams');
+
 import type { Request, Response } from 'express';
 
 const summary = async (Model: any, req: Request, res: Response) => {
+  const filterCondition = buildFilterCondition(Model, req.query.filter, req.query.equal);
+  if (!filterCondition) {
+    return res.status(400).json({
+      success: false,
+      result: null,
+      message: 'Invalid filter',
+    });
+  }
+
   //  Query the database for a list of all results
   const countPromise = Model.countDocuments({
     removed: false,
   });
 
-  const resultsPromise = await Model.countDocuments({
+  const resultsPromise = Model.countDocuments({
+    ...filterCondition,
     removed: false,
-  })
-    .where(req.query.filter)
-    .equals(req.query.equal)
-    .exec();
+  });
   // Resolving both promises
   const [countFilter, countAllDocs] = await Promise.all([resultsPromise, countPromise]);
 

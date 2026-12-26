@@ -1,3 +1,5 @@
+const { buildFilterCondition } = require('@/utils/queryParams');
+
 import type { Request, Response } from 'express';
 
 const filter = async (Model: any, req: Request, res: Response) => {
@@ -8,12 +10,18 @@ const filter = async (Model: any, req: Request, res: Response) => {
       message: 'filter not provided correctly',
     });
   }
+  const filterCondition = buildFilterCondition(Model, req.query.filter, req.query.equal);
+  if (!filterCondition) {
+    return res.status(400).json({
+      success: false,
+      result: null,
+      message: 'Invalid filter',
+    });
+  }
   const result = await Model.find({
+    ...filterCondition,
     removed: false,
-  })
-    .where(req.query.filter)
-    .equals(req.query.equal)
-    .exec();
+  }).exec();
   if (!result) {
     return res.status(404).json({
       success: false,

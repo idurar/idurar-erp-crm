@@ -132,11 +132,11 @@ For `<entity>` ∈ `{client, invoice, payment, lead}`:
 | GET | `/api/<entity>/read/:id` | — | 404 if missing. |
 | PATCH | `/api/<entity>/update/:id` | — | Generic update, or custom for `invoice`/`payment`. `lead` uses the generic update. |
 | DELETE | `/api/<entity>/delete/:id` | — | Soft delete (`removed:true`). |
-| GET | `/api/<entity>/search` | `q`, `fields` (comma list, default `name`) | Case-insensitive regex, max 20 results, 202 on no match. |
-| GET | `/api/<entity>/list` | `page`, `items`, `sortBy`, `sortValue`, `q`, `fields`, `filter`, `equal` | Paginated; `skip = page*items - items`; defaults `page=1`, `items=10`, `sortBy=enabled`, `sortValue=-1`; 203 when empty. |
+| GET | `/api/<entity>/search` | `q`, `fields` (comma list, default `name`) | Case-insensitive literal text match (exact match on number fields), max 20 results, 202 on no match. Fields missing from the schema are ignored. |
+| GET | `/api/<entity>/list` | `page`, `items`, `sortBy`, `sortValue`, `q`, `fields`, `filter`, `equal` | Paginated; `skip = page*items - items`; defaults `page=1`, `items=10`, `sortBy=enabled`, `sortValue=-1`; 203 when empty. `filter` must be a schema field other than `removed`, otherwise 400; an unknown `sortBy` uses the default. |
 | GET | `/api/<entity>/listAll` | `sort=asc\|desc`, `enabled` | All non-removed docs sorted by `created`; 203 when empty. |
-| GET | `/api/<entity>/filter` | `filter=<field>`, `equal=<value>` | 403 if either param missing. |
-| GET | `/api/<entity>/summary` | entity-specific (`type=week\|month\|year` on custom client/invoice/payment summaries; `filter`, `equal` on generic) | **Generic returns `{countFilter,countAllDocs}` but is broken; current `client`, `invoice`, `payment`, `lead` override it.** Invoice returns `$facet` aggregation, payment returns `{count,total}`, client returns `{new,active}`, lead returns `{total,newLeads,active,reached,interested,notInterested}`. |
+| GET | `/api/<entity>/filter` | `filter=<field>`, `equal=<value>` | 403 if either param missing; 400 if `filter` is not a schema field or is `removed`. |
+| GET | `/api/<entity>/summary` | entity-specific (`type=week\|month\|year` on custom client/invoice/payment summaries; `filter`, `equal` on generic) | **Generic returns `{countFilter,countAllDocs}`; current `client`, `invoice`, `payment`, `lead` override it.** Invoice returns `$facet` aggregation, payment returns `{count,total}`, client returns `{new,active}`, lead returns `{total,newLeads,active,reached,interested,notInterested}`. |
 | POST | `/api/invoice/mail` | JSON | In this snapshot returns a premium-upgrade stub; sends no email. |
 | POST | `/api/payment/mail` | JSON | Mail handler registered by the generator; in this snapshot returns the same premium-upgrade stub and sends no email. |
 | POST | `/api/quote/mail` | — | Registered only if a `Quote` model exists. |
