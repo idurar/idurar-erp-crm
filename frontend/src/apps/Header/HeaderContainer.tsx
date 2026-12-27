@@ -4,7 +4,7 @@ import { Avatar, Dropdown, Layout, Badge, Button } from 'antd';
 
 // import Notifications from '@/components/Notification';
 
-import { LogoutOutlined, ToolOutlined, UserOutlined } from '@ant-design/icons';
+import { LogoutOutlined, MenuOutlined, ToolOutlined, UserOutlined } from '@ant-design/icons';
 
 import { selectCurrentAdmin } from '@/redux/auth/selectors';
 
@@ -14,7 +14,7 @@ import useLanguage from '@/locale/useLanguage';
 
 import UpgradeButton from './UpgradeButton';
 
-export default function HeaderContent() {
+export default function HeaderContent({ onMenuClick }: any) {
   const currentAdmin: any = useSelector(selectCurrentAdmin);
   const { Header } = Layout;
 
@@ -91,16 +91,18 @@ export default function HeaderContent() {
   ];
 
   return (
-    <Header
-      style={{
-        padding: '20px',
-        background: '#ffffff',
-        display: 'flex',
-        flexDirection: 'row-reverse',
-        justifyContent: 'flex-start',
-        gap: ' 15px',
-      }}
-    >
+    <Header className="app-header">
+      {onMenuClick && (
+        <Button
+          type="text"
+          onClick={onMenuClick}
+          className="mobile-menu-btn"
+          aria-label="open navigation menu"
+        >
+          <MenuOutlined style={{ fontSize: 20 }} />
+        </Button>
+      )}
+      <div className="app-header-right">
       <Dropdown
         menu={{
           items: items as any,
@@ -135,7 +137,8 @@ export default function HeaderContent() {
 
       {/* <AppsButton /> */}
 
-      <UpgradeButton />
+        <UpgradeButton />
+      </div>
     </Header>
   );
 }

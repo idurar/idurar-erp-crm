@@ -25,7 +25,7 @@ export default function UpgradeButton() {
           window.open(`https://entreprise.idurarapp.com`);
         }}
       >
-        {translate('Try Entreprise Version')}
+        <span className="upgrade-label">{translate('Try Entreprise Version')}</span>
       </Button>
     </Badge>
   );

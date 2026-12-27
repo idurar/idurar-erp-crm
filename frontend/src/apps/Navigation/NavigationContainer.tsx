@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Button, Drawer, Layout, Menu } from 'antd';
+import { Drawer, Layout, Menu } from 'antd';
 
 import { useAppContext } from '@/context/appContext';
 
@@ -20,7 +20,6 @@ import {
   TagsOutlined,
   UserOutlined,
   CreditCardOutlined,
-  MenuOutlined,
   FileOutlined,
   ShopOutlined,
   FilterOutlined,
@@ -37,13 +36,17 @@ import {
 
 const { Sider } = Layout;
 
-export default function Navigation() {
+export default function Navigation({ drawerOpen, onDrawerClose }: any) {
   const { isMobile }: any = useResponsive();
 
-  return isMobile ? <MobileSidebar /> : <Sidebar collapsible={false} />;
+  return isMobile ? (
+    <MobileSidebar open={drawerOpen} onClose={onDrawerClose} />
+  ) : (
+    <Sidebar collapsible={false} />
+  );
 }
 
-function Sidebar({ collapsible, isMobile = false }: any) {
+function Sidebar({ collapsible, isMobile = false, onDrawerClose }: any) {
   let location = useLocation();
 
   const { state: stateApp, appContextAction } = useAppContext();
@@ -54,6 +57,11 @@ function Sidebar({ collapsible, isMobile = false }: any) {
 
   const translate = useLanguage();
   const navigate = useNavigate();
+
+  // close the mobile drawer as soon as a menu entry is followed
+  useEffect(() => {
+    if (isMobile && onDrawerClose) onDrawerClose();
+  }, [location.pathname]);
 
   const items = [
     {
@@ -167,9 +175,10 @@ function Sidebar({ collapsible, isMobile = false }: any) {
       width={256}
       style={{
         overflow: 'auto',
-        height: '100vh',
+        height: isMobile ? 'auto' : '100vh',
+        width: isMobile ? '100%' : undefined,
 
-        position: isMobile ? 'absolute' : 'relative',
+        position: isMobile ? 'static' : 'relative',
         bottom: '20px',
         ...(!isMobile && {
           // border: 'none',
@@ -207,43 +216,24 @@ function Sidebar({ collapsible, isMobile = false }: any) {
         theme={'light'}
         selectedKeys={[currentPath]}
         style={{
-          width: 256,
+          width: '100%',
         }}
       />
     </Sider>
   );
 }
 
-function MobileSidebar() {
-  const [visible, setVisible]: any = useState(false);
-  const showDrawer = () => {
-    setVisible(true);
-  };
-  const onClose = () => {
-    setVisible(false);
-  };
-
+function MobileSidebar({ open, onClose }: any) {
   return (
-    <>
-      <Button
-        type="text"
-        size="large"
-        onClick={showDrawer}
-        className="mobile-sidebar-btn"
-        style={{ ['marginLeft']: 25 }}
-      >
-        <MenuOutlined style={{ fontSize: 18 }} />
-      </Button>
-      <Drawer
-        width={250}
-        // style={{ backgroundColor: 'rgba(255, 255, 255, 1)' }}
-        placement={'left'}
-        closable={false}
-        onClose={onClose}
-        open={visible}
-      >
-        <Sidebar collapsible={false} isMobile={true} />
-      </Drawer>
-    </>
+    <Drawer
+      width={260}
+      placement={'left'}
+      closable={false}
+      onClose={onClose}
+      open={open}
+      styles={{ body: { padding: 0, background: '#fff' } }}
+    >
+      <Sidebar collapsible={false} isMobile={true} onDrawerClose={onClose} />
+    </Drawer>
   );
 }
