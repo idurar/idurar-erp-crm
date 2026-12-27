@@ -10,6 +10,7 @@ const { Sider } = Layout;
 
 export default function SidePanel({ config, topContent, bottomContent, fixHeaderPanel }: any) {
   const screens = useBreakpoint();
+  const isMobileScreen = !screens.md;
 
   const { ADD_NEW_ENTITY } = config;
   const { state, crudContextAction } = useCrudContext();
@@ -60,7 +61,7 @@ export default function SidePanel({ config, topContent, bottomContent, fixHeader
       placement="right"
       onClose={collapsePanel}
       open={!isPanelClose}
-      width={450}
+      width={isMobileScreen ? '100%' : 450}
     >
       <div
         className="sidePanelContent"

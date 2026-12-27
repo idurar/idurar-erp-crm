@@ -55,12 +55,16 @@ export default function PageHeader({
               ghost={ghost}
             />
           )}
-          {title && <Title level={3} style={{ margin: 0 }}>
-            {title}
-          </Title>}
+          {title && (
+            <Title level={3} className="page-header-title" style={{ margin: 0 }}>
+              {title}
+            </Title>
+          )}
           {tags && <div style={{ whiteSpace: 'nowrap' }}>{tags}</div>}
         </div>
-        <Space>{extra}</Space>
+        <Space className="page-header-actions" wrap>
+          {extra}
+        </Space>
       </div>
       {children && <div>{children}</div>}
     </div>

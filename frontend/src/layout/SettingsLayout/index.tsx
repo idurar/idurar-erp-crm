@@ -36,14 +36,7 @@ export default function SettingsLayout({
 }: any) {
   return (
     <Layout className="site-layout">
-      <Content
-        style={{
-          padding: '30px 40px',
-          margin: '0px auto',
-          width: '100%',
-          maxWidth: '1100px',
-        }}
-      >
+      <Content className="settings-content" style={{ margin: '0px auto', width: '100%', maxWidth: '1100px' }}>
         <Row gutter={[24, 24]}>
           <Col
             className="gutter-row"
@@ -52,7 +45,7 @@ export default function SettingsLayout({
             md={{ span: 17 }}
             lg={{ span: 18 }}
           >
-            <div className="whiteBox shadow" style={{ minHeight: '480px', maxWidth: '800px' }}>
+            <div className="whiteBox shadow settings-card" style={{ minHeight: '480px', maxWidth: '800px' }}>
               <Row className="pad40" gutter={[0, 0]}>
                 <Col span={24}>{children}</Col>
               </Row>
