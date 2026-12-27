@@ -8,7 +8,7 @@ export default function ProfileModule({ config }: any) {
     <ProfileLayout>
       <Layout className="site-layout">
         <Content
-          className="whiteBox shadow"
+          className="whiteBox shadow profile-content"
           style={{
             padding: '50px 40px',
             margin: '100px auto',

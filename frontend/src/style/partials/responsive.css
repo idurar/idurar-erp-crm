@@ -152,6 +152,11 @@
     padding-bottom: 8px;
   }
 
+  .profile-content {
+    margin: 12px auto !important;
+    padding: 18px 14px !important;
+  }
+
   /* settings + profile */
   .settings-content {
     padding: 14px 10px !important;
