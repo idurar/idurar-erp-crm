@@ -1,0 +1,141 @@
+/* Mobile responsive fixes for small screens (<= 768px).
+   Desktop layout is unchanged. */
+@media only screen and (max-width: 768px) {
+  html,
+  body,
+  #root {
+    overflow-x: hidden;
+  }
+
+  /* app shell */
+  .app-content {
+    margin: 12px auto 24px !important;
+    padding: 0 12px !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+
+  /* header */
+  .app-header {
+    padding: 8px 10px !important;
+    height: auto !important;
+    line-height: normal !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    border-bottom: 1px solid #edf0f5;
+  }
+  .app-header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .app-header .ant-btn > .upgrade-label {
+    display: none;
+  }
+  .app-header .ant-btn {
+    padding-inline: 8px;
+  }
+
+  /* cards and spacing */
+  .layoutPadding {
+    padding: 16px 14px !important;
+  }
+  .pad40 {
+    padding: 14px !important;
+  }
+  .pad30 {
+    padding: 12px !important;
+  }
+  .pad20 {
+    padding: 10px !important;
+  }
+  .dashboardSpacing {
+    padding: 0 !important;
+    margin: 12px auto 24px !important;
+  }
+  .whiteBox {
+    overflow: visible;
+  }
+
+  /* page header */
+  .page-header-title {
+    font-size: 18px !important;
+    line-height: 1.25 !important;
+    word-break: normal !important;
+    overflow-wrap: anywhere;
+  }
+  .page-header-actions {
+    width: 100%;
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .page-header-actions > .ant-input-affix-wrapper,
+  .page-header-actions > .ant-input {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .page-header-actions > .ant-btn {
+    flex: 1 1 auto;
+  }
+
+  /* tables */
+  .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .table-scroll .ant-table-cell,
+  .table-scroll .ant-table-thead > tr > th {
+    white-space: nowrap;
+  }
+  .ant-table-wrapper {
+    max-width: 100%;
+  }
+
+  /* forms */
+  .ant-form-item-label > label {
+    white-space: normal;
+  }
+  .ant-form-item {
+    margin-bottom: 14px;
+  }
+  .erp-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+  .erp-form-actions > * {
+    flex: 1 1 100%;
+  }
+
+  /* item editor rows (invoice / quote lines) */
+  .item-row {
+    border: 1px solid #edf0f5;
+    border-radius: 8px;
+    padding: 10px 10px 0;
+    margin-bottom: 10px;
+    background: #fafafa;
+  }
+  .item-row-header {
+    display: none !important;
+  }
+  .item-row-remove {
+    position: static !important;
+    text-align: right;
+    padding-bottom: 8px;
+  }
+
+  /* settings + profile */
+  .settings-content {
+    padding: 14px 10px !important;
+  }
+  .settings-card {
+    max-width: none !important;
+    min-height: auto !important;
+  }
+}
