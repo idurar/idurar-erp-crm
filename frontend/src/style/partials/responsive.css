@@ -161,13 +161,17 @@
     min-height: auto !important;
   }
   .tabContent .ant-tabs-nav-list {
-    flex-direction: row;
-    flex-wrap: nowrap;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
     overflow-x: auto;
   }
   .tabContent .ant-tabs-tab {
     white-space: nowrap;
-    padding: 8px 4px;
+    padding: 8px 4px !important;
+    flex: 0 0 auto !important;
+  }
+  .tabContent .ant-tabs-tab span {
+    padding-right: 8px !important;
   }
   .tabContent .ant-tabs-nav {
     width: 100%;
