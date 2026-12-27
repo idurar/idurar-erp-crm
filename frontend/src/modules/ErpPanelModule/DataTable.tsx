@@ -109,7 +109,7 @@ export default function DataTable({ config, extra = [] }: any) {
     {
       title: '',
       key: 'action',
-      fixed: 'right',
+      width: 60,
       render: (_: any, record: any) => (
         <Dropdown
           menu={{
@@ -201,15 +201,17 @@ export default function DataTable({ config, extra = [] }: any) {
         }}
       ></PageHeader>
 
-      <Table
-        columns={dataTableColumns}
-        rowKey={(item: any) => item._id}
-        dataSource={dataSource}
-        pagination={pagination}
-        loading={listIsLoading}
-        onChange={handelDataTableLoad}
-        scroll={{ x: true }}
-      />
+      <div className="table-scroll">
+        <Table
+          columns={dataTableColumns}
+          rowKey={(item: any) => item._id}
+          dataSource={dataSource}
+          pagination={pagination}
+          loading={listIsLoading}
+          onChange={handelDataTableLoad}
+          scroll={{ x: 'max-content' }}
+        />
+      </div>
     </>
   );
 }
