@@ -137,8 +137,8 @@ export default function ItemRow({ field, remove, current = null, form }: any) {
   };
 
   return (
-    <Row gutter={[12, 12]} style={{ position: 'relative' }}>
-      <Col className="gutter-row" span={4}>
+    <Row className="item-row" gutter={[12, 12]} style={{ position: 'relative' }}>
+      <Col className="gutter-row" xs={24} sm={12} md={4}>
         <Form.Item
           name={[field.name, 'product']}
           label={translate('Product')}
@@ -167,7 +167,7 @@ export default function ItemRow({ field, remove, current = null, form }: any) {
           )}
         </Form.Item>
       </Col>
-      <Col className="gutter-row" span={4}>
+      <Col className="gutter-row" xs={24} sm={12} md={4}>
         <Form.Item
           name={[field.name, 'itemName']}
           rules={[
@@ -188,7 +188,7 @@ export default function ItemRow({ field, remove, current = null, form }: any) {
           />
         </Form.Item>
       </Col>
-      <Col className="gutter-row" span={4}>
+      <Col className="gutter-row" xs={24} sm={24} md={4}>
         <Form.Item name={[field.name, 'description']}>
           <Input
             placeholder="description Name"
@@ -197,12 +197,12 @@ export default function ItemRow({ field, remove, current = null, form }: any) {
           />
         </Form.Item>
       </Col>
-      <Col className="gutter-row" span={3}>
+      <Col className="gutter-row" xs={8} sm={8} md={3}>
         <Form.Item name={[field.name, 'quantity']} rules={[{ required: true }]}>
           <InputNumber style={{ width: '100%' }} min={0} onChange={updateQt} />
         </Form.Item>
       </Col>
-      <Col className="gutter-row" span={4}>
+      <Col className="gutter-row" xs={8} sm={8} md={4}>
         <Form.Item name={[field.name, 'price']} rules={[{ required: true }]}>
           <InputNumber
             className="moneyInput"
@@ -218,7 +218,7 @@ export default function ItemRow({ field, remove, current = null, form }: any) {
           />
         </Form.Item>
       </Col>
-      <Col className="gutter-row" span={5}>
+      <Col className="gutter-row" xs={8} sm={8} md={5}>
         <Form.Item name={[field.name, 'total']}>
           <Form.Item>
             <InputNumber
@@ -237,7 +237,7 @@ export default function ItemRow({ field, remove, current = null, form }: any) {
         </Form.Item>
       </Col>
 
-      <div style={{ position: 'absolute', right: '-20px', top: ' 5px' }}>
+      <div className="item-row-remove" style={{ position: 'absolute', right: '-20px', top: '5px' }}>
         <DeleteOutlined onClick={() => remove(field.name)} />
       </div>
     </Row>
