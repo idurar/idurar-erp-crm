@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Drawer, Layout, Menu } from 'antd';
 
@@ -58,9 +58,11 @@ function Sidebar({ collapsible, isMobile = false, onDrawerClose }: any) {
   const translate = useLanguage();
   const navigate = useNavigate();
 
-  // close the mobile drawer as soon as a menu entry is followed
+  // close the mobile drawer when a menu entry is followed (not when it opens)
+  const lastPath = useRef(location.pathname);
   useEffect(() => {
-    if (isMobile && onDrawerClose) onDrawerClose();
+    if (isMobile && onDrawerClose && lastPath.current !== location.pathname) onDrawerClose();
+    lastPath.current = location.pathname;
   }, [location.pathname]);
 
   const items = [
