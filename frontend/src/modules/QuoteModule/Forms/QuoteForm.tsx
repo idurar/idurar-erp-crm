@@ -66,7 +66,7 @@ function LoadQuoteForm({ subTotal = 0, current = null, form }: any) {
   return (
     <>
       <Row gutter={[12, 0]}>
-        <Col className="gutter-row" span={8}>
+        <Col className="gutter-row" xs={24} sm={12} md={8}>
           <Form.Item
             name="client"
             label={translate('Client')}
@@ -86,7 +86,7 @@ function LoadQuoteForm({ subTotal = 0, current = null, form }: any) {
             />
           </Form.Item>
         </Col>
-        <Col className="gutter-row" span={5}>
+        <Col className="gutter-row" xs={12} sm={8} md={5}>
           <Form.Item
             label={translate('number')}
             name="number"
@@ -100,7 +100,7 @@ function LoadQuoteForm({ subTotal = 0, current = null, form }: any) {
             <InputNumber min={1} style={{ width: '100%' }} />
           </Form.Item>
         </Col>
-        <Col className="gutter-row" span={5}>
+        <Col className="gutter-row" xs={12} sm={8} md={5}>
           <Form.Item
             label={translate('year')}
             name="year"
@@ -115,7 +115,7 @@ function LoadQuoteForm({ subTotal = 0, current = null, form }: any) {
           </Form.Item>
         </Col>
 
-        <Col className="gutter-row" span={6}>
+        <Col className="gutter-row" xs={24} sm={8} md={6}>
           <Form.Item
             label={translate('status')}
             name="status"
@@ -138,7 +138,7 @@ function LoadQuoteForm({ subTotal = 0, current = null, form }: any) {
           </Form.Item>
         </Col>
 
-        <Col className="gutter-row" span={8}>
+        <Col className="gutter-row" xs={12} sm={12} md={8}>
           <Form.Item
             name="date"
             label={translate('Date')}
@@ -153,7 +153,7 @@ function LoadQuoteForm({ subTotal = 0, current = null, form }: any) {
             <DatePicker style={{ width: '100%' }} format={dateFormat} />
           </Form.Item>
         </Col>
-        <Col className="gutter-row" span={6}>
+        <Col className="gutter-row" xs={12} sm={12} md={6}>
           <Form.Item
             name="expiredDate"
             label={translate('Expire Date')}
@@ -168,14 +168,14 @@ function LoadQuoteForm({ subTotal = 0, current = null, form }: any) {
             <DatePicker style={{ width: '100%' }} format={dateFormat} />
           </Form.Item>
         </Col>
-        <Col className="gutter-row" span={10}>
+        <Col className="gutter-row" xs={24} sm={24} md={10}>
           <Form.Item label={translate('Note')} name="notes">
             <Input />
           </Form.Item>
         </Col>
       </Row>
       <Divider dashed />
-      <Row gutter={[12, 12]} style={{ position: 'relative' }}>
+      <Row className="item-row-header" gutter={[12, 12]} style={{ position: 'relative' }}>
         <Col className="gutter-row" span={5}>
           <p>{translate('Item')}</p>
         </Col>
@@ -213,8 +213,8 @@ function LoadQuoteForm({ subTotal = 0, current = null, form }: any) {
         )}
       </Form.List>
       <Divider dashed />
-      <div style={{ position: 'relative', width: ' 100%', float: 'right' }}>
-        <Row gutter={[12, -5]}>
+      <div style={{ position: 'relative', width: '100%' }}>
+        <Row gutter={[12, 8]}>
           <Col className="gutter-row" span={5}>
             <Form.Item>
               <Button type="primary" htmlType="submit" icon={<PlusOutlined />} block>
@@ -234,12 +234,12 @@ function LoadQuoteForm({ subTotal = 0, current = null, form }: any) {
               {translate('Sub Total')} :
             </p>
           </Col>
-          <Col className="gutter-row" span={5}>
+          <Col className="gutter-row" xs={12} sm={12} md={5}>
             <MoneyInputFormItem readOnly value={subTotal} />
           </Col>
         </Row>
-        <Row gutter={[12, -5]}>
-          <Col className="gutter-row" span={4} offset={15}>
+        <Row gutter={[12, 8]}>
+          <Col className="gutter-row" xs={12} sm={12} md={{ span: 4, offset: 15 }}>
             <Form.Item
               name="taxRate"
               rules={[
@@ -261,12 +261,12 @@ function LoadQuoteForm({ subTotal = 0, current = null, form }: any) {
               />
             </Form.Item>
           </Col>
-          <Col className="gutter-row" span={5}>
+          <Col className="gutter-row" xs={12} sm={12} md={5}>
             <MoneyInputFormItem readOnly value={taxTotal} />
           </Col>
         </Row>
-        <Row gutter={[12, -5]}>
-          <Col className="gutter-row" span={4} offset={15}>
+        <Row gutter={[12, 8]}>
+          <Col className="gutter-row" xs={12} sm={12} md={{ span: 4, offset: 15 }}>
             <p
               style={{
                 paddingLeft: '12px',
@@ -278,7 +278,7 @@ function LoadQuoteForm({ subTotal = 0, current = null, form }: any) {
               {translate('Total')} :
             </p>
           </Col>
-          <Col className="gutter-row" span={5}>
+          <Col className="gutter-row" xs={12} sm={12} md={5}>
             <MoneyInputFormItem readOnly value={total} />
           </Col>
         </Row>

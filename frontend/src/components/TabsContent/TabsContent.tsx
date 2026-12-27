@@ -1,5 +1,7 @@
 import { Tabs, Row, Col } from 'antd';
 
+import useResponsive from '@/hooks/useResponsive';
+
 const SettingsLayout = ({ children }: any) => {
   return (
     <Col className="gutter-row" order={0}>
@@ -50,6 +52,8 @@ const RightMenu = ({ children, pageTitle }: any) => {
 };
 
 export default function TabsContent({ content, defaultActiveKey, pageTitle }: any) {
+  const { isMobile }: any = useResponsive();
+
   const items = content.map((item: any, index: any) => {
     return {
       key: item.key ? item.key : index + '_' + item.label.replace(/ /g, '_'),
@@ -71,7 +75,7 @@ export default function TabsContent({ content, defaultActiveKey, pageTitle }: an
   return (
     <Row gutter={[24, 24]} className="tabContent">
       <Tabs
-        tabPosition="right"
+        tabPosition={isMobile ? 'top' : 'right'}
         defaultActiveKey={defaultActiveKey}
         hideAdd={true}
         items={items}

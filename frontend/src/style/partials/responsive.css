@@ -56,7 +56,8 @@
     margin: 12px auto 24px !important;
   }
   .whiteBox {
-    overflow: visible;
+    height: auto !important;
+    min-height: 0 !important;
   }
 
   /* page header */
@@ -137,5 +138,31 @@
   .settings-card {
     max-width: none !important;
     min-height: auto !important;
+  }
+  .tabContent .ant-tabs-nav-list {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .tabContent .ant-tabs-tab {
+    white-space: nowrap;
+    padding: 8px 4px;
+  }
+  .tabContent .ant-tabs-nav {
+    width: 100%;
+    margin: 0 0 12px;
+  }
+
+  /* dashboard */
+  .ant-row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  .ant-row > .ant-col {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  .ant-statistic-content {
+    font-size: 20px !important;
   }
 }

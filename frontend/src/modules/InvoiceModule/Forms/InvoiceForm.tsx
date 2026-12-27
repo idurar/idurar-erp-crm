@@ -232,12 +232,12 @@ function LoadInvoiceForm({ subTotal = 0, current = null, form }: any) {
               {translate('Sub Total')} :
             </p>
           </Col>
-          <Col className="gutter-row" span={5}>
+          <Col className="gutter-row" xs={12} sm={12} md={5}>
             <MoneyInputFormItem readOnly value={subTotal} />
           </Col>
         </Row>
-        <Row gutter={[12, -5]}>
-          <Col className="gutter-row" span={4} offset={15}>
+        <Row gutter={[12, 8]}>
+          <Col className="gutter-row" xs={12} sm={12} md={{ span: 4, offset: 15 }}>
             <Form.Item
               name="taxRate"
               rules={[
@@ -259,12 +259,12 @@ function LoadInvoiceForm({ subTotal = 0, current = null, form }: any) {
               />
             </Form.Item>
           </Col>
-          <Col className="gutter-row" span={5}>
+          <Col className="gutter-row" xs={12} sm={12} md={5}>
             <MoneyInputFormItem readOnly value={taxTotal} />
           </Col>
         </Row>
-        <Row gutter={[12, -5]}>
-          <Col className="gutter-row" span={4} offset={15}>
+        <Row gutter={[12, 8]}>
+          <Col className="gutter-row" xs={12} sm={12} md={{ span: 4, offset: 15 }}>
             <p
               style={{
                 paddingLeft: '12px',
@@ -276,7 +276,7 @@ function LoadInvoiceForm({ subTotal = 0, current = null, form }: any) {
               {translate('Total')} :
             </p>
           </Col>
-          <Col className="gutter-row" span={5}>
+          <Col className="gutter-row" xs={12} sm={12} md={5}>
             <MoneyInputFormItem readOnly value={total} />
           </Col>
         </Row>

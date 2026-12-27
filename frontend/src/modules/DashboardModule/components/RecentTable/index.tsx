@@ -94,13 +94,15 @@ export default function RecentTable({ ...props }: any) {
   };
 
   return (
-    <Table
-      columns={dataTableColumns}
-      rowKey={(item: any) => item._id}
-      dataSource={isSuccess && firstFiveItems()}
-      pagination={false}
-      loading={isLoading}
-      scroll={{ x: true }}
-    />
+    <div className="table-scroll">
+      <Table
+        columns={dataTableColumns}
+        rowKey={(item: any) => item._id}
+        dataSource={isSuccess && firstFiveItems()}
+        pagination={false}
+        loading={isLoading}
+        scroll={{ x: 'max-content' }}
+      />
+    </div>
   );
 }
