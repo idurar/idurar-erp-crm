@@ -9,9 +9,11 @@ import useLanguage from '@/locale/useLanguage';
 import { request } from '@/request';
 
 import AutoCompleteAsync from '@/components/AutoCompleteAsync';
+import useResponsive from '@/hooks/useResponsive';
 
 export default function ItemRow({ field, remove, current = null, form }: any) {
   const translate = useLanguage();
+  const { isMobile }: any = useResponsive();
   const [totalState, setTotal]: any = useState(undefined);
   const [price, setPrice]: any = useState(0);
   const [quantity, setQuantity]: any = useState(0);
@@ -170,6 +172,7 @@ export default function ItemRow({ field, remove, current = null, form }: any) {
       <Col className="gutter-row" xs={24} sm={12} md={4}>
         <Form.Item
           name={[field.name, 'itemName']}
+          label={isMobile ? translate('Item') : undefined}
           rules={[
             {
               required: true,
@@ -189,7 +192,7 @@ export default function ItemRow({ field, remove, current = null, form }: any) {
         </Form.Item>
       </Col>
       <Col className="gutter-row" xs={24} sm={24} md={4}>
-        <Form.Item name={[field.name, 'description']}>
+        <Form.Item name={[field.name, 'description']} label={isMobile ? translate('Description') : undefined}>
           <Input
             placeholder="description Name"
             value={localDescription}
@@ -197,15 +200,24 @@ export default function ItemRow({ field, remove, current = null, form }: any) {
           />
         </Form.Item>
       </Col>
-      <Col className="gutter-row" xs={8} sm={8} md={3}>
-        <Form.Item name={[field.name, 'quantity']} rules={[{ required: true }]}>
+      <Col className="gutter-row" xs={12} sm={8} md={3}>
+        <Form.Item
+          name={[field.name, 'quantity']}
+          label={isMobile ? translate('Quantity') : undefined}
+          rules={[{ required: true }]}
+        >
           <InputNumber style={{ width: '100%' }} min={0} onChange={updateQt} />
         </Form.Item>
       </Col>
-      <Col className="gutter-row" xs={8} sm={8} md={4}>
-        <Form.Item name={[field.name, 'price']} rules={[{ required: true }]}>
+      <Col className="gutter-row" xs={12} sm={8} md={4}>
+        <Form.Item
+          name={[field.name, 'price']}
+          label={isMobile ? translate('Price') : undefined}
+          rules={[{ required: true }]}
+        >
           <InputNumber
             className="moneyInput"
+            style={{ width: '100%' }}
             onChange={(val: any) => {
               setPrice(val);
               setLocalPrice(val == null ? '' : String(val));
@@ -213,22 +225,31 @@ export default function ItemRow({ field, remove, current = null, form }: any) {
             min={0}
             controls={false}
             value={localPrice === '' ? undefined : Number(localPrice)}
-            addonAfter={money.currency_position === 'after' ? money.currency_symbol : undefined}
-            addonBefore={money.currency_position === 'before' ? money.currency_symbol : undefined}
+            addonAfter={
+              !isMobile && money.currency_position === 'after' ? money.currency_symbol : undefined
+            }
+            addonBefore={
+              !isMobile && money.currency_position === 'before' ? money.currency_symbol : undefined
+            }
           />
         </Form.Item>
       </Col>
       <Col className="gutter-row" xs={8} sm={8} md={5}>
-        <Form.Item name={[field.name, 'total']}>
+        <Form.Item name={[field.name, 'total']} label={isMobile ? translate('Total') : undefined}>
           <Form.Item>
             <InputNumber
               readOnly
               className="moneyInput"
+              style={{ width: '100%' }}
               value={totalState}
               min={0}
               controls={false}
-              addonAfter={money.currency_position === 'after' ? money.currency_symbol : undefined}
-              addonBefore={money.currency_position === 'before' ? money.currency_symbol : undefined}
+              addonAfter={
+                !isMobile && money.currency_position === 'after' ? money.currency_symbol : undefined
+              }
+              addonBefore={
+                !isMobile && money.currency_position === 'before' ? money.currency_symbol : undefined
+              }
               formatter={(value: any) =>
                 money.amountFormatter({ amount: value, currency_code: money.currency_code })
               }

@@ -41,6 +41,7 @@
   /* cards and spacing */
   .layoutPadding {
     padding: 16px 14px !important;
+    margin: 8px auto !important;
   }
   .pad40 {
     padding: 14px !important;
@@ -114,6 +115,26 @@
     flex: 1 1 100%;
   }
 
+  /* money inputs must not collapse next to their currency addon */
+  .item-row .ant-input-number-group-wrapper,
+  .item-row .ant-input-number-wrapper,
+  .item-row .ant-input-number-group,
+  .item-row .ant-input-number,
+  .item-row .moneyInput {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .item-row .ant-input-number-group,
+  .item-row .ant-input-number-group-wrapper .ant-input-number,
+  .item-row .ant-input-number-wrapper .ant-input-number {
+    display: flex !important;
+    flex: 1 1 auto !important;
+  }
+  .item-row .ant-input-number-input {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
   /* item editor rows (invoice / quote lines) */
   .item-row {
     border: 1px solid #edf0f5;
@@ -151,6 +172,31 @@
   .tabContent .ant-tabs-nav {
     width: 100%;
     margin: 0 0 12px;
+  }
+
+  /* dashboard page */
+  .dashboard-page {
+    padding: 10px !important;
+    min-height: 0 !important;
+    background: transparent !important;
+  }
+  .dashboard-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .dashboard-title {
+    font-size: 20px !important;
+    line-height: 1.3 !important;
+  }
+  .dashboard-tabpane {
+    padding: 10px !important;
+  }
+  .dashboard-page .ant-tabs-nav-list {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  .dashboard-page .ant-tabs-tab {
+    white-space: nowrap;
   }
 
   /* dashboard */

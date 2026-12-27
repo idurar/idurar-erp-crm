@@ -181,9 +181,9 @@ const Dashboard = () => {
   return (
     <div className="dashboard-page" style={{ padding: 24, background: '#f5f5f5', minHeight: '100vh' }}>
       {/* Header */}
-      <div style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="dashboard-header" style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <Title level={2} style={{ margin: 0 }}>{translate('dashboard')}</Title>
+          <Title level={2} className="dashboard-title" style={{ margin: 0 }}>{translate('dashboard')}</Title>
           <Text type="secondary">{translate('dashboard_subtitle')}</Text>
         </div>
         <Button type="primary" icon={<SyncOutlined />} onClick={fetchDashboardData}>
@@ -218,7 +218,7 @@ const Dashboard = () => {
       {/* Tabs for detailed views */}
       <Tabs activeKey={activeTab} onChange={setActiveTab} animated={true} style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
         <TabPane tab={<span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><BarChartOutlined /> {translate('overview')}</span>} key="overview">
-          <div style={{ padding: 24 }}>
+          <div className="dashboard-tabpane">
             {/* Revenue Chart */}
             <Card title={<span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><LineChartOutlined /> {translate('revenue_trend')}</span>} style={{ marginBottom: 24, borderRadius: 8 }}>
               <div style={{ height: 300 }}>
