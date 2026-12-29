@@ -165,11 +165,16 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }: 
         title: field.label ? translate(field.label) : translate(key),
         dataIndex: keyIndex,
         render: (_: any, record: any) => {
-          return record[key].map((x: any) => (
-            <Tag bordered={false} key={`${uniqueId()}`} color={field.colors[x]}>
-              {x}
-            </Tag>
-          ));
+          const value = Array.isArray(record[key]) ? record[key] : [];
+          return value.map((x: any, i: number) => {
+            const label =
+              typeof x === 'object' && x !== null ? (x.itemName || x.name || String(x)) : String(x);
+            return (
+              <Tag bordered={false} key={`${key}-${i}`} color={(field.colors || {})[x]}>
+                {label}
+              </Tag>
+            );
+          });
         },
       },
       country: {

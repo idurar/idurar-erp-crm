@@ -5,6 +5,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env.local') 
 const mongoose = require('mongoose');
 
 require('../registerAliases');
+const { maskDatabaseUrl } = require('../config/database');
 
 async function deleteData() {
   if (!process.env.DATABASE) {
@@ -36,7 +37,7 @@ async function deleteData() {
       console.error(
         '🚫 Reset failed: cannot connect to MongoDB. Make sure MongoDB is running and your DATABASE url in backend/.env is correct.',
       );
-      console.error(`   DATABASE = ${process.env.DATABASE}`);
+      console.error(`   DATABASE = ${maskDatabaseUrl(process.env.DATABASE)}`);
       console.error(`   Original error: ${err?.message}`);
     } else {
       console.error('🚫 Reset failed:', err?.message);

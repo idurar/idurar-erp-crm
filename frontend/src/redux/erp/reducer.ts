@@ -110,7 +110,7 @@ const erpReducer = (state: any = INITIAL_STATE, action: any): Record<string, any
       return {
         ...state,
         [keyState]: {
-          ...state[keyState],
+          ...INITIAL_STATE[keyState],
           current: payload,
         },
       };

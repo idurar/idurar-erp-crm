@@ -285,10 +285,10 @@ html
         .right.col-10
             .billTo
                 p #{translate('Client')} :
-                p #{model.client.name}
-                p #{model.client.address}
-                p #{model.client.phone}
-                p #{model.client.email}
+                p #{model.client ? model.client.name : 'Guest'}
+                p #{model.client ? model.client.address : ''}
+                p #{model.client ? model.client.phone : ''}
+                p #{model.client ? model.client.email : ''}
         .col.col-24
           .space  
       main

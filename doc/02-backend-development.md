@@ -10,13 +10,13 @@ Implementation-level guide to `backend/`. Read [01-architecture.md](./01-archite
 
 | Command | What it runs | Notes |
 | --- | --- | --- |
-| `npm start` | `IDURAR_BUILD=dist node dist/server.js` | Production-style start; still reads `.env`. |
+| `npm start` | `tsx src/server.ts` | Starts the TypeScript source directly; `tsx` is a runtime dependency so this works with production-only installs. Still reads `.env`. |
 | `npm run dev` | `tsx watch src/server.ts --ignore public/` | Use during development; ignores file drops in `src/public/`. |
-| `npm run setup` | `tsx src/setup/setup.ts` | **Intended** to create the owner, default settings, taxes, payment mode; **run once per fresh DB.** In this snapshot it currently fails because `PaymentMode`/`Taxes` models are missing, after potentially inserting an owner/settings. |
-| `npm run reset` | `tsx src/setup/reset.ts` | Deletes Admin/AdminPassword/Setting (and tries to delete PaymentMode/Taxes); currently fails on missing models. Destructive. |
+| `npm run setup` | `tsx src/setup/setup.ts` | Creates the owner (`SETUP_ADMIN_EMAIL`/`SETUP_ADMIN_PASSWORD`, default `admin@admin.com`/`admin123`) and seeds the default settings; **run once per fresh DB** (a second run fails with `Application is already installed.`). Rolls back on failure. Needs `DATABASE`. |
+| `npm run reset` | `tsx src/setup/reset.ts` | Deletes Admin/AdminPassword/Setting and the setup lock. Destructive. |
 | `npm run build` | `tsc -p tsconfig.build.json && node scripts/copy-assets.mjs` | Emits CommonJS to `dist/` and copies Pug templates/public assets. |
 | `npm run typecheck` | `tsc --noEmit` | Strict type check of `src/` and `../shared/types/`. |
-| `npm test` | `node --test test/*.test.mjs` | DB-free characterization tests for routes, models, money math and formatters. |
+| `npm test` | `node --test test/*.test.mjs test/setup/*.test.mjs` | Characterization tests for routes, models, money math and formatters, plus the first-time setup suite in `test/setup/`, which runs against a throwaway real `mongod` (`mongodb-memory-server`; the binary is downloaded on the first run, or set `MONGOMS_SYSTEM_BINARY` to a local `mongod`). Never touches `DATABASE` from `.env`. |
 | `npm run upgrade` | `node src/setup/upgrade.js` | Script declared in `package.json`; the file is not present in this snapshot — see `12`. |
 
 Run these from `backend/`. Discovery globs are resolved from `src/` (dev) or `dist/` (build), so scripts no longer depend on the shell CWD. The server, setup and reset scripts still read `.env`/`.env.local` from the `backend/` directory.
@@ -35,12 +35,13 @@ All backend sources are TypeScript (`.ts`), emitted as CommonJS. Keep CommonJS `
 | `JWT_SECRET` | auth middleware, `authUser.ts`, `resetPassword.ts` | Signs/verifies tokens. Must be a long random secret in production. |
 | `PORT` | `server.ts` | Optional; defaults to `8888`. |
 | `NODE_ENV` | `server.ts`, setup config | Set to `production` in the committed `.env`; no behavior in this codebase is gated on it, and `npm run production` only sets it without starting the server. |
+| `TRUST_PROXY` | `app.ts` via `config/trustProxy.ts` | Optional reverse-proxy trust for `req.ip` (used by rate limiting). Defaults to `loopback`; set a hop count, an address list, or `0` for a directly exposed API. |
 | `PUBLIC_SERVER_FILE` | `pdfController/index.ts` | Public base URL used to build logo URLs inside Pug PDFs; e.g. `http://localhost:8888/`. |
 | `RESEND_API` | `createAuthMiddleware/sendMail.ts` | API key for password-reset emails. Without it, reset email delivery fails. |
 | `OPENAI_API_KEY` | read in `server.ts` | Declared but not used by any controller in this snapshot. |
 | `OPENSSL_CONF` | committed `.env` set to `/dev/null` | Workaround for legacy OpenSSL issues; usually unnecessary on Node 20. |
 
-Dependencies such as `express-rate-limit`, `express-fileupload`, `@aws-sdk/client-s3`, and `node-cache` are installed but not wired into the current request path. Do not assume they are active.
+Dependencies such as `express-fileupload`, `@aws-sdk/client-s3`, and `node-cache` are installed but not wired into the current request path. Do not assume they are active.
 
 ---
 
@@ -282,7 +283,7 @@ To change a PDF: edit the Pug template (layout/CSS/logo/fields) or `settings/use
 
 ## 12. Email and AI hooks
 
-- Password reset: `forgetPassword.ts` generates a `shortid` reset token, stores it in `AdminPassword.resetToken`, builds `<base_url>/resetpassword/<userId>/<token>` using `settings/useAppSettings.ts` defaults (`noreply@idurarapp.com`, `https://cloud.idurarapp.com`), and sends via Resend. The base URL is hard-coded in code, not read from DB settings.
+- Password reset: `forgetPassword.ts` returns the same generic `200` for every syntactically valid email, then generates a 32-byte `crypto.randomBytes` reset token (64 hex chars) for registered addresses only, stores it with a 15-minute `resetTokenExpires` in `AdminPassword`, builds `<base_url>/resetpassword/<userId>/<token>` using `settings/useAppSettings.ts` defaults (`noreply@idurarapp.com`, `https://cloud.idurarapp.com`), and sends via Resend. The base URL is hard-coded in code, not read from DB settings. `resetPassword.ts` validates `userId` as a 24-char hex id, rejects missing/expired tokens, unsets the token (single use), increments `sessionVersion`, and replaces `loggedSessions`; login and `isValidAuthToken` check that version so a concurrent login cannot keep a pre-reset session.
 - `invoiceController/sendMail.ts` in this snapshot is a stub: `POST /api/invoice/mail` returns `{success:true, message:'Please Upgrade to Premium  Version to have full features'}` and sends nothing.
 - `OPENAI_API_KEY` is read at boot but no AI feature is implemented.
 
@@ -335,4 +336,4 @@ Route order matters: register specific static paths before `/:id` paths if you a
 - Always inject `createdBy: req.admin._id` on owner-scoped documents (the generic factory does **not** do this).
 - Use `currency.js` helpers (`calculate.add/sub/multiply/divide`) for money math to avoid float drift.
 - Do not return raw `error` objects to clients in production; current code does — Recommendation: add a sanitizing error middleware.
-- There is no automated test suite in this snapshot. Recommendation: add integration tests for route registration, JWT rejection, soft delete, and invoice totals before large refactors.
+- The test suite (`npm test`) covers route registration, model registry, generic update, formatters and first-time setup. Recommendation: add integration tests for JWT rejection, soft delete, and invoice totals before large refactors.

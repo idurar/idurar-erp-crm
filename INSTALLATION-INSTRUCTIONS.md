@@ -24,6 +24,10 @@ cd idurar-erp-crm
 
   This file will store environment variables for the project to run.
 
+  `CORS_ORIGINS` is currently ignored: the API accepts cross-origin requests
+  from any origin (with credentials), so no frontend origin needs to be listed.
+  Restrict CORS to an explicit allowlist before exposing the API publicly.
+
 #### Step 4: Update MongoDB URI
 
 In the .env file, find the line that reads:

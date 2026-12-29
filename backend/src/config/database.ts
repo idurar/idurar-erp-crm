@@ -17,6 +17,12 @@ const getLastConnectionError = () => lastConnectionError;
 
 const isValidDatabaseUrl = (uri: string | undefined) => MONGO_URI_PATTERN.test(String(uri || '').trim());
 
+// Hides the password in mongodb+srv://user:PASS@host/db so the URL is safe to log or return.
+const maskDatabaseUrl = (uri: string | undefined) =>
+  String(uri || '')
+    .trim()
+    .replace(/:\/\/([^:/@]+):([^@/]+)@/, '://$1:****@');
+
 async function connectDatabase(override: string | undefined) {
   const uri = String(override || getDatabaseUrl()).trim();
   if (!uri) {
@@ -69,6 +75,7 @@ module.exports = {
   isConfigured,
   isConfiguredByEnv,
   isValidDatabaseUrl,
+  maskDatabaseUrl,
   isConnected,
   getLastConnectionError,
   connectDatabase,

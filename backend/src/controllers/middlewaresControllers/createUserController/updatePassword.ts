@@ -18,6 +18,14 @@ const updatePassword = async (userModel: string, req: Request, res: Response) =>
     enabled?: boolean;
   };
 
+  if (!userProfile?._id || String(userProfile._id) !== req.params.id) {
+    return res.status(403).json({
+      success: false,
+      result: null,
+      message: 'You are not authorized to access this account.',
+    });
+  }
+
   let { password } = req.body as { password?: string };
 
   if (!password || password.length < 8)
@@ -25,9 +33,9 @@ const updatePassword = async (userModel: string, req: Request, res: Response) =>
       msg: 'The password needs to be at least 8 characters long.',
     });
 
-  // Find document by id and updates with the required fields
+  const isDemo = process.env.DEMO === 'true';
 
-  if (userProfile.email === 'admin@admin.com') {
+  if (isDemo || userProfile.email === 'admin@admin.com') {
     return res.status(403).json({
       success: false,
       result: null,

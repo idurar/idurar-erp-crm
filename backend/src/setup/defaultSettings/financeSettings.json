@@ -25,6 +25,12 @@
   },
   {
     "settingCategory": "finance_settings",
+    "settingKey": "last_pos_order_number",
+    "settingValue": 0,
+    "valueType": "number"
+  },
+  {
+    "settingCategory": "finance_settings",
     "settingKey": "invoice_prefix",
     "settingValue": "inv-",
     "valueType": "string"

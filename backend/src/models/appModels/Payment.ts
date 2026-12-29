@@ -11,11 +11,14 @@ const paymentSchema = new mongoose.Schema({
     type: Number,
     required: true,
   },
+  isGuest: { type: Boolean, default: false },
   client: {
     type: mongoose.Schema.ObjectId,
     ref: 'Client',
     autopopulate: true,
-    required: true,
+    required: function (this: any) {
+      return !this.isGuest;
+    },
   },
   invoice: {
     type: mongoose.Schema.ObjectId,

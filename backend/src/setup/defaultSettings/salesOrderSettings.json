@@ -1,0 +1,8 @@
+[
+  {
+    "settingCategory": "finance_settings",
+    "settingKey": "last_sales_order_number",
+    "settingValue": 0,
+    "valueType": "number"
+  }
+]

@@ -8,6 +8,13 @@ const authUser = async (
   res: Response,
   { user, databasePassword, password, UserPasswordModel }: { user: any; databasePassword: any; password: string; UserPasswordModel: any }
 ) => {
+  if (!databasePassword)
+    return res.status(403).json({
+      success: false,
+      result: null,
+      message: 'Invalid credentials.',
+    });
+
   const isMatch = await bcrypt.compare(databasePassword.salt + password, databasePassword.password);
 
   if (!isMatch)
@@ -17,53 +24,56 @@ const authUser = async (
       message: 'Invalid credentials.',
     });
 
-  if (isMatch === true) {
-    const token = jwt.sign(
-      {
-        id: user._id,
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: req.body.remember ? 365 * 24 + 'h' : '24h' }
-    );
+  const sessionVersion = Number.isInteger(databasePassword.sessionVersion)
+    ? databasePassword.sessionVersion
+    : 0;
 
-    await UserPasswordModel.findOneAndUpdate(
-      { user: user._id },
-      { $push: { loggedSessions: token } },
-      {
-        new: true,
-      }
-    ).exec();
+  const token = jwt.sign(
+    {
+      id: user._id,
+      sessionVersion,
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: req.body.remember ? 365 * 24 + 'h' : '24h' }
+  );
 
-    // .cookie(`token_${user.cloud}`, token, {
-    //     maxAge: req.body.remember ? 365 * 24 * 60 * 60 * 1000 : null,
-    //     sameSite: 'None',
-    //     httpOnly: true,
-    //     secure: true,
-    //     domain: req.hostname,
-    //     path: '/',
-    //     Partitioned: true,
-    //   })
-    res.status(200).json({
-      success: true,
-      result: {
-        _id: user._id,
-        name: user.name,
-        surname: user.surname,
-        role: user.role,
-        email: user.email,
-        photo: user.photo,
-        token: token,
-        maxAge: req.body.remember ? 365 : null,
-      },
-      message: 'Successfully login user',
-    });
-  } else {
+  // A password reset bumps sessionVersion and replaces loggedSessions. Only push
+  // this token if the version verified above is still current, so a login that
+  // started before the reset cannot re-add a pre-reset session afterwards.
+  const sessionVersionFilter =
+    sessionVersion === 0
+      ? { $or: [{ sessionVersion: 0 }, { sessionVersion: { $exists: false } }] }
+      : { sessionVersion };
+
+  const updatedUserPassword = await UserPasswordModel.findOneAndUpdate(
+    { user: user._id, removed: false, ...sessionVersionFilter },
+    { $push: { loggedSessions: token } },
+    {
+      new: true,
+    }
+  ).exec();
+
+  if (!updatedUserPassword)
     return res.status(403).json({
       success: false,
       result: null,
       message: 'Invalid credentials.',
     });
-  }
+
+  return res.status(200).json({
+    success: true,
+    result: {
+      _id: user._id,
+      name: user.name,
+      surname: user.surname,
+      role: user.role,
+      email: user.email,
+      photo: user.photo,
+      token: token,
+      maxAge: req.body.remember ? 365 : null,
+    },
+    message: 'Successfully login user',
+  });
 };
 
 module.exports = authUser;

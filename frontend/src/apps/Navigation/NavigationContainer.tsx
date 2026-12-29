@@ -30,6 +30,9 @@ import {
   TeamOutlined,
   UserSwitchOutlined,
   DatabaseOutlined,
+  ShoppingOutlined,
+  CoffeeOutlined,
+  PieChartOutlined,
 } from '@ant-design/icons';
 
 const { Sider } = Layout;
@@ -56,7 +59,7 @@ function Sidebar({ collapsible, isMobile = false }: any) {
     {
       key: 'dashboard',
       icon: <DashboardOutlined />,
-      label: <Link to={'/'}>{translate('dashboard')}</Link>,
+      label: <Link to={'/dashboard'}>{translate('dashboard')}</Link>,
     },
     {
       key: 'customer',
@@ -69,6 +72,11 @@ function Sidebar({ collapsible, isMobile = false }: any) {
       label: <Link to={'/lead'}>{translate('leads')}</Link>,
     },
 
+    {
+      key: 'salesorder',
+      icon: <ShoppingOutlined />,
+      label: <Link to={'/salesorder'}>{translate('sales_orders')}</Link>,
+    },
     {
       key: 'invoice',
       icon: <ContainerOutlined />,
@@ -103,6 +111,11 @@ function Sidebar({ collapsible, isMobile = false }: any) {
       key: 'inventorystock',
       label: <Link to={'/inventorystock'}>{translate('inventory_stock')}</Link>,
       icon: <DatabaseOutlined />,
+    },
+    {
+      key: 'pos',
+      icon: <CoffeeOutlined />,
+      label: <Link to={'/pos'}>{translate('pos')}</Link>,
     },
     {
       key: 'quote',

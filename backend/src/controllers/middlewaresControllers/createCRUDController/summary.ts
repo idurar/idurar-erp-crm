@@ -15,7 +15,7 @@ const summary = async (Model: any, req: Request, res: Response) => {
   // Resolving both promises
   const [countFilter, countAllDocs] = await Promise.all([resultsPromise, countPromise]);
 
-  if (countAllDocs.length > 0) {
+  if (countAllDocs > 0) {
     return res.status(200).json({
       success: true,
       result: { countFilter, countAllDocs },

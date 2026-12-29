@@ -3,6 +3,20 @@ const mongoose = require('mongoose');
 import type { Request, Response } from 'express';
 
 const read = async (userModel: string, req: Request, res: Response) => {
+  const reqUserName = userModel.toLowerCase();
+
+  const userProfile = (req as unknown as Record<string, unknown>)[reqUserName] as
+    | { _id: string }
+    | undefined;
+
+  if (!userProfile?._id || String(userProfile._id) !== req.params.id) {
+    return res.status(403).json({
+      success: false,
+      result: null,
+      message: 'You are not authorized to access this account.',
+    });
+  }
+
   const User = mongoose.model(userModel);
 
   // Find document by id

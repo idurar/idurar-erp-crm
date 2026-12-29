@@ -1,5 +1,8 @@
 import type { Request, Response } from 'express';
 
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const paginatedList = async (Model: any, req: Request, res: Response) => {
   const page = Number(req.query.page) || 1;
   const limit = parseInt(String(req.query.items ?? '10'), 10) || 10;
@@ -17,7 +20,9 @@ const paginatedList = async (Model: any, req: Request, res: Response) => {
   fields = fieldsArray.length === 0 ? {} : { $or: [] };
 
   for (const field of fieldsArray) {
-    fields.$or.push({ [field]: { $regex: new RegExp(String(req.query.q ?? ''), 'i') } });
+    fields.$or.push({
+      [field]: { $regex: new RegExp(escapeRegExp(String(req.query.q ?? '')), 'i') },
+    });
   }
 
   // Build filter condition safely: reject MongoDB operators in values

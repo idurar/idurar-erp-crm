@@ -10,10 +10,11 @@ test('all Mongoose models register with their original names', () => {
     cwd: backendDir,
     absolute: true,
   });
-  assert.equal(modelFiles.length, 14);
+  assert.equal(modelFiles.length, 20);
   for (const file of modelFiles) require(file);
 
   // 'Upload ' (with a trailing space) is a legacy name that API contracts rely on.
+
   assert.deepEqual(mongoose.modelNames().sort(), [
     'Admin',
     'AdminPassword',
@@ -21,11 +22,17 @@ test('all Mongoose models register with their original names', () => {
     'InventoryStock',
     'Invoice',
     'Lead',
+    'POS',
+    'POSLoyalty',
+    'POSOrder',
+    'POSShift',
+    'POSTable',
     'Payment',
     'PaymentMode',
     'Product',
     'ProductCategory',
     'Quote',
+    'SalesOrder',
     'Setting',
     'Taxes',
     'Upload ',

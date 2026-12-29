@@ -16,27 +16,27 @@ const setupLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-const authLimiter=rateLimit({
+const passwordResetLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 20,
   standardHeaders: true,
   legacyHeaders: false,
-message: {
+  message: {
     success: false,
     result: null,
     message: 'Too many requests, please try again later.',
   },
-})
+});
 
 router.route('/setup/status').get(catchErrors(setup.setupStatus));
-router.route('/setup').post( catchErrors(setup.runSetup));
+router.route('/setup').post(catchErrors(setup.runSetup));
 
 router.use(requireDatabase);
 
 router.route('/login').post(catchErrors(adminAuth.login));
 
-router.route('/forgetpassword').post(authLimiter,catchErrors(adminAuth.forgetPassword));
-router.route('/resetpassword').post(authLimiter,catchErrors(adminAuth.resetPassword));
+router.route('/forgetpassword').post(passwordResetLimiter, catchErrors(adminAuth.forgetPassword));
+router.route('/resetpassword').post(passwordResetLimiter, catchErrors(adminAuth.resetPassword));
 
 router.route('/logout').post(adminAuth.isValidAuthToken, catchErrors(adminAuth.logout));
 

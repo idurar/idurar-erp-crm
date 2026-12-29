@@ -268,13 +268,14 @@ const stockService = {
 
     await ProductModel.findOneAndUpdate(
       { _id: productId, removed: false },
-      {
-        $inc: { reservedQuantity: -quantity },
-        reservedQuantity: {
-          $max: [0, { $subtract: ['$reservedQuantity', quantity] }],
+      [
+        {
+          $set: {
+            reservedQuantity: { $max: [0, { $subtract: ['$reservedQuantity', quantity] }] },
+            updated: new Date(),
+          },
         },
-        updated: new Date(),
-      },
+      ],
       { new: true, session },
     ).exec();
 
