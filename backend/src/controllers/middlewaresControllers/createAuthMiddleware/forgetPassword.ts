@@ -1,16 +1,16 @@
 const Joi = require('joi');
-
 const mongoose = require('mongoose');
+const crypto = require('crypto');
 
 const checkAndCorrectURL = require('./checkAndCorrectURL');
 const sendMail = require('./sendMail');
-const crypto = require('crypto');
-
 const { useAppSettings } = require('@/settings');
 
 import type { Request, Response } from 'express';
 
 const RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
+const EMAIL_COOLDOWN_MS = 2 * 60 * 1000;
+const lastSentByEmail = new Map<string, number>();
 
 const RESET_REQUESTED_RESPONSE = {
   success: true,
@@ -32,7 +32,7 @@ const forgetPassword = async (req: Request, res: Response, { userModel }: { user
       .required(),
   });
 
-  const { error } = objectSchema.validate({ email });
+  const { error, value } = objectSchema.validate({ email });
   if (error) {
     return res.status(409).json({
       success: false,
@@ -43,10 +43,18 @@ const forgetPassword = async (req: Request, res: Response, { userModel }: { user
     });
   }
 
-  const user = await User.findOne({ email: email, removed: false });
+  const normalizedEmail = String(value.email).trim().toLowerCase();
+
+  const user = await User.findOne({ email: normalizedEmail, removed: false });
 
   // Keep the public response identical whether or not the address is registered.
   if (!user) return respondResetRequested(res);
+
+  const now = Date.now();
+  const lastSent = lastSentByEmail.get(normalizedEmail);
+  if (lastSent && now - lastSent < EMAIL_COOLDOWN_MS) {
+    return respondResetRequested(res);
+  }
 
   const resetToken = crypto.randomBytes(32).toString('hex');
   const resetTokenExpires = new Date(Date.now() + RESET_TOKEN_TTL_MS);
@@ -61,6 +69,8 @@ const forgetPassword = async (req: Request, res: Response, { userModel }: { user
 
   if (!databasePassword) return respondResetRequested(res);
 
+  lastSentByEmail.set(normalizedEmail, now);
+
   const settings = useAppSettings();
   const idurar_app_email = settings['idurar_app_email'];
   const idurar_base_url = settings['idurar_base_url'];
@@ -70,17 +80,21 @@ const forgetPassword = async (req: Request, res: Response, { userModel }: { user
   const link = url + '/resetpassword/' + user._id + '/' + resetToken;
 
   try {
-    await sendMail({
-      email,
+    const mailResult = await sendMail({
+      email: normalizedEmail,
       name: user.name,
       link,
       subject: 'Reset your password | idurar',
       idurar_app_email,
       type: 'passwordVerfication',
     });
-  } catch (error: unknown) {
-    const err = error as { message?: string };
-    console.error(`Failed to send password reset email: ${err?.message}`);
+
+    if (mailResult && typeof mailResult === 'object' && 'error' in mailResult && mailResult.error) {
+      console.error('Failed to send password reset email:', mailResult.error);
+    }
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error(`Failed to send password reset email: ${message}`);
   }
 
   return respondResetRequested(res);

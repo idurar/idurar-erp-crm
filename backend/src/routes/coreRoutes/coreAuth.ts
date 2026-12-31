@@ -1,4 +1,4 @@
-const express = require('express');
+import express from 'express';
 
 const router = express.Router();
 
@@ -8,6 +8,7 @@ const setup = require('@/controllers/coreControllers/setup');
 const { requireDatabase } = require('@/config/database');
 
 const rateLimit = require('express-rate-limit');
+
 const setupLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
@@ -20,10 +21,15 @@ const passwordResetLimiter = rateLimit({
   max: 20,
   standardHeaders: true,
   legacyHeaders: false,
+  message: {
+    success: false,
+    result: null,
+    message: 'Too many requests, please try again later.',
+  },
 });
 
 router.route('/setup/status').get(catchErrors(setup.setupStatus));
-router.route('/setup').post(setupLimiter, catchErrors(setup.runSetup));
+router.route('/setup').post(catchErrors(setup.runSetup));
 
 router.use(requireDatabase);
 
