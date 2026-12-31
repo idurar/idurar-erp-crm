@@ -11,6 +11,9 @@ const InventoryStockModel = mongoose.model('InventoryStock');
 import type { Request, Response } from 'express';
 import type { AuthenticatedRequest } from '@/types/common';
 
+// Invoices in these statuses are not sales: they count neither as revenue nor as money owed.
+const EXCLUDED_INVOICE_STATUSES = ['draft', 'cancelled', 'refunded'];
+
 const dashboardController = {
   // Get overview statistics
   getOverview: async (req: Request, res: Response) => {
@@ -24,37 +27,37 @@ const dashboardController = {
 
       // Revenue this month
       const invoicesThisMonth = await InvoiceModel.aggregate([
-        { $match: { removed: false, created: { $gte: startOfMonth }, status: { $nin: ['draft', 'cancelled', 'refunded'] } } },
+        { $match: { removed: false, created: { $gte: startOfMonth }, status: { $nin: EXCLUDED_INVOICE_STATUSES } } },
         { $group: { _id: null, total: { $sum: '$total' }, count: { $sum: 1 } } },
       ]);
 
       // Revenue last month
       const invoicesLastMonth = await InvoiceModel.aggregate([
-        { $match: { removed: false, created: { $gte: startOfLastMonth, $lte: endOfLastMonth }, status: { $nin: ['draft', 'cancelled', 'refunded'] } } },
+        { $match: { removed: false, created: { $gte: startOfLastMonth, $lte: endOfLastMonth }, status: { $nin: EXCLUDED_INVOICE_STATUSES } } },
         { $group: { _id: null, total: { $sum: '$total' }, count: { $sum: 1 } } },
       ]);
 
       // Revenue this week
       const invoicesThisWeek = await InvoiceModel.aggregate([
-        { $match: { removed: false, created: { $gte: startOfWeek }, status: { $nin: ['draft', 'cancelled', 'refunded'] } } },
+        { $match: { removed: false, created: { $gte: startOfWeek }, status: { $nin: EXCLUDED_INVOICE_STATUSES } } },
         { $group: { _id: null, total: { $sum: '$total' }, count: { $sum: 1 } } },
       ]);
 
       // Revenue this year
       const invoicesThisYear = await InvoiceModel.aggregate([
-        { $match: { removed: false, created: { $gte: startOfYear }, status: { $nin: ['draft', 'cancelled', 'refunded'] } } },
+        { $match: { removed: false, created: { $gte: startOfYear }, status: { $nin: EXCLUDED_INVOICE_STATUSES } } },
         { $group: { _id: null, total: { $sum: '$total' }, count: { $sum: 1 } } },
       ]);
 
       // Outstanding (unpaid + partially paid)
       const outstanding = await InvoiceModel.aggregate([
-        { $match: { removed: false, paymentStatus: { $in: ['unpaid', 'partially'] } } },
+        { $match: { removed: false, status: { $nin: EXCLUDED_INVOICE_STATUSES }, paymentStatus: { $in: ['unpaid', 'partially'] } } },
         { $group: { _id: null, total: { $sum: { $subtract: ['$total', '$credit'] } }, count: { $sum: 1 } } },
       ]);
 
       // Overdue invoices
       const overdue = await InvoiceModel.aggregate([
-        { $match: { removed: false, paymentStatus: { $in: ['unpaid', 'partially'] }, expiredDate: { $lt: now } } },
+        { $match: { removed: false, status: { $nin: EXCLUDED_INVOICE_STATUSES }, paymentStatus: { $in: ['unpaid', 'partially'] }, expiredDate: { $lt: now } } },
         { $group: { _id: null, total: { $sum: { $subtract: ['$total', '$credit'] } }, count: { $sum: 1 } } },
       ]);
 
@@ -199,7 +202,7 @@ const dashboardController = {
         labels.push(label);
 
         const result = await InvoiceModel.aggregate([
-          { $match: { removed: false, created: { $gte: date, $lt: nextMonth }, status: { $nin: ['draft', 'cancelled', 'refunded'] } } },
+          { $match: { removed: false, created: { $gte: date, $lt: nextMonth }, status: { $nin: EXCLUDED_INVOICE_STATUSES } } },
           { $group: { _id: null, total: { $sum: '$total' } } },
         ]);
         data.push(result[0]?.total || 0);
@@ -228,7 +231,7 @@ const dashboardController = {
       const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
       const topProducts = await InvoiceModel.aggregate([
-        { $match: { removed: false, created: { $gte: startDate }, status: { $nin: ['draft', 'cancelled', 'refunded'] } } },
+        { $match: { removed: false, created: { $gte: startDate }, status: { $nin: EXCLUDED_INVOICE_STATUSES } } },
         { $unwind: '$items' },
         { $match: { 'items.product': { $ne: null } } },
         {
@@ -470,7 +473,7 @@ const dashboardController = {
       const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
       const topCustomers = await InvoiceModel.aggregate([
-        { $match: { removed: false, created: { $gte: startDate }, status: { $nin: ['draft', 'cancelled', 'refunded'] } } },
+        { $match: { removed: false, created: { $gte: startDate }, status: { $nin: EXCLUDED_INVOICE_STATUSES } } },
         {
           $group: {
             _id: '$client',
