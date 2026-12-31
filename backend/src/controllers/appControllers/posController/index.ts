@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const createCRUDController = require('@/controllers/middlewaresControllers/createCRUDController');
+const { buildSearchRegExp } = require('@/utils/queryParams');
 const { calculate } = require('@/helpers');
 const { increaseBySettingKey } = require('@/middlewares/settings');
 
@@ -599,10 +600,11 @@ function modelController() {
     if (orderType && orderType !== 'all') query.orderType = orderType;
     if (table) query.table = table;
     if (q) {
+      const regex = { $regex: buildSearchRegExp(q) };
       query.$or = [
-        { 'customer.name': { $regex: q, $options: 'i' } },
-        { 'customer.phone': { $regex: q, $options: 'i' } },
-        { notes: { $regex: q, $options: 'i' } },
+        { 'customer.name': regex },
+        { 'customer.phone': regex },
+        { notes: regex },
       ];
     }
     if (from || to) {
@@ -924,7 +926,7 @@ function modelController() {
       return res.status(200).json({ success: true, result: { loyalty: null, client: null, recentOrders: [] }, message: 'No query' });
     }
 
-    const regex = { $regex: q, $options: 'i' };
+    const regex = { $regex: buildSearchRegExp(q) };
     const loyalty = await POSLoyaltyModel.findOne({ posId: id, removed: false, $or: [{ phone: regex }, { name: regex }] }).exec();
     const client = await ClientModel.findOne({ removed: false, $or: [{ phone: regex }, { name: regex }, { email: regex }] }).exec();
 

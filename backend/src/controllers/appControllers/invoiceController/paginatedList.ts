@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 
+const { buildFilterCondition, buildListSearch, buildSort, parseFields } = require('@/utils/queryParams');
+
 const Model = mongoose.model('Invoice');
 
 import type { Request, Response } from 'express';
@@ -10,43 +12,35 @@ const paginatedList = async (req: Request, res: Response) => {
   const limit = parseInt(query.items ?? '10', 10) || 10;
   const skip = page * limit - limit;
 
-  const sortBy = query.sortBy || 'enabled';
-  const sortValue = Number(query.sortValue) || -1;
-  const filter = query.filter;
-  const equal = query.equal;
+  const sort = buildSort(Model, query.sortBy, query.sortValue, 'enabled');
+  const fields = buildListSearch(Model, parseFields(query.fields), query.q);
 
-  const fieldsArray = query.fields ? query.fields.split(',') : [];
-
-  let fields: any;
-
-  fields = fieldsArray.length === 0 ? {} : { $or: [] };
-
-  for (const field of fieldsArray) {
-    fields.$or.push({ [field]: { $regex: new RegExp(String(query.q ?? ''), 'i') } });
-  }
-
-  let filterCondition: Record<string, unknown> = {};
-  if (filter && equal !== undefined) {
-    filterCondition = { [filter]: equal };
+  const filterCondition = buildFilterCondition(Model, query.filter, query.equal);
+  if (!filterCondition) {
+    return res.status(400).json({
+      success: false,
+      result: [],
+      message: 'Invalid filter',
+    });
   }
 
   //  Query the database for a list of all results
   const resultsPromise = Model.find({
-    removed: false,
     ...filterCondition,
     ...fields,
+    removed: false,
   })
     .skip(skip)
     .limit(limit)
-    .sort({ [sortBy]: sortValue })
+    .sort(sort)
     .populate('createdBy', 'name')
     .exec();
 
   // Counting the total documents
   const countPromise = Model.countDocuments({
-    removed: false,
     ...filterCondition,
     ...fields,
+    removed: false,
   });
 
   // Resolving both promises

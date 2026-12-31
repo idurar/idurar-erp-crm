@@ -1,60 +1,41 @@
-import type { Request, Response } from 'express';
+const { buildFilterCondition, buildListSearch, buildSort, parseFields } = require('@/utils/queryParams');
 
-const escapeRegExp = (value: string) =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+import type { Request, Response } from 'express';
 
 const paginatedList = async (Model: any, req: Request, res: Response) => {
   const page = Number(req.query.page) || 1;
   const limit = parseInt(String(req.query.items ?? '10'), 10) || 10;
   const skip = page * limit - limit;
 
-  const sortBy = (req.query.sortBy as string) || 'enabled';
-  const sortValue = (req.query.sortValue as unknown as number) ?? -1;
-  const filter = req.query.filter as string | undefined;
-  const equal = req.query.equal;
+  const sort = buildSort(Model, req.query.sortBy, req.query.sortValue, 'enabled');
+  const fields = buildListSearch(Model, parseFields(req.query.fields), req.query.q);
 
-  const fieldsArray = req.query.fields ? String(req.query.fields).split(',') : [];
-
-  let fields: any;
-
-  fields = fieldsArray.length === 0 ? {} : { $or: [] };
-
-  for (const field of fieldsArray) {
-    fields.$or.push({
-      [field]: { $regex: new RegExp(escapeRegExp(String(req.query.q ?? '')), 'i') },
+  const filterCondition = buildFilterCondition(Model, req.query.filter, req.query.equal);
+  if (!filterCondition) {
+    return res.status(400).json({
+      success: false,
+      result: [],
+      message: 'Invalid filter',
     });
-  }
-
-  // Build filter condition safely: reject MongoDB operators in values
-  let filterCondition = {};
-  if (filter && equal !== undefined) {
-    if (typeof equal === 'object') {
-      return res.status(400).json({
-        success: false,
-        result: [],
-        message: 'Invalid filter value',
-      });
-    }
-    filterCondition = { [filter as string]: equal };
   }
 
   //  Query the database for a list of all results
   const resultsPromise = Model.find({
-    removed: false,
     ...filterCondition,
     ...fields,
+    removed: false,
   })
     .skip(skip)
     .limit(limit)
-    .sort({ [sortBy]: sortValue })
+    .sort(sort)
     .populate()
     .exec();
 
   // Counting the total documents
   const countPromise = Model.countDocuments({
-    removed: false,
     ...filterCondition,
     ...fields,
+    removed: false,
   });
   // Resolving both promises
   const [result, count] = await Promise.all([resultsPromise, countPromise]);

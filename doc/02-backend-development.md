@@ -183,10 +183,10 @@ Keep custom handler files small and single-purpose (`create.ts`, `update.ts`, `s
 | `read` | `:id` | `findOne({_id, removed:false})` | 404 if missing. |
 | `update` | `:id`, `req.body` | `findOneAndUpdate(..., {new:true, runValidators:true})` | Forces `removed:false`. |
 | `delete` | `:id` | `findOneAndUpdate(..., {$set:{removed:true}})` | Soft delete only. |
-| `list` | `page`, `items`, `sortBy`, `sortValue`, `q`, `fields`, `filter`, `equal` | `find().skip().limit().sort().populate()` + `countDocuments()` | `skip = page*limit - limit`; defaults `sortBy=enabled`, `sortValue=-1`, `items=10`; **203 with `success:true`** when count is 0; rejects object `equal` with 400. |
+| `list` | `page`, `items`, `sortBy`, `sortValue`, `q`, `fields`, `filter`, `equal` | `find().skip().limit().sort().populate()` + `countDocuments()` | `skip = page*limit - limit`; defaults `sortBy=enabled`, `sortValue=-1`, `items=10`; **203 with `success:true`** when count is 0; rejects a non-schema `filter`, `removed` and object `equal` with 400. |
 | `listAll` | `sort`, `enabled` | `find({removed:false})` sorted by `created` | 203 + `success:false` when empty. |
-| `search` | `q`, `fields` (comma-separated, default `name`) | `find({$or:[...regex...]}).where('removed', false).limit(20)` | 202 + `success:false` when no matches. |
-| `filter` | `filter`, `equal` (both required) | `find({removed:false}).where(filter).equals(equal)` | 403 when params missing; empty array is 200, not 404. |
+| `search` | `q`, `fields` (comma-separated, default `name`) | `find({$or:[...]}).where('removed', false).limit(20)` | Matches `q` literally through `@/utils/queryParams`; 202 + `success:false` when no matches. |
+| `filter` | `filter`, `equal` (both required) | `find({[filter]: equal, removed:false})` | 403 when params missing; 400 for a non-schema `filter` or `removed`; empty array is 200, not 404. |
 | `summary` | `filter`, `equal` | two `countDocuments()` calls | Returns `{countFilter, countAllDocs}`, but the **generic implementation is broken** because it checks `.length` on a number; see [12-troubleshooting-and-known-gaps.md](./12-troubleshooting-and-known-gaps.md). All current entities override it. |
 
 All responses follow:

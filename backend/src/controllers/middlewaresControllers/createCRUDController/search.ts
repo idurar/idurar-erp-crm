@@ -1,3 +1,5 @@
+const { buildSearchConditions, matchAny, parseFields } = require('@/utils/queryParams');
+
 import type { Request, Response } from 'express';
 
 const search = async (Model: any, req: Request, res: Response) => {
@@ -12,13 +14,9 @@ const search = async (Model: any, req: Request, res: Response) => {
   //     })
   //     .end();
   // }
-  const fieldsArray = req.query.fields ? String(req.query.fields).split(',') : ['name'];
+  const fieldsArray = req.query.fields ? parseFields(req.query.fields) : ['name'];
 
-  const fields: { $or: Array<Record<string, unknown>> } = { $or: [] };
-
-  for (const field of fieldsArray) {
-    fields.$or.push({ [field]: { $regex: new RegExp(String(req.query.q ?? ''), 'i') } });
-  }
+  const fields = matchAny(buildSearchConditions(Model, fieldsArray, req.query.q));
   // console.log(fields)
 
   let results = await Model.find({
